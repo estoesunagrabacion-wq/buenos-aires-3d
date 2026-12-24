@@ -3,7 +3,7 @@ import * as T from 'three';
 import {Muestras,alto,desnivel,VER,LLUVIA} from './mundo.js';
 import {Cuerpos,ELENCO} from './gente.js';
 const UP=new T.Vector3(0,1,0),M=new T.Matrix4(),Q=new T.Quaternion(),E=new T.Euler(0,0,0,'YZX'),P=new T.Vector3(),U=new T.Vector3(1,1,1),rnd=a=>a[Math.random()*a.length|0];
-export const LARGO={auto:4.35,hatch:3.9,taxi:4.35,camioneta:5.1,furgon:5.4,colectivo:10.8};
+export const LARGO={auto:4.38,hatch:3.96,taxi:4.38,camioneta:5.24,furgon:5.52,colectivo:10.9};
 const PINTURA=['#e9e9e6','#c9ccce','#8d9296','#4b5055','#1b1d20','#f1f1ee','#7a1f22','#21406e','#5b6b58','#b9a98a'].map(c=>new T.Color(c)),BUS=['#b3252a','#1f4c93','#1d7a4a','#e0a31b','#e8e8e4','#5a2d79'].map(c=>new T.Color(c));
 const VERDE=16;
 export const colorAuto=t=>t==='colectivo'?rnd(BUS):rnd(PINTURA);
@@ -16,15 +16,15 @@ export class Manchas{
 }
 const U2=new T.Vector3();
 export class Transito{
-  constructor(esc,prot,red,max){this.max=max;this.a=[];this.n=red.nodos;this.sal=red.nodos.map(()=>[]);this.t=0;this.v={};for(const k in LARGO)this.v[k]=new Muestras(esc,prot.getObjectByName('v_'+k),max+1,{color:true});
+  constructor(esc,prot,red,max){this.max=max;this.a=[];this.g=red.giros||{};this.no=new Set(red.no||[]);this.n=red.nodos;this.sal=red.nodos.map(()=>[]);this.t=0;this.v={};for(const k in LARGO)for(const l of['','_l'])this.v[k+l]=new Muestras(esc,prot.getObjectByName('v_'+k+l),max+1,{color:true,sombra:!l});
     this.e=red.tramos.map((r,i)=>{const p=r.p,L=[0];for(let j=1;j<p.length;j++)L.push(L[j-1]+Math.hypot(p[j][0]-p[j-1][0],p[j][1]-p[j-1][1]));const l=L.at(-1),g=(a,b)=>Math.atan2(b[1]-a[1],b[0]-a[0]),e={i,...r,L,l,ini:l>26?7:0,fin:l>26?l-10:l,hf:g(p.at(-2),p.at(-1)),q:r.c.map(()=>[])};this.sal[r.a].push(e);return e})}
   // punto sobre el carril: x, y, rumbo
   en(e,c,s){const{p,L}=e;let i=1;while(i<L.length-1&&L[i]<s)i++;const t=(s-L[i-1])/(L[i]-L[i-1]||1),[ax,ay]=p[i-1],[bx,by]=p[i],d=Math.hypot(bx-ax,by-ay)||1,ux=(bx-ax)/d,uy=(by-ay)/d,o=e.c[c];return[ax+(bx-ax)*t-uy*o,ay+(by-ay)*t+ux*o,Math.atan2(uy,ux)]}
   rojo(e){if(!this.n[e.b][2]||e.l<26)return false;const ns=Math.abs(Math.sin(e.hf))>.707,f=this.t%(2*VERDE);return ns?f>VERDE-3:f<VERDE||f>2*VERDE-3}
   nacer(x,y,min,max){for(let v=0;v<12;v++){const e=rnd(this.e);if(e.l<30)continue;const c=Math.random()*e.c.length|0,s=e.ini+Math.random()*(e.fin-e.ini-6),[a,b]=this.en(e,c,s),d=Math.hypot(a-x,b-y);if(d<min||d>max||this.a.some(q=>Math.hypot(q.x-a,q.y-b)<14))continue;
       const u=Math.random(),t=e.bus&&u<.13?'colectivo':u<.36?'taxi':u<.6?'auto':u<.82?'hatch':u<.92?'camioneta':'furgon';const q={t,L:LARGO[t],col:colorAuto(t),e,c,s,v:6,vm:(e.bus?12:8.5)*(.85+Math.random()*.3)*(t==='colectivo'?.8:1),quieto:0,x:a,y:b,h:0};this.sig(q);this.a.push(q);return}}
-  sig(q){const o=this.sal[q.e.b].filter(e=>e.b!==q.e.a||this.sal[q.e.b].length===1);q.f=null;if(!o.length)return;const pes=o.map(e=>{let d=Math.abs(Math.atan2(Math.sin(e.hf-q.e.hf),Math.cos(e.hf-q.e.hf)));return(d<.5?5:d<2?1:.05)*(q.t==='colectivo'&&!e.bus?.1:1)});let r=Math.random()*pes.reduce((a,b)=>a+b);let k=0;while((r-=pes[k])>0&&k<o.length-1)k++;q.f=o[k];q.fc=Math.min(o[k].c.length-1,Math.round(q.c/(Math.max(1,q.e.c.length-1))*(o[k].c.length-1)))}
-  act(dt,x,y,est,R){this.t+=dt;const a=this.a;for(let i=a.length-1;i>=0;i--)if(a[i].fuera||Math.hypot(a[i].x-x,a[i].y-y)>R+40)a.splice(i,1);if(a.length<this.max)this.nacer(x,y,70,R);
+  sig(q){const o=this.sal[q.e.b].filter(e=>e.b!==q.e.a||this.sal[q.e.b].length===1);q.f=null;if(!o.length)return;const pes=o.map(e=>{let d=Math.abs(Math.atan2(Math.sin(e.hf-q.e.hf),Math.cos(e.hf-q.e.hf)));return(d<.5?5:d<2?1:.05)*(q.t==='colectivo'&&!e.bus?.1:1)*(this.no.has(q.e.i+','+e.i+','+q.c)?.01:1)});let r=Math.random()*pes.reduce((a,b)=>a+b);let k=0;while((r-=pes[k])>0&&k<o.length-1)k++;q.f=o[k];q.fc=Math.min(o[k].c.length-1,Math.round(q.c/(Math.max(1,q.e.c.length-1))*(o[k].c.length-1)))}
+  act(dt,x,y,est,R){this.px=x;this.py=y;this.t+=dt;const a=this.a;for(let i=a.length-1;i>=0;i--)if(a[i].fuera||Math.hypot(a[i].x-x,a[i].y-y)>R+40)a.splice(i,1);if(a.length<this.max)this.nacer(x,y,70,R);
     for(const q of a){ // adelante: auto más cercano dentro del cono, o el jugador
       let g=1e9;const c=Math.cos(q.h),s=Math.sin(q.h),mira=(ox,oy,l,oh)=>{const dx=ox-q.x,dy=oy-q.y,f=dx*c+dy*s;if(f<=0||f>34)return;const lat=Math.abs(-dx*s+dy*c);if(lat<1.75){const cr=oh!==undefined&&Math.cos(oh-q.h)<.3;if(cr&&(f>11||q.quieto>4))return;g=Math.min(g,f-(l+q.L)/2-1.3)}};
       for(const o of a)if(o!==q)mira(o.x,o.y,o.L,o.h);for(const o of est)mira(o.x,o.y,o.L||.6);
@@ -32,11 +32,11 @@ export class Transito{
       let vm=q.vm;if(q.b)vm=Math.min(vm,q.b.r<9?4.5:7);else if(q.f&&e.fin-q.s<14&&Math.cos(q.f.hf-e.hf)<.6)vm=Math.min(vm,5);
       const ob=Math.min(vm,Math.sqrt(Math.max(0,g)*2*3.2));q.v+=Math.max(-8*dt,Math.min(2.4*dt,ob-q.v));if(q.v<.05)q.v=0;q.quieto=q.v<.3?q.quieto+dt:0;if(q.quieto>45||(!q.f&&q.s>e.l-8))q.fuera=1;
       const ds=q.v*dt;
-      if(q.b){const b=q.b;b.t+=ds/b.l;if(b.t>=1){q.e=q.f;q.c=q.fc;q.s=q.e.ini+(b.t-1)*b.l;q.b=null;this.sig(q)}else{const t=b.t,w=1-t,B=b.p;q.x=w*w*w*B[0]+3*w*w*t*B[2]+3*w*t*t*B[4]+t*t*t*B[6];q.y=w*w*w*B[1]+3*w*w*t*B[3]+3*w*t*t*B[5]+t*t*t*B[7];const dx=w*w*(B[2]-B[0])+2*w*t*(B[4]-B[2])+t*t*(B[6]-B[4]),dy=w*w*(B[3]-B[1])+2*w*t*(B[5]-B[3])+t*t*(B[7]-B[5]);q.h=Math.atan2(dy,dx);continue}}
-      else{q.s+=ds;if(q.s>=q.e.fin&&q.f){const A=this.en(q.e,q.c,q.e.fin),Z=this.en(q.f,q.fc,q.f.ini),d=Math.max(.5,Math.hypot(Z[0]-A[0],Z[1]-A[1])),k=d*.42;q.b={t:0,l:d*1.08,r:Math.abs(Math.sin(Z[2]-A[2]))>.5?d*.6:99,p:[A[0],A[1],A[0]+Math.cos(A[2])*k,A[1]+Math.sin(A[2])*k,Z[0]-Math.cos(Z[2])*k,Z[1]-Math.sin(Z[2])*k,Z[0],Z[1]]};q.x=A[0];q.y=A[1];continue}}
+      if(q.b){const b=q.b;b.t+=ds/b.l;if(b.t>=1){q.e=q.f;q.c=q.fc;q.s=(q.gi??q.e.ini)+(b.t-1)*b.l;q.b=null;this.sig(q)}else{const t=b.t,w=1-t,B=b.p;q.x=w*w*w*B[0]+3*w*w*t*B[2]+3*w*t*t*B[4]+t*t*t*B[6];q.y=w*w*w*B[1]+3*w*w*t*B[3]+3*w*t*t*B[5]+t*t*t*B[7];const dx=w*w*(B[2]-B[0])+2*w*t*(B[4]-B[2])+t*t*(B[6]-B[4]),dy=w*w*(B[3]-B[1])+2*w*t*(B[5]-B[3])+t*t*(B[7]-B[5]);q.h=Math.atan2(dy,dx);continue}}
+      else{q.s+=ds;const G=q.f&&this.g[q.e.i+','+q.f.i+','+q.c]||[q.e.fin,q.f?.ini,.42];if(q.f&&q.s>=G[0]){q.gi=G[1];const A=this.en(q.e,q.c,G[0]),Z=this.en(q.f,q.fc,G[1]),d=Math.max(.5,Math.hypot(Z[0]-A[0],Z[1]-A[1])),k=d*G[2];q.b={t:0,l:d*1.08,r:Math.abs(Math.sin(Z[2]-A[2]))>.5?d*.6:99,p:[A[0],A[1],A[0]+Math.cos(A[2])*k,A[1]+Math.sin(A[2])*k,Z[0]-Math.cos(Z[2])*k,Z[1]-Math.sin(Z[2])*k,Z[0],Z[1]]};q.x=A[0];q.y=A[1];continue}}
       [q.x,q.y,q.h]=this.en(q.e,q.c,Math.min(q.s,q.e.l))}
   }
-  dibujar(extra){for(const k in this.v)this.v[k].ini();for(const q of this.a)this.v[q.t].poner(matrizAuto(q.x,q.y,q.h,q.L),q.col);for(const q of extra)this.v[q.t].poner(matrizAuto(q.x,q.y,q.h,q.L),q.col);for(const k in this.v)this.v[k].fin()}
+  dibujar(extra){for(const k in this.v)this.v[k].ini();const D=q=>this.v[q.t+(Math.hypot(q.x-(this.px||0),q.y-(this.py||0))>(q.t==='colectivo'?70:48)?'_l':'')].poner(matrizAuto(q.x,q.y,q.h,q.L),q.col);this.a.forEach(D);extra.forEach(D);for(const k in this.v)this.v[k].fin()}
 }
 // --- Personas
 const col=a=>a.map(c=>new T.Color(c)),ROPA=col(['#23324f','#7c2a2d','#e6e2d6','#3f5b46','#2a2b30','#a9813f','#5d6f8c','#b9b9b9','#6b3b58','#a34d2e','#2f6f78','#c7a540','#ecebe7','#8aa3b8','#b9827d']),SACO=col(['#2b3348','#4a4038','#5b5f63','#26272b','#54333a','#6b7a86']),VEST=col(['#7b2230','#23406b','#2f5f4c','#a88f78','#2a2a30','#a34d38','#d9d2c4','#5a4677','#b8923a']),TONO=col(['#ffffff','#dcdcdc','#c8d0dc','#e6d8c8','#a8a8a8']),JEAN=col(['#ffffff','#ffffff','#b4b8c4','#8c8c92','#e8dcc8','#74747a']),PELO=col(['#14100d','#1f1510','#2a1c14','#3d2716','#5a3a20','#8a6238']),CALZ=col(['#ffffff','#ffffff','#b0aca8','#d8c8b8']),BOLSO=col(['#22262e','#6a3a22','#2e4a3a','#7a2530','#8d6f27','#30466e','#8d7a5e']),

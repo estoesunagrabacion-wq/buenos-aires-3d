@@ -8,6 +8,7 @@ import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
 import {leerGente} from './gente.js';
 import {Clima,ESTADOS} from './clima.js';
 import {preparar,Fachadas} from './fachadas.js';
+import {Oclusion} from './oclusion.js';
 import {Transito,Gente,Manchas,LARGO,vestir,colorAuto} from './transito.js';
 const $=i=>document.getElementById(i),TAU=Math.PI*2,ang=a=>Math.atan2(Math.sin(a),Math.cos(a)),lim=(v,a,b)=>Math.max(a,Math.min(b,v));
 const tactil=matchMedia('(pointer:coarse)').matches,memo=(k,v)=>{try{return v===undefined?localStorage.getItem(k):localStorage.setItem(k,v)}catch{return null}};
@@ -18,7 +19,7 @@ if(CAL==='maxima')Object.assign(K,{sec:tactil?170:420,obj:tactil?1:1.4,fa:tactil
 definicion(CAL==='maxima'||(CAL==='auto'&&!tactil));
 const falla=m=>{$('carga').hidden=false;$('msj').textContent=m;$('barra').style.display='none'};
 // Lugares: dónde se para uno y hacia dónde mira
-const VISTAS={congreso:[-905,-104,-1015,-124,20],molino:[-944,-33,-975,-20,22],inmobiliaria:[-398,-66,-470,-104,18],barolo:[-344,-79,-400,-90,22],obelisco:[-2,455,-2,553,28],prensa:[664,4,658,40,14],municipal:[752,28,700,54,14],cabildo:[768,-16,726,-12,7],catedral:[768,50,766,135,10],piramide:[888,26,865,32,8],nacion:[884,62,924,166,20],rosada:[934,44,1039,58,9],hipotecario:[850,212,874,248,14]};
+const VISTAS={congreso:[-905,-104,-1015,-124,20],molino:[-944,-33,-975,-20,22],inmobiliaria:[-398,-66,-470,-104,18],barolo:[-344,-79,-400,-90,22],obelisco:[-2,455,-2,553,28],prensa:[664,4,658,40,14],municipal:[752,28,700,54,14],cabildo:[768,-16,726,-12,7],catedral:[768,50,766,135,10],piramide:[888,26,865,32,8],nacion:[884,62,924,166,20],rosada:[934,44,1039,58,9]};
 try{
 // --- Escena
 const r=new T.WebGLRenderer({canvas:$('lienzo'),antialias:true,powerPreference:'high-performance'});
@@ -140,7 +141,7 @@ let tcal=0;function cartel(t){if(t-tcal<.35)return;tcal=t;let n='',z='';if(J.sub
 
 // --- Bucle
 // Resplandor de faroles, faros y carteles: solo donde la placa lo aguanta
-let com=null,flor=null;if(!tactil&&CAL!=='liviana'){try{const rt=new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,samples:4});com=new EffectComposer(r,rt);com.addPass(new RenderPass(s,cam));flor=new UnrealBloomPass(new T.Vector2(4,4),.1,.55,1);com.addPass(flor);com.addPass(new OutputPass())}catch(e){console.warn(e);com=null}}
+let com=null,flor=null,ocl=null;if(!tactil&&CAL!=='liviana'){try{const rt=new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,samples:4,depthTexture:new T.DepthTexture(4,4,T.UnsignedIntType)});com=new EffectComposer(r,rt);com.addPass(new RenderPass(s,cam));ocl=new Oclusion(cam);com.addPass(ocl);flor=new UnrealBloomPass(new T.Vector2(4,4),.1,.55,1);com.addPass(flor);com.addPass(new OutputPass())}catch(e){console.warn(e);com=null}}
 const ajustar=()=>{r.setSize(innerWidth,innerHeight,false);if(com){com.setPixelRatio(pr);com.setSize(innerWidth,innerHeight)}cam.aspect=innerWidth/innerHeight;cam.fov=cam.aspect<1?78:66;cam.updateProjectionMatrix()};addEventListener('resize',ajustar);ajustar();
 let techo=9,t0=0,ant=0,tj=0,cu=0,tcu=0,abajo=false;
 function paso(dt,dib=true){tj+=dt;const p=quieto();
@@ -153,7 +154,7 @@ function paso(dt,dib=true){tj+=dt;const p=quieto();
   if(!J.sub)sombra();dibMini();cartel(tj);if(com){flor.strength=J.sub?.10:.06+.24*cli.nz;com.render(dt)}else r.render(s,cam)}
 const don=JSON.parse(memo('ba3d-donde')||'null');memo('ba3d-donde','null');if(don&&isFinite(don[0]+don[1]+don[2])&&piso(don[0],don[1])!=='fuera')await ir(don[0],don[1],don[0]+Math.cos(don[2])*40,don[1]+Math.sin(don[2])*40,3);else await ir(...V0);let g0=performance.now();ant=g0;
 const bucle=t=>{const dt=Math.min(.05,Math.max(0,(t-ant)/1000));ant=t;paso(dt);
-  cu++;if(t-tcu>2500){const f=cu*1000/(t-tcu);if(tcu&&!document.hidden){if(CAL!=='maxima'){let n=pr;const piso_=f<13?Math.min(K.min,.75):K.min;if(f<27)n=Math.max(piso_,pr*.85),techo=pr*.97;else if(f>54)n=Math.min(K.max,techo,pr*1.12);if(Math.abs(n-pr)>.03)r.setPixelRatio(pr=n),ajustar();else if(f<24&&fa.R>22){fa.R*=.75;fa.RF*=.75;fa.sucio=true}}}cu=0;tcu=t}window.listo=1};
+  cu++;if(t-tcu>2500){const f=cu*1000/(t-tcu);if(tcu&&!document.hidden){if(CAL!=='maxima'){let n=pr;const piso_=f<13?Math.min(K.min,.75):K.min;if(f<27)n=Math.max(piso_,pr*.85),techo=pr*.97;else if(f>54)n=Math.min(K.max,techo,pr*1.12);if(Math.abs(n-pr)>.03)r.setPixelRatio(pr=n),ajustar();else if(f<24&&ocl?.enabled)ocl.enabled=false;else if(f<24&&fa.R>22){fa.R*=.75;fa.RF*=.75;fa.sucio=true}}}cu=0;tcu=t}window.listo=1};
 r.setAnimationLoop(bucle);
-window.prueba={ajustar,get com(){return com},fa,cam,luz,s,K,cli,CAL,get pr(){return pr},J,tr,gente,ciu,r,paso,ir,mios,sub,tec,accion,parar:()=>r.setAnimationLoop(null),get auto(){return auto},ver:(g,c)=>{gui=g;cab=c},get est(){return est},trenes,zona,trenListo,get gui(){return gui}};
+window.prueba={get ocl(){return ocl},ajustar,get com(){return com},fa,cam,luz,s,K,cli,CAL,get pr(){return pr},J,tr,gente,ciu,r,paso,ir,mios,sub,tec,accion,parar:()=>r.setAnimationLoop(null),get auto(){return auto},ver:(g,c)=>{gui=g;cab=c},get est(){return est},trenes,zona,trenListo,get gui(){return gui}};
 }catch(e){console.error(e);falla('No se pudo mostrar la ciudad. Recargá la página o probá con otro navegador.')}
