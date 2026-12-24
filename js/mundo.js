@@ -3,8 +3,8 @@
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 export const X0=-1130,X1=1190,Y0=-640,Y1=700,NX=8,NY=4,VER=.15;
-const BAJO=[[-900,1165],[-100,1108],[0,1104],[110,1098],[180,1090],[420,1010],[640,985],[900,1012]];
-export function desnivel(x,y){let i=0;while(i<BAJO.length-2&&y>BAJO[i+1][0])i++;const[a,p]=BAJO[i],[b,q]=BAJO[i+1],t=Math.max(0,Math.min(1,(y-a)/(b-a))),s=Math.max(0,Math.min(1,(x-(p+(q-p)*t)+118)/88));return-6*s*s*(3-2*s)}
+const TB=[[-900,1024,1100,6.0],[-440,1020,1094,6.0],[-280,1019,1091,6.0],[-120,1011,1088,6.0],[-20,1004,1086,6.0],[113,1003,1079,6.0],[150,997,1030,5.2],[240,992,1032,4.6],[290,988,1036,4.6],[360,985,1029,4.6],[480,979,1023,4.6],[640,969,1014,4.6],[900,955,1004,4.6]];   // relieve: [y, empieza a bajar, termina, cuánto baja]; igual que src/terreno.py
+export function desnivel(x,y){let i=0;while(i<TB.length-2&&y>TB[i+1][0])i++;const p=TB[i],q=TB[i+1],t=Math.max(0,Math.min(1,(y-p[0])/(q[0]-p[0]))),a=p[1]+(q[1]-p[1])*t,b=p[2]+(q[2]-p[2])*t,s=Math.max(0,Math.min(1,(x-a)/(b-a)));return-(p[3]+(q[3]-p[3])*t)*(.5*s+.5*s*s*(3-2*s))}
 export const json=u=>fetch(u).then(r=>{if(!r.ok)throw Error(u+' '+r.status);return r.json()});
 
 // --- Texturas compartidas entre todos los archivos. En alta hay color y relieve al doble de puntos (texturas_hd).
