@@ -1,0 +1,110 @@
+// La ciudad: carga de sectores, terreno, choques y objetos sueltos.
+// Coordenadas del modelo: x este, y norte, z arriba (metros). En three: (x, z, -y).
+import * as T from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+export const X0=-1130,X1=1190,Y0=-640,Y1=700,NX=8,NY=4,VER=.15;
+const BAJO=[[-900,1165],[-100,1108],[0,1104],[110,1098],[180,1090],[420,1010],[640,985],[900,1012]];
+export function desnivel(x,y){let i=0;while(i<BAJO.length-2&&y>BAJO[i+1][0])i++;const[a,p]=BAJO[i],[b,q]=BAJO[i+1],t=Math.max(0,Math.min(1,(y-a)/(b-a))),s=Math.max(0,Math.min(1,(x-(p+(q-p)*t)+118)/88));return-6*s*s*(3-2*s)}
+export const json=u=>fetch(u).then(r=>{if(!r.ok)throw Error(u+' '+r.status);return r.json()});
+
+// --- Texturas compartidas entre todos los archivos. En alta hay color y relieve al doble de puntos (texturas_hd).
+export const NOCHE={value:0},MOJADO={value:0},LLUVIA={value:0},TIEMPO={value:0};
+let HD=false;export const definicion=v=>HD=v;
+const tex=new Map(),tl=new T.TextureLoader();
+function textura(uri){if(!tex.has(uri))tex.set(uri,tl.loadAsync(HD&&!/_r\.jpg|plano_lejos/.test(uri)?uri.replace('texturas/','texturas_hd/'):uri).then(t=>{t.flipY=false;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=HD?16:8;return t}));return tex.get(uri)}
+const cargador=new GLTFLoader();
+cargador.register(p=>({name:'BA_texturas',loadTexture:i=>textura(p.json.images[p.json.textures[i].source].uri)}));
+export async function descompresor(){
+  try{const{MeshoptDecoder:d}=await import('three/addons/libs/meshopt_decoder.module.js');if(!d.supported)throw 0;await d.ready;cargador.setMeshoptDecoder(d)}
+  catch{const{MeshoptDecoder:d}=await import('./meshopt_js.js');await d.ready;cargador.setMeshoptDecoder(d)}   // sin WebAssembly: más lento, igual resultado
+}
+// Los paños que de cerca se reemplazan por un módulo 3D: cada vértice sabe dónde está el centro de su paño
+export const CERCA={x:{value:new T.Vector3(0,0,0)},f:{value:new T.Vector3(0,0,0)}};
+const MJ=[];
+/** faros, luces de freno, globos y carteles según qué tan de noche es */
+export const luces=()=>{const n=NOCHE.value;for(const[m,a,b]of MJ)m.emissiveIntensity=a+(b-a)*n};
+const LUZ={luz:[.35,4.2],freno:[.5,3.2],carteles:[0,1.1],carteles_calles:[0,.35]};
+const claveN=n=>n.startsWith('carteles_')&&/\d/.test(n)?'carteles':n;
+function encender(m){const q=LUZ[claveN(m.name)];if(!q||m.userData.lz)return;m.userData.lz=1;if(m.name.startsWith('carteles')){m.emissive.set(0xffffff);m.emissiveMap=m.map}MJ.push([m,...q]);m.emissiveIntensity=q[0]+(q[1]-q[0])*NOCHE.value;m.addEventListener('dispose',()=>{const i=MJ.findIndex(e=>e[0]===m);if(i>=0)MJ.splice(i,1)})}
+// Suelos: manchas grandes para que no se note la repetición, y agua: piso oscuro, brillo, charcos y gotas
+const RU='float hs(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float rs(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y);}\n';
+const suelo=ch=>s=>{Object.assign(s.uniforms,{mojado:MOJADO,llu:LLUVIA,tie:TIEMPO});s.vertexShader='varying vec3 vMu;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvMu=(modelMatrix*vec4(transformed,1.)).xyz;');
+ s.fragmentShader='uniform float mojado,llu,tie;varying vec3 vMu;float chr=0.;vec2 gota=vec2(0.);\n'+RU+s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+ {vec2 w=vMu.xz;float a=rs(w*.11)*.6+rs(w*.31+7.)*.4,b=rs(w*vec2(1.7,1.7));diffuseColor.rgb*=mix(.84,1.12,a)*mix(.96,1.04,b);
+ if(mojado>0.){chr=smoothstep(${ch},${ch}+.10,rs(w*.23+3.)*.55+rs(w*.71+9.)*.35+b*.10)*mojado;diffuseColor.rgb*=1.-mojado*.42-chr*.22;
+  float lj=length(fwidth(w));if(llu>.02&&lj<.16){for(int k=0;k<2;k++){vec2 q=w*(k==0?2.1:3.3)+float(k)*5.3,i=floor(q),f=fract(q)-.5;float h=hs(i+floor(tie*1.25+hs(i))*.37),t=fract(tie*1.25+hs(i));if(h<llu*.85){vec2 d=f-(vec2(hs(i+1.7),hs(i+4.1))-.5)*.5;float l=length(d),o=l-t*.42;gota+=d/(l+1e-4)*sin(o*70.)*smoothstep(.07,0.,abs(o))*(1.-t);}}gota*=smoothstep(.16,.03,lj);}}}`).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,mix(.40,.06,chr),mojado);').replace('#include <aomap_fragment>','#include <aomap_fragment>\nreflectedLight.indirectSpecular*=1.-mojado*mix(.30,.48,chr);').replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+ if(mojado>0.){vec3 up=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz),ex=normalize((viewMatrix*vec4(1.,0.,0.,0.)).xyz),ez=normalize((viewMatrix*vec4(0.,0.,1.,0.)).xyz);normal=normalize(mix(normal,up,chr*.94+mojado*.18)+(ex*gota.x+ez*gota.y)*mix(.10,.42,chr));}`)};
+const SUELO={asfalto:.50,vereda:.55,vereda_mayo:.54,techo:.60,techo_baldosa:.70,pasto:.80,piedra:.75};
+// Hojas: brisa y luz que atraviesa
+const hojas=s=>{s.uniforms.tie=TIEMPO;s.uniforms.llu=LLUVIA;s.vertexShader='uniform float tie,llu;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+ {vec3 q=(modelMatrix*vec4(transformed,1.)).xyz;
+ #ifdef USE_INSTANCING
+ q=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;
+ #endif
+ float f=.035+.07*llu;transformed+=vec3(sin(tie*1.5+q.x*.55+q.y*.8),sin(tie*2.1+q.z*.7)*.5,cos(tie*1.3+q.z*.6+q.y*.7))*f*smoothstep(1.5,6.,transformed.y)+vec3(sin(tie*5.3+q.x*4.+q.y*3.),0.,cos(tie*4.7+q.z*4.))*f*.35;}`);
+ s.fragmentShader=s.fragmentShader.replace('#include <alphatest_fragment>',`{vec3 gn=normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition)));diffuseColor.a*=smoothstep(.10,.38,abs(dot(gn,normalize(vViewPosition))));}
+#include <alphatest_fragment>`).replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
+ #if NUM_DIR_LIGHTS>0
+ reflectedLight.directDiffuse+=directionalLights[0].color*diffuseColor.rgb*vec3(.95,1.05,.45)*.16*max(0.,dot(normalize(-vViewPosition),directionalLights[0].direction)*.6+.4);
+ #endif`)};
+// Ciudad lejana: ventanas encendidas
+const lejos=x4=>s=>{s.uniforms.noche=NOCHE;s.vertexShader='varying vec3 vMu;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvMu=(modelMatrix*vec4(transformed,1.)).xyz;');s.fragmentShader='uniform float noche;varying vec3 vMu;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>',`if(noche>0.){vec2 w=vMapUv*${x4?'4.':'1.'},i=floor(w),f=fract(w);float v=step(.30,f.x)*step(f.x,.70)*step(.24,f.y)*step(f.y,.81);float h=fract(sin(dot(i+floor(vMu.xz/23.),vec2(12.9898,78.233)))*43758.5453);totalEmissiveRadiance+=noche*v*step(h,.38)*mix(vec3(1.,.72,.42),vec3(.8,.9,1.),step(h,.07))*.42;}`)};
+
+const mascara=s=>{s.uniforms.noche=NOCHE;s.vertexShader='varying vec3 vMu;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvMu=(modelMatrix*vec4(transformed,1.)).xyz;');s.fragmentShader='uniform float noche;varying vec3 vMu;\n'+s.fragmentShader.replace('#include <color_fragment>','vec4 mk=texture2D(roughnessMap,vRoughnessMapUv);diffuseColor.rgb*=mix(vec3(1.),vColor.rgb,mk.r);').replace('#include <metalnessmap_fragment>','float metalnessFactor=0.;')
+ .replace('#include <emissivemap_fragment>','if(noche>0.&&mk.b>.3){vec3 q=floor(vec3(dot(vMu.xz,vec2(.31,.29)),vMu.y*.29+.1,dot(vMu.xz,vec2(-.29,.31))));float h=fract(sin(dot(q,vec3(12.9,78.2,37.7)))*43758.5);float e=mk.b>.8?step(h,.42):.9;totalEmissiveRadiance+=noche*e*mix(vec3(1.,.72,.42),vec3(.8,.9,1.),step(h,.08))*(mk.b>.8?.5:.75)*(.25+diffuseColor.rgb*2.2);}')};
+const conPano=(m,u,sombra)=>{m.onBeforeCompile=s=>{if(m.name==='fachadas_p')mascara(s);s.uniforms.uCer=u;if(sombra)s.uniforms.uTr={value:m.userData.tr};s.vertexShader='attribute vec2 pano;uniform vec3 uCer;'+(sombra?'uniform mat3 uTr;':'')+'\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
+ {vec2 q=(${sombra?'uTr':'mapTransform'}*vec3(pano,1.)).xy*vec2(2320.,1340.)-vec2(1130.,640.);if(distance(q,uCer.xy)<uCer.z)transformed=vec3(0.,-1e4,0.);}`)};m.customProgramCacheKey=()=>'pano'+(sombra?1:m.name)};
+const preparaPano=o=>{const m=o.material,u=m.name==='alfa_p'?CERCA.f:CERCA.x;o.geometry.setAttribute('pano',o.geometry.attributes.uv1);conPano(m,u);m.map.updateMatrix();const d=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide,map:m.alphaTest?m.map:null,alphaTest:m.alphaTest});d.userData.tr=m.map.matrix.clone();conPano(d,u,true);o.customDepthMaterial=d};
+const retocar=m=>{if(m.userData.rt)return;m.userData.rt=1;encender(m);const n=m.name;if(SUELO[n]!==undefined){m.onBeforeCompile=suelo(SUELO[n].toFixed(2));m.customProgramCacheKey=()=>'su'+SUELO[n]}else if(n==='hojas'){m.onBeforeCompile=hojas;m.customProgramCacheKey=()=>'ho'}else if(n==='lejos'){m.onBeforeCompile=lejos(HD);m.customProgramCacheKey=()=>'le'+HD}};
+/** los paños viajan en un trozo propio al final del GLB («PANO») */
+const trozo=b=>{const d=new DataView(b);let o=12;while(o+8<=b.byteLength){const n=d.getUint32(o,true);if(d.getUint32(o+4,true)===0x4F4E4150)return b.slice(o+8,o+8+n);o+=8+n}return null};
+const arreglar=g=>{g.scene.traverse(o=>{if(o.isMesh){retocar(o.material);if(o.material.name==='fachadas'&&!o.material.userData.mk){o.material.userData.mk=1;o.material.onBeforeCompile=mascara;o.material.customProgramCacheKey=()=>'mk'}if(o.material.name.endsWith('_p')&&o.geometry.attributes.uv1)preparaPano(o);o.receiveShadow=true;const m=o.material;if(m.alphaTest>0)m.alphaToCoverage=true;if(m.name==='pintura'){m.polygonOffset=true;m.polygonOffsetFactor=m.polygonOffsetUnits=-2}if(HD&&m.name==='lejos'&&!m.userData.x4){m.userData.x4=1;m.map.repeat.multiplyScalar(.25);m.map.offset.multiplyScalar(.25)}}});return g.scene};
+export const glb=u=>cargador.loadAsync(u).then(arreglar);
+/** GLB fijo que trae sus paños (los edificios emblemáticos) */
+export const conPanos=async(u,k,fa)=>{const b=await fetch(u).then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()}),g=arreglar(await cargador.parseAsync(b,'')),p=trozo(b);if(p&&fa)fa.sector(k,p);return g};
+
+// --- Sectores
+export class Ciudad{
+  constructor(esc,radio){this.e=esc;this.r=radio;this.s=new Map();this.lej=new Map();this.cola=0}
+  async base(){const g=await glb('lejos.glb');this.e.add(g);g.updateMatrixWorld(true);g.traverse(o=>{if(o.name.startsWith('lejos_'))this.lej.set(o.name.slice(6),o)})}
+  dist(k,x,y){const w=(X1-X0)/NX,h=(Y1-Y0)/NY,a=X0+w*+k[0],b=Y0+h*+k[1];return Math.hypot(Math.max(a-x,0,x-a-w),Math.max(b-y,0,y-b-h))}
+  // pide lo que falta cerca de (x,y); devuelve promesas de lo inmediato
+  async cerca(x,y,urg=60){const P=[];for(let i=0;i<NX;i++)for(let j=0;j<NY;j++){const k=''+i+j,d=this.dist(k,x,y),q=this.s.get(k);
+    if(!q&&d<this.r&&(d<urg||this.cola<2))P.push([d,this.pedir(k)]);else if(q?.g&&d>this.r+90)this.soltar(k)}
+    await Promise.all(P.filter(p=>p[0]<urg).map(p=>p[1]))}
+  async pedir(k){const q={};this.s.set(k,q);this.cola++;try{const b=await fetch(`sector_${k}.glb`).then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()}),g=await arreglar(await cargador.parseAsync(b,'')),pn=this.fa&&trozo(b);if(this.s.get(k)!==q)return;if(pn)this.fa.sector(k,pn);g.traverse(o=>o.castShadow=o.isMesh);q.g=g;this.e.add(g);const l=this.lej.get(k);if(l)l.visible=false;this.cambio=true}catch(e){console.warn(e);this.s.delete(k)}finally{this.cola--}}
+  soltar(k){this.fa?.quitar(k);const q=this.s.get(k);this.s.delete(k);this.e.remove(q.g);q.g.traverse(o=>{if(o.isMesh){o.geometry.dispose();for(const t of[o.material.map,o.material.normalMap,o.material.roughnessMap,o.material.metalnessMap])if(t)t.dispose();o.material.dispose()}});const l=this.lej.get(k);if(l)l.visible=true}
+}
+
+// --- Suelo: el plano de 1 m por píxel dice qué se pisa
+let px,PW;
+export async function leerPlano(){const im=await tl.loadAsync('mapa.png').then(t=>t.image),c=document.createElement('canvas');c.width=PW=im.width;c.height=im.height;const k=c.getContext('2d',{willReadFrequently:true});k.drawImage(im,0,0);px=k.getImageData(0,0,c.width,c.height).data;return c}
+export function piso(x,y){const i=x-X0|0,j=Y1-y|0;if(x<X0+2||x>X1-2||y<Y0+2||y>Y1-2)return'fuera';const o=(j*PW+i)*4,r=px[o],b=px[o+2];return r<100&&b<112?'calle':r===176&&b===150?'fuera':'vereda'}
+export const alto=(x,y)=>desnivel(x,y)+(piso(x,y)==='calle'?0:VER);
+
+// --- Choques: huellas de edificios y objetos finos, en una grilla de 20 m
+const G=new Map(),GP=new Map(),C=20,ck=(i,j)=>i*1000+j,cel=v=>Math.floor((v+2000)/C);
+export function agregarHuella(p){let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const[x,y]of p){a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x);d=Math.max(d,y)}const h={p,b:[a,b,c,d]};for(let i=cel(a-3);i<=cel(c+3);i++)for(let j=cel(b-3);j<=cel(d+3);j++){const k=ck(i,j);G.has(k)?G.get(k).push(h):G.set(k,[h])}}
+export function agregarPoste(x,y,r){const k=ck(cel(x),cel(y));GP.has(k)?GP.get(k).push([x,y,r]):GP.set(k,[[x,y,r]])}
+export function borde(p,x,y){let d=false,m=1e9,qx=0,qy=0;for(let i=0,j=p.length-1;i<p.length;j=i++){const[ax,ay]=p[i],[bx,by]=p[j];if(ay>y!==by>y&&x<(bx-ax)*(y-ay)/(by-ay)+ax)d=!d;const vx=bx-ax,vy=by-ay,t=Math.max(0,Math.min(1,((x-ax)*vx+(y-ay)*vy)/(vx*vx+vy*vy||1))),ex=ax+vx*t,ey=ay+vy*t,q=Math.hypot(x-ex,y-ey);if(q<m){m=q;qx=ex;qy=ey}}return{d,m,qx,qy}}
+export function choca(x,y,R=0){for(const h of G.get(ck(cel(x),cel(y)))||[]){const b=h.b;if(x<b[0]-R||x>b[2]+R||y<b[1]-R||y>b[3]+R)continue;const q=borde(h.p,x,y);if(q.d||q.m<R)return true}return false}
+/** saca un círculo de radio R de las paredes y postes; devuelve [x,y,tocó] */
+export function sacar(x,y,R,postes=true){let t=false;for(let v=0;v<4;v++){let hay=false;
+  for(const h of G.get(ck(cel(x),cel(y)))||[]){const b=h.b;if(x<b[0]-R||x>b[2]+R||y<b[1]-R||y>b[3]+R)continue;const q=borde(h.p,x,y);if(!q.d&&q.m>=R)continue;let nx=x-q.qx,ny=y-q.qy,l=Math.hypot(nx,ny)||1e-6;if(q.d){nx=-nx;ny=-ny}x=q.qx+nx/l*(R+.005);y=q.qy+ny/l*(R+.005);hay=true}
+  if(postes){const i=cel(x),j=cel(y);for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)for(const[px,py,r]of GP.get(ck(i+a,j+b))||[]){const dx=x-px,dy=y-py,l=Math.hypot(dx,dy)||1e-6;if(l<R+r){x=px+dx/l*(R+r+.005);y=py+dy/l*(R+r+.005);hay=true}}}
+  if(!hay)break;t=true}return[x,y,t]}
+
+// --- Prototipos instanciados
+export class Muestras{ // un juego de InstancedMesh por prototipo
+  constructor(esc,nodo,max,{color=false,sombra=false}={}){this.m=[];this.max=max;nodo.updateMatrixWorld(true);nodo.traverse(o=>{if(!o.isMesh)return;const i=new T.InstancedMesh(o.geometry,o.material,max);i.frustumCulled=false;i.receiveShadow=true;i.castShadow=sombra;i.count=0;i.instanceMatrix.setUsage(T.DynamicDrawUsage);if(color&&(o.material.name==='pintado'||o.material.name==='piel'))i.instanceColor=new T.InstancedBufferAttribute(new Float32Array(max*3).fill(1),3);esc.add(i);this.m.push([i,o.matrixWorld.clone()])});this.n=0}
+  ini(){this.n=0}
+  poner(M,col){if(this.n>=this.max)return;for(const[i,b]of this.m){i.setMatrixAt(this.n,A.multiplyMatrices(M,b));if(i.instanceColor&&col)i.setColorAt(this.n,col)}this.n++}
+  ponerDos(M,ropa,piel){if(this.n>=this.max)return;for(const[i,b]of this.m){i.setMatrixAt(this.n,A.multiplyMatrices(M,b));if(i.instanceColor)i.setColorAt(this.n,i.material.name==='piel'?piel:ropa)}this.n++}
+  fin(){for(const[i]of this.m){i.count=this.n;i.visible=this.n>0;i.instanceMatrix.needsUpdate=true;if(i.instanceColor)i.instanceColor.needsUpdate=true}}
+}
+const A=new T.Matrix4();
+const TINTE=['#b3221f','#1d1f22','#e6e6e2','#1f3f78','#d8a01c','#54585c','#2c6a4a'].map(c=>new T.Color(c));
+export class Objetos{
+  constructor(esc,prot,datos,k){this.d=datos;this.k=k;this.t={};this.x=1e9;this.y=0;for(const n in datos){const q=prot.getObjectByName('cerca_'+n);if(q)this.t['cerca_'+n]=new Muestras(esc,q,90,{sombra:true});const o=prot.getObjectByName(n);if(o)this.t[n]=new Muestras(esc,o,Math.min(datos[n].length,900),{sombra:n!=='bolardo',color:n==='moto'||n==='bici'})}}
+  act(x,y,ya){if(!ya&&Math.hypot(x-this.x,y-this.y)<24)return false;this.x=x;this.y=y;const M=new T.Matrix4(),q=new T.Quaternion(),up=new T.Vector3(0,1,0),p=new T.Vector3(),e=new T.Vector3();const RC=(this.k>1.2?85:this.k<.65?0:this.k<.9?26:48)**2;for(const n in this.d)this.t['cerca_'+n]?.ini();for(const n in this.d){if(!this.t[n])continue;const ce=this.t['cerca_'+n];const R=(n.startsWith('arbol')?300:n==='farol'||n==='columna'||n==='semaforo'?210:n==='bolardo'?75:n==='contenedor'?170:110)*this.k,R2=R*R,t=this.t[n];t.ini();for(const[a,b,z,g,s]of this.d[n]){const dx=a-x,dy=b-y;if(dx*dx+dy*dy<R2)(ce&&dx*dx+dy*dy<RC?ce:t).poner(M.compose(p.set(a,z,-b),q.setFromAxisAngle(up,g),e.set(s,s,s)),TINTE[Math.abs(a*7+b*13|0)%TINTE.length])}t.fin();ce?.fin()}return true}
+}

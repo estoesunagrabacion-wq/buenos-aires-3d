@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Buenos Aires en 3D: de Congreso a Plaza de Mayo</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&display=swap">
+<style>
+/* Chapa de calle porteña: esmalte azul noche, letra blanca; acento celeste. */
+:root{--chapa:#14233f;--tinta:#fff;--sol:#7cc4ee}
+*{box-sizing:border-box;min-width:0}html,body{margin:0;height:100%;overflow:hidden;background:#000;color:var(--tinta);font:16px/1.4 Archivo,system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{display:block}#lienzo{position:fixed;inset:0;width:100%;height:100%}
+button{font:inherit;font-weight:600;color:#fff;background:#14233fdd;border:0;border-radius:6px;min-height:44px;padding:0 14px;cursor:pointer}button:hover{background:#24427a}button:focus-visible{outline:3px solid var(--sol);outline-offset:2px}button[aria-pressed=true]{background:#fff;color:var(--chapa)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<canvas id="lienzo" aria-label="Vista en 3D de la ciudad"></canvas>
+<style>
+#calle{position:fixed;left:16px;top:16px;background:var(--chapa);border:2px solid #fff;outline:2px solid var(--chapa);border-radius:4px;padding:5px 14px 6px;font-size:20px;font-weight:700;font-stretch:80%;line-height:1.1;max-width:calc(100vw - 150px)}#calle small{display:block;font-size:13px;font-weight:500;font-stretch:100%;opacity:.85}
+#arriba{position:fixed;right:16px;top:14px;display:flex;gap:8px}
+#clima{position:fixed;right:16px;top:66px;width:min(316px,calc(100vw - 32px));background:#14233ff0;border-radius:8px;padding:14px 16px;display:grid;gap:10px}#clima b{float:right}#hora{width:100%;accent-color:var(--sol);min-height:28px}#ests{display:grid;grid-template-columns:1fr 1fr;gap:6px}#ests button{background:#24427a;font-size:15px}#ests button[aria-pressed=true]{background:#fff}.ch{display:flex;align-items:center;gap:8px;min-height:32px}.ch input{width:18px;height:18px;accent-color:var(--sol)}
+#aviso{position:fixed;left:50%;bottom:148px;transform:translateX(-50%);background:#14233fe6;border-radius:6px;padding:9px 16px;font-weight:600;text-align:center;max-width:min(420px,88vw)}#aviso kbd{font:inherit;background:#fff;color:var(--chapa);border-radius:4px;padding:1px 8px;margin-right:6px}
+#vel{position:fixed;right:20px;bottom:18px;font-size:46px;font-weight:800;font-stretch:80%;line-height:1;text-shadow:0 2px 10px #000a;text-align:right}#vel small{font-size:15px;font-weight:600;margin-left:4px}
+#mini{position:fixed;left:16px;bottom:16px;width:168px;height:168px;border-radius:50%;border:3px solid #fff;box-shadow:0 2px 14px #0006;background:#9aa}
+#palo{position:fixed;left:22px;bottom:26px;width:124px;height:124px;border-radius:50%;background:#14233f66;border:2px solid #ffffff80;display:none}#palo div{position:absolute;left:38px;top:38px;width:44px;height:44px;border-radius:50%;background:#ffffffd9}
+#acc{position:fixed;right:20px;bottom:40px;display:none;width:84px;height:84px;border-radius:50%}
+@media(max-width:620px){#arriba{top:76px}#arriba button{padding:0 11px}#clima{top:128px}#calle{max-width:calc(100vw - 32px)}}@media(pointer:coarse){#palo,#acc{display:block}#mini{bottom:auto;top:84px;width:104px;height:104px}#vel{bottom:140px;font-size:34px}}
+#cred{position:fixed;left:50%;bottom:4px;transform:translateX(-50%);font-size:13px;white-space:nowrap;text-shadow:0 1px 4px #000}#cred a{color:#fff}@media(max-width:760px){#cred{white-space:normal;width:94vw;text-align:center;bottom:2px;line-height:1.2}}
+</style>
+<div id="calle" aria-live="off"><span id="cn">Buenos Aires</span><small id="cz">Congreso a Plaza de Mayo</small></div>
+<div id="arriba"><button id="bmapa" aria-pressed="false">Mapa</button><button id="bcli" aria-pressed="false">Hora y clima</button><button id="bvolar" aria-pressed="false">Volar</button><button id="bay" aria-label="Controles" aria-pressed="false">?</button></div>
+<div id="clima" hidden><label for="hora">Hora <b id="hv"></b></label><input id="hora" type="range" min="0" max="23.95" step=".05"><div id="ests"></div><label class="ch"><input id="pasa" type="checkbox"> El tiempo pasa solo</label></div>
+<div id="aviso" role="status" hidden></div><div id="vel" hidden><span>0</span><small>km/h</small></div>
+<canvas id="mini" width="336" height="336" aria-hidden="true"></canvas>
+<div id="palo" aria-hidden="true"><div></div></div><button id="acc" hidden>Subir</button>
+<div id="cred">Datos: © colaboradores de <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> y <a href="https://data.buenosaires.gob.ar/">Buenos Aires Data</a> (CC BY 2.5 AR)</div>
+<style>
+.hoja{position:fixed;inset:0;background:#0d1830e8;display:grid;place-content:safe center;justify-items:center;gap:14px;padding:20px;overflow:auto}.hoja h2{margin:0;font-size:32px;font-weight:800;font-stretch:80%;line-height:1.05}
+#marco{position:relative;width:min(94vw,1160px,calc((100vh - 300px)*1.731))}#marco canvas{width:100%;border-radius:6px;cursor:crosshair}#sitios{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;max-width:1160px}#sitios button{background:#24427a;min-height:44px;font-size:15px}
+#cmapa,#cay{background:#fff;color:var(--chapa)}#ayuda dl{display:grid;grid-template-columns:auto auto;gap:8px 22px;margin:0}#defs{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}#defs button{background:#24427a}#defs button[aria-pressed=true]{background:#fff}#ayuda dt{font-weight:700}#ayuda dd{margin:0}#sens{width:170px;accent-color:var(--sol)}
+#carga{background:var(--chapa);z-index:5;text-align:center}#carga h1{margin:0;font-size:clamp(32px,6vw,52px);font-weight:800;font-stretch:78%;line-height:1.02;max-width:14ch;border:3px solid #fff;border-radius:6px;padding:14px 26px 18px}#barra{width:min(340px,74vw);height:8px;background:#ffffff2b;border-radius:4px;overflow:hidden}#barra div{height:100%;width:0;background:var(--sol)}
+</style>
+<div id="mapa" class="hoja" hidden><h2>¿Adónde vamos?</h2><div id="marco"><canvas id="plano" width="2320" height="1340" aria-label="Plano de la zona. Tocá un punto para ir."></canvas></div><div id="sitios"></div><button id="cmapa">Volver al juego</button></div>
+<div id="ayuda" class="hoja" hidden><h2>Controles y definición</h2><dl><dt>W A S D o flechas</dt><dd>Caminar o manejar</dd><dt>Mouse</dt><dd>Mover la cámara. Un clic lo toma, Esc lo suelta</dd><dt>Rueda</dt><dd>Acercar o alejar la cámara</dd><dt><label for="sens">Velocidad del mouse</label></dt><dd><input id="sens" type="range" min=".3" max="2.5" step=".1"></dd><dt>Mayús</dt><dd>Correr</dd><dt>F</dt><dd>Subir o bajar de un auto; subir al subte</dd><dt>Espacio</dt><dd>Freno de mano</dd><dt>C</dt><dd>Primera o tercera persona</dd><dt>V</dt><dd>Volar (E sube, Q baja)</dd><dt>T</dt><dd>Hora y clima</dd><dt>M</dt><dd>Mapa</dd></dl><p style="margin:0;max-width:46ch;text-align:center">En el teléfono, la palanca camina o maneja y el botón redondo sube y baja del auto. Las escaleras del subte se bajan caminando.</p><p style="margin:6px 0 0;font-weight:700">Definición</p><div id="defs"><button data-def="liviana">Liviana</button><button data-def="auto">Automática</button><button data-def="maxima">Máxima</button></div><p style="margin:0;max-width:46ch;text-align:center">Máxima pide una buena placa de video. Al cambiarla, la ciudad se vuelve a cargar.</p><button id="cay">Volver al juego</button></div>
+<div id="carga" class="hoja" role="status"><h1>De Congreso a Plaza de Mayo</h1><div id="barra"><div></div></div><span id="msj">Trayendo la ciudad</span></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"}}</script>
+<script type="module" src="js/juego.js"></script>
+</body></html>
