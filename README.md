@@ -17,6 +17,8 @@ Se puede entrar a la galería del Palacio Barolo (Avenida de Mayo 1370) y cruzar
 
 - **WASD** o flechas: moverse o manejar. **Mouse**: cámara. **F**: subir o bajar de autos, bicicletas, motos y navecitas, y tomar el subte. **V**: volar.
 - **T**: hora y clima. **M**: mapa. **C**: ver en primera persona. **G**: modos de juego.
+- **J**: encargos, carreras, libros perdidos y partida guardada.
+- **Joystick**: enchufarlo y tocar un botón. Start abre los encargos y Back el mapa.
 - **N**: cambiar la radio del auto. **H**: bocina o timbre. **B**: silenciar todo. El sonido arranca con el primer clic o tecla.
 
 ## Créditos
