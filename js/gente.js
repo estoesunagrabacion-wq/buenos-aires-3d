@@ -1,6 +1,7 @@
 // Peatones con anatomía real (recursos CC0 de MakeHuman): esqueleto de 13 huesos que se deforma en la placa de video, atlas propio por figura y colores por persona.
 import * as T from 'three';
 import {DIA,ADENTRO,GALERIA} from './mundo.js';
+import {rasgos} from './modos.js';
 const ANCHO=48,COL=5,FIL=4,X=new T.Vector3(1,0,0),Zz=new T.Vector3(0,0,1),UP=new T.Vector3(0,1,0),BL=new T.Color(1,1,1);
 export let ELENCO=[];
 const CAB=`attribute vec4 hue;attribute vec4 pes;attribute vec4 reg;attribute vec3 iFi;uniform highp sampler2D tH;
@@ -24,7 +25,7 @@ function paraguas(){const P=[],C=[],I=[],v=(x,y,z,c)=>{P.push(x,y,z);C.push(c,c,
 export class Cuerpos{
   constructor(esc,J,max){this.J=J;this.max=max;this.D=new Float32Array(ANCHO*max*4);this.tx=new T.DataTexture(this.D,ANCHO,max,T.RGBAFormat,T.FloatType);this.tx.needsUpdate=true;const u={tH:{value:this.tx},tN:{value:J.tn}};
     const m=new T.MeshStandardMaterial({color:0xffffff,roughness:.85,map:J.tc,alphaTest:.40,side:T.DoubleSide});m.name='gente';m.onBeforeCompile=s=>{Object.assign(s.uniforms,u);s.uniforms.uGa=GALERIA;s.uniforms.uDia=DIA;s.uniforms.uAd=ADENTRO;s.vertexShader=CAB+'varying vec3 vMg;attribute vec4 nao;varying vec3 vCo;varying float vAo;flat varying float vRg;\n'+s.vertexShader.replace('#include <beginnormal_vertex>','PIELM\nvec3 objectNormal=mat3(sk)*normal.xyz;').replace('#include <begin_vertex>',`vec3 transformed;${PUNTO}\nvRg=reg.x;vAo=nao.w;vMg=(modelMatrix*vec4(transformed,1.)).xyz;vCo=texelFetch(tH,ivec2(39+int(reg.x+.5),int(iFi.x+.5)),0).rgb;`);
-      s.fragmentShader='uniform vec4 uGa[4];uniform vec3 uDia;uniform float uAd;varying vec3 vMg;uniform sampler2D tN;varying vec3 vCo;varying float vAo;flat varying float vRg;\n'+s.fragmentShader.replace('#include <map_fragment>','vec4 tc=texture2D(map,vMapUv);diffuseColor.rgb*=tc.rgb*vCo*(vRg<.5?.86:vRg>4.5&&vRg<5.5?.5:1.);diffuseColor.a=(vRg>2.5&&vRg<3.5)?tc.a:1.;')
+      s.fragmentShader='uniform vec4 uGa[4];uniform vec3 uDia;uniform float uAd;varying vec3 vMg;uniform sampler2D tN;varying vec3 vCo;varying float vAo;flat varying float vRg;\n'+s.fragmentShader.replace('#include <map_fragment>','vec4 tc=texture2D(map,vMapUv);diffuseColor.rgb*=tc.rgb*vCo*(vRg<.5?.86:vRg>4.5&&vRg<5.5?.5:1.);diffuseColor.a=(vRg>2.5&&vRg<3.5)?(vCo.r<0.?0.:tc.a):1.;')
       .replace('#include <roughnessmap_fragment>','float roughnessFactor=vRg<.5?.50:vRg<2.5?.88:vRg<3.5?.55:vRg<4.5?.45:vRg<5.5?.32:.62;')
       .replace('#include <normal_fragment_maps>',`{vec3 mp=texture2D(tN,vMapUv).xyz*2.-1.;float cerca=smoothstep(.006,.0012,length(fwidth(vMapUv)));vec3 e1=dFdx(-vViewPosition),e2=dFdy(-vViewPosition);vec2 a=dFdx(vMapUv),b=dFdy(vMapUv);vec3 p2=cross(e2,normal),p1=cross(normal,e1);vec3 t=p2*a.x+p1*b.x,bt=p2*a.y+p1*b.y;float im=inversesqrt(max(1e-16,max(dot(t,t),dot(bt,bt))));normal=normalize(t*im*mp.x*cerca-bt*im*mp.y*cerca+normal*max(mp.z,.3));}`)
       .replace('#include <aomap_fragment>','#include <aomap_fragment>\nreflectedLight.indirectDiffuse*=vAo;reflectedLight.indirectSpecular*=vAo*vAo;reflectedLight.directDiffuse*=.45+.55*vAo;for(int i=0;i<4;i+=2){vec2 q=vec2(vMg.x,-vMg.z)-uGa[i].xy;float a=abs(dot(q,uGa[i].zw)),b=abs(dot(q,uGa[i+1].xy)),k=smoothstep(uGa[i+1].z+.2,uGa[i+1].z-.3,a)*smoothstep(uGa[i+1].w,uGa[i+1].w-2.5,b)*step(vMg.y,16.);if(k>0.){vec3 nw=inverseTransformDirection(normal,viewMatrix);float d=exp((b-uGa[i+1].w)*.22);vec3 irr=vec3(1.,.77,.52)*uAd*(.95+.45*nw.y)+uDia*d*.8;reflectedLight.indirectDiffuse=mix(reflectedLight.indirectDiffuse,diffuseColor.rgb*irr*vAo,k);reflectedLight.indirectSpecular*=1.-.8*k;}}')
@@ -34,8 +35,9 @@ export class Cuerpos{
       #endif`)};
     this.fila=0;this.P=J.f.map(f=>f.l.map(g=>{const k=new T.InstancedBufferGeometry();for(const a in g.attributes)k.setAttribute(a,g.attributes[a]);k.setIndex(g.index);const at=new T.InstancedBufferAttribute(new Float32Array(max*3),3);at.setUsage(T.DynamicDrawUsage);k.setAttribute('iFi',at);k.instanceCount=0;const q=new T.Mesh(k,m);q.frustumCulled=false;q.receiveShadow=true;esc.add(q);return{k,at,q,n:0}}));
     this.pa=new T.InstancedMesh(paraguas(),new T.MeshStandardMaterial({vertexColors:true,side:T.DoubleSide,roughness:.55}),max);this.pa.count=0;this.pa.frustumCulled=false;this.pa.setColorAt(0,BL);this.np=0;this.ll=0;esc.add(this.pa);
+    this.ra=new T.InstancedMesh(rasgos(),new T.MeshStandardMaterial({vertexColors:true,roughness:.12,metalness:0}),max);this.ra.count=0;this.ra.frustumCulled=false;this.ra.setColorAt(0,BL);this.nr=0;esc.add(this.ra);
     this.J3=[...Array(13)].map(()=>new T.Matrix4());this.a=new T.Matrix4();this.b=new T.Matrix4();this.q=new T.Quaternion();this.q2=new T.Quaternion();this.v=new T.Vector3();this.w=new T.Vector3()}
-  ini(){this.fila=0;this.np=0;for(const f of this.P)for(const l of f)l.n=0}
+  ini(){this.fila=0;this.np=0;this.nr=0;for(const f of this.P)for(const l of f)l.n=0}
   /** z: suelo; vel: 0 parado, 1 camina, 1,5 corre; t: reloj; lod: 0 a 2 */
   poner(p,z,vel,t,lod){if(this.fila>=this.max)return;const F=this.J.f[p.fig],{C,MU,PI:PI_,O,H,Q,FA,hx,hy,px,py,nx,ny}=F.d,I=F.M,G=this.J3,f=p.f,s=Math.sin(f),c=Math.cos(f),cor=Math.max(0,vel-1)*2,an=Math.min(1,vel),sen=p.pose==='sentado',vj=F.edad>.65?.8:1;
     let mI,mD,rI,rD,pI=0,pD=0,bI,bD,cI,cD,abI=.07,abD=.07,inc=(.02+(1-vj)*.35)*an+.09*cor+(1-vj)*.25,baja=0,gira=.10*s*an,bal=.035*c*an,cabY=0,cabX=0;
@@ -45,18 +47,21 @@ export class Cuerpos{
       const br=(.40+.45*cor)*an*vj;bI=-br*s-.03;bD=br*s-.03;cI=.20+.14*an+1.15*cor+.16*Math.max(0,-s)*an;cD=.20+.14*an+1.15*cor+.16*Math.max(0,s)*an;
       if(p.pose==='parado'){const q=Math.sin(t*.5+f);gira=.05*q;bI=.03*q;bal=.03+.012*Math.sin(t*.8+f);cabY=.35*Math.sin(t*.27+f*2);if(p.f>3){bD=.95;cD=2.55;abD=.42;cabX=-.10;cabY*=.3}else if(p.f<1.4){bI=.10;cI=1.25;abI=-.25;bD=.10;cD=1.20;abD=-.28}}
       else if(an<.3){gira+=.03*Math.sin(t*.5);cabY=.10*Math.sin(t*.31)}
+      if(p.zo){const q=Math.sin(t*1.6+(p.k||1)*40);bal*=2.6;inc+=.16;cabX=-.10+.06*q;cabY=.25*Math.sin(t*.7+p.k*90);gira*=1.8;mI*=.72;if(p.zo<3){bD=1.42+.10*q;cD=.22+.08*q;abD=-.10}if(p.zo<2){bI=1.28-.12*q;cI=.30;abI=-.08}else{bI=.10*s;cI=.25;abI=.14}}
+      if(p.sal){bD=2.62;cD=.35+.38*Math.sin(t*7+p.k*50);abD=.38;cabX=-.04}
+      if(p.emp){bI=bD=1.38;cI=cD=.12;abI=abD=.02;inc+=.12}
       if(p.ag===2)cI*=.45;
       const al=(a,r,q)=>MU*Math.cos(a)+PI_*Math.cos(a+r)+Math.max(O*Math.cos(a+r+q),O*Math.cos(a+r+q)+.13*Math.sin(-(a+r+q)),O*Math.cos(a+r+q)+.055*Math.sin(a+r+q));baja=C-Math.max(al(mI,rI,pI),al(mD,rD,pD));if(cor>.2)baja-=.035*cor*Math.abs(Math.cos(f))}
     const par=this.ll>.25&&p.par&&!sen;if(par){bD=.34+.03*s*an;cD=1.72;abD=-.10}
-    const a=this.a,b=this.b,base=G[1].compose(this.v.set(p.x,z-baja*p.k,-p.y),this.q.setFromAxisAngle(UP,p.h),this.w.set(p.k,p.k,p.k));
+    const a=this.a,b=this.b,base=G[1].compose(this.v.set(p.x,z-baja*p.k,-p.y),this.q.setFromAxisAngle(UP,p.h),this.w.set(p.k,p.k,p.k));if(p.cae)base.multiply(b.makeTranslation(0,.10*p.cae,0)).multiply(b.makeRotationZ(p.cae*1.5));
     a.makeTranslation(0,C,0).multiply(b.makeRotationX(bal)).multiply(b.makeRotationY(-gira*.7)).multiply(b.makeTranslation(0,-C,0));G[0].copy(base).multiply(a);
     a.makeTranslation(0,C,0).multiply(b.makeRotationY(gira)).multiply(b.makeRotationZ(-inc)).multiply(b.makeRotationX(-bal*.6)).multiply(b.makeTranslation(0,-C,0));G[1].multiply(a);
-    a.makeTranslation(nx,ny,0).multiply(b.makeRotationY(-gira*.8+cabY)).multiply(b.makeRotationZ(cabX+inc*.7)).multiply(b.makeTranslation(-nx,-ny,0));G[2].copy(G[1]).multiply(a);
+    a.makeTranslation(nx,ny,0).multiply(b.makeRotationY(-gira*.8+cabY)).multiply(b.makeRotationZ(cabX+inc*.7));if(p.cab)a.multiply(b.makeScale(...p.cab));if(p.cab&&lod<2){this.ra.setMatrixAt(this.nr,b.multiplyMatrices(G[1],a));this.ra.setColorAt(this.nr++,p.piel)}a.multiply(b.makeTranslation(-nx,-ny,0));G[2].copy(G[1]).multiply(a);
     for(const[i,q,an_,co_,ab]of[[3,1,bI,cI,abI],[5,-1,bD,cD,abD]]){a.makeRotationZ(an_).multiply(b.makeRotationX(q*ab));a.setPosition(hx,H-.013,-q*(hy-.012));G[i].copy(G[1]).multiply(a);a.makeRotationZ(co_);a.setPosition(0,-Q,0);G[i+1].copy(G[i]).multiply(a)}
     if(par){a.makeTranslation(.0,-(FA+.07),.0);b.multiplyMatrices(G[6],a);const e=b.elements,x=e[12],y=e[13],zz=e[14];this.q.setFromAxisAngle(X,-.05*Math.cos(p.h)).multiply(this.q2.setFromAxisAngle(Zz,-.07*Math.cos(p.h)));b.compose(this.v.set(x,y,zz),this.q,this.w.set(1,1,1));this.pa.setMatrixAt(this.np,b);this.pa.setColorAt(this.np++,p.par)}
     for(const[i,q,m,r,p_]of[[7,1,mI,rI,pI],[10,-1,mD,rD,pD]]){a.makeRotationZ(m).multiply(b.makeRotationX(sen?q*.07:0));a.setPosition(px,C,-q*py);G[i].copy(G[0]).multiply(a);a.makeRotationZ(r);a.setPosition(0,-MU,0);G[i+1].copy(G[i]).multiply(a);a.makeRotationZ(p_);a.setPosition(0,-PI_,0);G[i+2].copy(G[i+1]).multiply(a)}
     const y=this.fila++,D=this.D;let o=y*ANCHO*4;for(let i=0;i<13;i++){const e=a.multiplyMatrices(G[i],I[i]).elements;D[o]=e[0];D[o+1]=e[4];D[o+2]=e[8];D[o+3]=e[12];D[o+4]=e[1];D[o+5]=e[5];D[o+6]=e[9];D[o+7]=e[13];D[o+8]=e[2];D[o+9]=e[6];D[o+10]=e[10];D[o+11]=e[14];o+=12}
     for(const q of[p.piel,p.ropa,p.pant,p.cp,p.calz,BL,p.cex,BL]){D[o]=q.r;D[o+1]=q.g;D[o+2]=q.b;D[o+3]=1;o+=4}
     const l=this.P[p.fig][lod],k=l.n++;l.at.array[k*3]=y;l.at.array[k*3+1]=F.celda;l.at.array[k*3+2]=sen?9:p.ag}
-  fin(){this.pa.count=this.np;this.pa.visible=this.np>0;if(this.np){this.pa.instanceMatrix.needsUpdate=true;this.pa.instanceColor.needsUpdate=true}this.tx.needsUpdate=this.fila>0;for(const f of this.P)for(const l of f){l.k.instanceCount=l.n;l.q.visible=l.n>0;if(l.n)l.at.needsUpdate=true}}
+  fin(){this.ra.count=this.nr;this.ra.visible=this.nr>0;if(this.nr)this.ra.instanceMatrix.needsUpdate=this.ra.instanceColor.needsUpdate=true;this.pa.count=this.np;this.pa.visible=this.np>0;if(this.np){this.pa.instanceMatrix.needsUpdate=true;this.pa.instanceColor.needsUpdate=true}this.tx.needsUpdate=this.fila>0;for(const f of this.P)for(const l of f){l.k.instanceCount=l.n;l.q.visible=l.n>0;if(l.n)l.at.needsUpdate=true}}
 }

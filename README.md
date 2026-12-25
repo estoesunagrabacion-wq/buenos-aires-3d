@@ -8,10 +8,15 @@ Necesita un navegador actual (Chrome, Edge, Firefox o Safari) y, de ser posible,
 
 Se puede entrar a la galería del Palacio Barolo (Avenida de Mayo 1370) y cruzarla hasta Hipólito Yrigoyen. En el mapa figura como «Galería del Barolo».
 
+## Modos
+
+- **[Zombies](https://estoesunagrabacion-wq.github.io/buenos-aires-3d/?modo=zombies)**: anochece y hay que aguantar. Clic o Espacio para empujar; el subte y las galerías son refugio.
+- **[Extraterrestres](https://estoesunagrabacion-wq.github.io/buenos-aires-3d/?modo=marcianos)**: son amistosos y perdieron ocho cristales en edificios famosos.
+
 ## Controles
 
 - **WASD** o flechas: moverse o manejar. **Mouse**: cámara. **F**: subir o bajar del auto y del subte. **V**: volar.
-- **T**: hora y clima. **M**: mapa. **C**: ver en primera persona.
+- **T**: hora y clima. **M**: mapa. **C**: ver en primera persona. **G**: modos de juego.
 
 ## Créditos
 
