@@ -1,6 +1,6 @@
 // Peatones con anatomía real (recursos CC0 de MakeHuman): esqueleto de 13 huesos que se deforma en la placa de video, atlas propio por figura y colores por persona.
 import * as T from 'three';
-import {DIA,ADENTRO,GALERIA} from './mundo.js';
+import {bajar,DIA,ADENTRO,GALERIA} from './mundo.js';
 import {rasgos} from './modos.js';
 const ANCHO=48,COL=5,FIL=4,X=new T.Vector3(1,0,0),Zz=new T.Vector3(0,0,1),UP=new T.Vector3(0,1,0),BL=new T.Color(1,1,1);
 export let ELENCO=[];
@@ -11,7 +11,7 @@ mat4 hu(float b){int x=int(b+.5)*3,y=int(iFi.x+.5);vec4 a=texelFetch(tH,ivec2(x,
 const PUNTO='transformed=(sk*vec4(position/16000.,1.)).xyz;if(reg.y>.5&&abs(reg.y-iFi.z)>.4)transformed=vec3(0.,-1e4,0.);';
 async function atlas(u,srgb,chico){const b=await fetch(u).then(r=>{if(!r.ok)throw Error(u);return r.blob()});let o={premultiplyAlpha:'none',colorSpaceConversion:'none'};const im0=await createImageBitmap(b,o);let im=im0;if(chico){im=await createImageBitmap(im0,{...o,resizeWidth:im0.width/2,resizeHeight:im0.height/2,resizeQuality:'high'});im0.close()}
   const t=new T.Texture(im);t.flipY=false;t.premultiplyAlpha=false;t.colorSpace=srgb?T.SRGBColorSpace:T.NoColorSpace;t.generateMipmaps=true;t.minFilter=T.LinearMipmapLinearFilter;t.anisotropy=chico?2:8;t.needsUpdate=true;t.onUpdate=()=>{im.close?.();t.onUpdate=null};return t}
-export async function leerGente(dir='',chico=false){const[b,tc,tn]=await Promise.all([fetch(dir+'gente.bin').then(r=>r.arrayBuffer()),atlas(dir+'gente_c.webp',true,chico),atlas(dir+'gente_n.jpg',false,chico)]),n=new Uint32Array(b,0,1)[0],J=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))),o=4+n,A=(C,k,m,v,nn)=>new T.BufferAttribute(new C(b.slice(o+k,o+k+v*m*C.BYTES_PER_ELEMENT)),m,nn);
+export async function leerGente(dir='',chico=false){const[b,tc,tn]=await Promise.all([bajar(dir+'gente.bin'),atlas(dir+'gente_c.webp',true,chico),atlas(dir+'gente_n.jpg',false,chico)]),n=new Uint32Array(b,0,1)[0],J=JSON.parse(new TextDecoder().decode(new Uint8Array(b,4,n))),o=4+n,A=(C,k,m,v,nn)=>new T.BufferAttribute(new C(b.slice(o+k,o+k+v*m*C.BYTES_PER_ELEMENT)),m,nn);
   J.f.forEach((f,c)=>{f.celda=c;f.l=f.l.map(e=>{const g=new T.BufferGeometry();g.setAttribute('position',A(Int16Array,e.p,4,e.v));const N=A(Int8Array,e.n,4,e.v,true);g.setAttribute('normal',N);g.setAttribute('nao',N);
     const u=new Uint16Array(b.slice(o+e.u,o+e.u+e.v*4));for(let i=0;i<e.v;i++){u[i*2]=(c%COL+u[i*2]/65535)/COL*65535;u[i*2+1]=((c/COL|0)+u[i*2+1]/65535)/FIL*65535}g.setAttribute('uv',new T.BufferAttribute(u,2,true));
     g.setAttribute('reg',A(Uint8Array,e.r,4,e.v));g.setAttribute('hue',A(Uint8Array,e.b,4,e.v));g.setAttribute('pes',A(Uint8Array,e.w,4,e.v,true));g.setIndex(A(Uint16Array,e.i,1,e.t*3));return g});f.M=[...Array(13)].map((_,i)=>new T.Matrix4().fromArray(f.inv[i]))});

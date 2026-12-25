@@ -81,7 +81,7 @@ const interior=s=>{s.uniforms.uDia=DIA;s.uniforms.uAd=ADENTRO;s.vertexShader='at
  reflectedLight.indirectDiffuse=material.diffuseColor*irr*1.15;reflectedLight.indirectSpecular*=min(1.4,.12+1.1*dot(irr,vec3(.4,.4,.2)));}`)};
 const deGaleria=o=>{const m=o.material,n=m.name;o.castShadow=false;o.receiveShadow=true;if(n==='g_vidrio'){m.envMapIntensity=.9;m.depthWrite=false;o.renderOrder=4;o.receiveShadow=false;return}if(n==='g_luz'){LG.push(m);m.emissiveIntensity=1.7;return}
   o.geometry.setAttribute('luzg',o.geometry.attributes.uv1);o.geometry.deleteAttribute('uv1');m.envMap=AMB;m.envMapIntensity=1;m.onBeforeCompile=interior;m.customProgramCacheKey=()=>'galeria'};
-export const galeria=u=>cargador.loadAsync(u).then(g=>{g.scene.traverse(o=>o.isMesh&&deGaleria(o));return g.scene});
+export const galeria=u=>bajar(u).then(b=>cargador.parseAsync(b,'')).then(g=>{g.scene.traverse(o=>o.isMesh&&deGaleria(o));return g.scene});
 const LACA={};   // chapa de auto: color con una capa de barniz encima
 // Agua: ondas sumadas en el sombreador; el cielo se refleja por el mapa de entorno
 export const AGUA={value:0};
@@ -89,7 +89,9 @@ const agua=m=>{if(m.userData.ag)return;m.userData.ag=1;m.color.set(0x2b3a30);m.r
  {vec2 g=vec2(0.),p=vMu.xz;float a=.030,f=.55;for(int i=0;i<7;i++){float q=float(i)*2.4+.6;vec2 d=vec2(cos(q),sin(q));float h=dot(p,d)*f+tAg*sqrt(9.8*f)*.55+float(i)*1.7;g+=d*cos(h+1.3*sin(dot(p,d.yx)*f*.37))*a;f*=1.62;a*=.93;}float l=length(vViewPosition);g*=mix(1.,.18,smoothstep(20.,260.,l));normal=normalize((viewMatrix*vec4(normalize(vec3(-g.x,1.,-g.y)),0.)).xyz);}`)};m.customProgramCacheKey=()=>'agua'};
 const laca=m=>LACA[m.name]??=(q=>{q.name=m.name;return q})(new T.MeshPhysicalMaterial({color:m.color,vertexColors:true,roughness:.42,metalness:.22,clearcoat:1,clearcoatRoughness:.05,envMapIntensity:1.15}));
 const arreglar=g=>{g.scene.traverse(o=>{if(o.isMesh){if(o.material.name==='chapa'||o.material.name==='laca')o.material=laca(o.material);retocar(o.material);if(o.material.name==='agua')agua(o.material);if(o.material.name==='fachadas'&&!o.material.userData.mk){o.material.userData.mk=1;o.material.onBeforeCompile=mascara;o.material.customProgramCacheKey=()=>'mk'}if(o.material.name.endsWith('_p')&&o.geometry.attributes.uv1)preparaPano(o);o.receiveShadow=true;const m=o.material;if(m.alphaTest>0)m.alphaToCoverage=true;if(m.name==='pintura'){m.polygonOffset=true;m.polygonOffsetFactor=m.polygonOffsetUnits=-2}if(HD&&m.name==='lejos'&&!m.userData.x4){m.userData.x4=1;m.map.repeat.multiplyScalar(.25);m.map.offset.multiplyScalar(.25)}}});return g.scene};
-export const glb=u=>cargador.loadAsync(u).then(arreglar);
+/** baja un archivo y, si viene comprimido con gzip, lo abre */
+export async function bajar(u){const q=await fetch(u);if(!q.ok)throw Error(u+' '+q.status);const b=await q.arrayBuffer(),c=new Uint8Array(b,0,2);return c[0]===31&&c[1]===139?new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer():b}
+export const glb=u=>bajar(u).then(b=>cargador.parseAsync(b,'')).then(arreglar);
 /** GLB fijo que trae sus paños (los edificios emblemáticos) */
 export const conPanos=async(u,k,fa)=>{const b=await fetch(u).then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()}),g=muros(arreglar(await cargador.parseAsync(b,''))),p=trozo(b);if(p&&fa)fa.sector(k,p);return g};
 
