@@ -62,8 +62,13 @@ export class Cuerpos{
         else{bD=.62+ap+rt*.08;cD=.98;abD=.10;bI=1.16+ap-r*.5;cI=.30+r*.6;abI=-.27;gira=gira*.3-.22}}
       if(p.ag===2&&!p.arma)cI*=.45;
       const al=(a,r,q)=>MU*Math.cos(a)+PI_*Math.cos(a+r)+Math.max(O*Math.cos(a+r+q),O*Math.cos(a+r+q)+.13*Math.sin(-(a+r+q)),O*Math.cos(a+r+q)+.055*Math.sin(a+r+q));baja=C-Math.max(al(mI,rI,pI),al(mD,rD,pD));if(cor>.2)baja-=.035*cor*Math.abs(Math.cos(f))}
-    const par=this.ll>.25&&p.par&&!sen&&!p.arma;if(par){bD=.34+.03*s*an;cD=1.72;abD=-.10}
-    const a=this.a,b=this.b,base=G[1].compose(this.v.set(p.x,z-baja*p.k,-p.y),this.q.setFromAxisAngle(UP,p.h),this.w.set(p.k,p.k,p.k));if(p.cae)base.multiply(b.makeTranslation(0,.10*p.cae,0)).multiply(b.makeRotationZ(p.cae*1.5));
+    if(p.monta){ // pies a los pedales y manos al manubrio, por cinemática inversa
+      const g=p.monta,A=g.moto?.80:.955,pierna=(x,y)=>{const D=Math.min(Math.hypot(x,y),(MU+PI_)*.998),k=Math.acos(Math.max(-1,Math.min(1,(D*D-MU*MU-PI_*PI_)/(2*MU*PI_))));return[Math.atan2(x,-y)+Math.asin(Math.min(1,PI_*Math.sin(k)/D)),-k]};
+      const pie=w=>g.moto?[.13-px,.375-A]:g.q&&Math.sin(w)<0?[.10-px,.10-A]:[.115+.168*Math.cos(w)-.055-px,.30+.168*Math.sin(w)+.095-A];[mI,rI]=pierna(...pie(-g.a+Math.PI));[mD,rD]=pierna(...pie(-g.a));pI=-(mI+rI)-.12;pD=-(mD+rD)-.12;
+      inc=g.moto?.20:.46;gira=0;bal=0;baja=C-A;cabX=.12;cabY=-(g.dir||0)*.35;const hx_=Math.sin(inc)*(H-C),hy_=A+Math.cos(inc)*(H-C),L2=FA+.065,X=(g.moto?.50:.475)-hx_,Y=(g.moto?1.05:1.035)-hy_,D=Math.min(Math.hypot(X,Y),(Q+L2)*.995),k=Math.acos(Math.max(-1,Math.min(1,(D*D-Q*Q-L2*L2)/(2*Q*L2))));bI=bD=Math.atan2(X,-Y)-Math.asin(Math.min(1,L2*Math.sin(k)/D))+inc;cI=cD=k;abI=abD=g.moto?.26:.17}
+    if(p.incl&&sen){bI=bD=.95;cI=cD=.62;abI=abD=-.10;gira=0}
+    const par=this.ll>.25&&p.par&&!sen&&!p.arma&&!p.monta;if(par){bD=.34+.03*s*an;cD=1.72;abD=-.10}
+    const a=this.a,b=this.b,base=G[1].compose(this.v.set(p.x,z-baja*p.k,-p.y),this.q.setFromAxisAngle(UP,p.h),this.w.set(p.k,p.k,p.k));const lm=p.monta||p.incl;if(lm)base.multiply(b.makeRotationZ(lm.pit||0)).multiply(b.makeRotationX(lm.lad||0));if(p.cae)base.multiply(b.makeTranslation(0,.10*p.cae,0)).multiply(b.makeRotationZ(p.cae*1.5));
     a.makeTranslation(0,C,0).multiply(b.makeRotationX(bal)).multiply(b.makeRotationY(-gira*.7)).multiply(b.makeTranslation(0,-C,0));G[0].copy(base).multiply(a);
     a.makeTranslation(0,C,0).multiply(b.makeRotationY(gira)).multiply(b.makeRotationZ(-inc)).multiply(b.makeRotationX(-bal*.6)).multiply(b.makeTranslation(0,-C,0));G[1].multiply(a);
     a.makeTranslation(nx,ny,0).multiply(b.makeRotationY(-gira*.8+cabY)).multiply(b.makeRotationZ(cabX+inc*.7));if(p.cab)a.multiply(b.makeScale(...p.cab));if(p.cab&&lod<2){this.ra.setMatrixAt(this.nr,b.multiplyMatrices(G[1],a));this.ra.setColorAt(this.nr++,p.piel)}a.multiply(b.makeTranslation(-nx,-ny,0));G[2].copy(G[1]).multiply(a);
@@ -73,6 +78,6 @@ export class Cuerpos{
     for(const[i,q,m,r,p_]of[[7,1,mI,rI,pI],[10,-1,mD,rD,pD]]){a.makeRotationZ(m).multiply(b.makeRotationX(sen?q*.07:0));a.setPosition(px,C,-q*py);G[i].copy(G[0]).multiply(a);a.makeRotationZ(r);a.setPosition(0,-MU,0);G[i+1].copy(G[i]).multiply(a);a.makeRotationZ(p_);a.setPosition(0,-PI_,0);G[i+2].copy(G[i+1]).multiply(a)}
     const y=this.fila++,D=this.D;let o=y*ANCHO*4;for(let i=0;i<13;i++){const e=a.multiplyMatrices(G[i],I[i]).elements;D[o]=e[0];D[o+1]=e[4];D[o+2]=e[8];D[o+3]=e[12];D[o+4]=e[1];D[o+5]=e[5];D[o+6]=e[9];D[o+7]=e[13];D[o+8]=e[2];D[o+9]=e[6];D[o+10]=e[10];D[o+11]=e[14];o+=12}
     for(const q of[p.piel,p.ropa,p.pant,p.cp,p.calz,BL,p.cex,BL]){D[o]=q.r;D[o+1]=q.g;D[o+2]=q.b;D[o+3]=1;o+=4}
-    const l=this.P[p.fig][lod],k=l.n++;l.at.array[k*3]=y;l.at.array[k*3+1]=F.celda;l.at.array[k*3+2]=sen||p.arma?9:p.ag}
+    const l=this.P[p.fig][lod],k=l.n++;l.at.array[k*3]=y;l.at.array[k*3+1]=F.celda;l.at.array[k*3+2]=sen||p.arma||p.monta?9:p.ag}
   fin(){this.ra.count=this.nr;this.ra.visible=this.nr>0;if(this.nr)this.ra.instanceMatrix.needsUpdate=this.ra.instanceColor.needsUpdate=true;this.pa.count=this.np;this.pa.visible=this.np>0;if(this.np){this.pa.instanceMatrix.needsUpdate=true;this.pa.instanceColor.needsUpdate=true}this.tx.needsUpdate=this.fila>0;for(const f of this.P)for(const l of f){l.k.instanceCount=l.n;l.q.visible=l.n>0;if(l.n)l.at.needsUpdate=true}}
 }

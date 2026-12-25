@@ -113,6 +113,10 @@ export function piso(x,y){const i=x-X0|0,j=Y1-y|0;if(x<X0+2||x>X1-2||y<Y0+2||y>Y
 // Alturas medidas sobre los modelos, cada 25 cm: escalinatas, pórticos, umbrales y barranca. 0 nada, 1 a 254 altura, 255 pared (src/gradas.py)
 let GR=null,GW=0,GB=null;
 export async function leerGradas(){const q=await fetch('gradas.bin');if(!q.ok)throw Error(q.status);let b=await q.arrayBuffer();const c=new Uint8Array(b);if(c[0]===31&&c[1]===139)b=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();const d=new DataView(b);GW=d.getUint32(0,true);const n=d.getUint32(8,true),I=new Uint32Array(b,12,n);GB=new Uint8Array(b,12+n*4);GR=new Int32Array(GW*d.getUint32(4,true)).fill(-1);I.forEach((k,i)=>GR[k]=i)}
+// Techos cada 2 m: para que las naves no atraviesen edificios
+let TE=null,TW=0,TH=0;
+export async function leerTechos(){let b=await fetch('techos.bin').then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()});if(new Uint8Array(b)[0]===31)b=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();const d=new DataView(b);TW=d.getUint32(0,true);TH=d.getUint32(4,true);TE=new Uint8Array(b,8)}
+export const techo=(x,y)=>{if(!TE)return 0;const i=(x-X0)/2|0,j=(y-Y0)/2|0;return i<0||j<0||i>=TW||j>=TH?0:TE[j*TW+i]*.8};
 const grada=(x,y)=>{if(!GR)return 0;const i=(x-X0)*4|0,j=(y-Y0)*4|0,k=GR[(j>>5)*GW+(i>>5)];return k>=0?GB[k*1024+(j&31)*32+(i&31)]:0};
 export const pared=(x,y)=>grada(x,y)===255;
 export const alto=(x,y)=>{const v=grada(x,y);return desnivel(x,y)+(piso(x,y)==='calle'?0:VER)+(v&&v<255?(v*2-22)/100:0)};
@@ -125,6 +129,7 @@ export function agregarHuella(p,emb){let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const[x,y
 export function agregarPoste(x,y,r){const k=ck(cel(x),cel(y));GP.has(k)?GP.get(k).push([x,y,r]):GP.set(k,[[x,y,r]])}
 export function borde(p,x,y){let d=false,m=1e9,qx=0,qy=0;for(let i=0,j=p.length-1;i<p.length;j=i++){const[ax,ay]=p[i],[bx,by]=p[j];if(ay>y!==by>y&&x<(bx-ax)*(y-ay)/(by-ay)+ax)d=!d;const vx=bx-ax,vy=by-ay,t=Math.max(0,Math.min(1,((x-ax)*vx+(y-ay)*vy)/(vx*vx+vy*vy||1))),ex=ax+vx*t,ey=ay+vy*t,q=Math.hypot(x-ex,y-ey);if(q<m){m=q;qx=ex;qy=ey}}return{d,m,qx,qy}}
 export function choca(x,y,R=0,pie=false){if(pie&&pared(x,y))return true;for(const h of G.get(ck(cel(x),cel(y)))||[]){if(pie&&h.e&&GR)continue;const b=h.b;if(x<b[0]-R||x>b[2]+R||y<b[1]-R||y>b[3]+R)continue;const q=borde(h.p,x,y);if(q.d||q.m<R)return true}return false}
+export function quitarPoste(x,y){const L=GP.get(ck(cel(x),cel(y)));if(!L)return;const i=L.findIndex(p=>Math.abs(p[0]-x)<.06&&Math.abs(p[1]-y)<.06);if(i>=0)L.splice(i,1)}
 /** saca un círculo de radio R de las paredes y postes; devuelve [x,y,tocó] */
 /** un paso a pie: sube escalones, no atraviesa paredes ni se tira de un pórtico; devuelve [x,y] */
 export function andar(x0,y0,x,y,R){if(!GR||pared(x0,y0))return sacar(x,y,R).slice(0,2);const z=alto(x0,y0);for(const[a,b]of[[x,y],[x,y0],[x0,y]]){const[p,q]=sacar(a,b,R,true,true);if(!pared(p,q)&&Math.abs(alto(p,q)-z)<.5)return[p,q]}return[x0,y0]}
@@ -147,5 +152,5 @@ const A=new T.Matrix4();
 const TINTE=['#b3221f','#1d1f22','#e6e6e2','#1f3f78','#d8a01c','#54585c','#2c6a4a'].map(c=>new T.Color(c));
 export class Objetos{
   constructor(esc,prot,datos,k){this.d=datos;this.k=k;this.t={};this.x=1e9;this.y=0;for(const n in datos){const q=prot.getObjectByName('cerca_'+n);if(q)this.t['cerca_'+n]=new Muestras(esc,q,90,{sombra:true});const o=prot.getObjectByName(n);if(o)this.t[n]=new Muestras(esc,o,Math.min(datos[n].length,900),{sombra:n!=='bolardo',color:n==='moto'||n==='bici'})}}
-  act(x,y,ya){if(!ya&&Math.hypot(x-this.x,y-this.y)<24)return false;this.x=x;this.y=y;const M=new T.Matrix4(),q=new T.Quaternion(),up=new T.Vector3(0,1,0),p=new T.Vector3(),e=new T.Vector3();const RC=(this.k>1.2?85:this.k<.65?0:this.k<.9?26:48)**2;for(const n in this.d)this.t['cerca_'+n]?.ini();for(const n in this.d){if(!this.t[n])continue;const ce=this.t['cerca_'+n];const R=(n.startsWith('arbol')?300:n==='farol'||n==='columna'||n==='semaforo'?210:n==='bolardo'?75:n==='contenedor'?170:110)*this.k,R2=R*R,t=this.t[n];t.ini();for(const[a,b,z,g,s]of this.d[n]){const dx=a-x,dy=b-y;if(dx*dx+dy*dy<R2)(ce&&dx*dx+dy*dy<RC?ce:t).poner(M.compose(p.set(a,z,-b),q.setFromAxisAngle(up,g),e.set(s,s,s)),TINTE[Math.abs(a*7+b*13|0)%TINTE.length])}t.fin();ce?.fin()}return true}
+  act(x,y,ya){if(!ya&&Math.hypot(x-this.x,y-this.y)<24)return false;this.x=x;this.y=y;const M=new T.Matrix4(),q=new T.Quaternion(),up=new T.Vector3(0,1,0),p=new T.Vector3(),e=new T.Vector3();const RC=(this.k>1.2?85:this.k<.65?0:this.k<.9?26:48)**2;for(const n in this.d)this.t['cerca_'+n]?.ini();for(const n in this.d){if(!this.t[n])continue;const ce=this.t['cerca_'+n];const R=(n.startsWith('arbol')?300:n==='farol'||n==='columna'||n==='semaforo'?210:n==='bolardo'?75:n==='contenedor'?170:110)*this.k,R2=R*R,t=this.t[n];t.ini();for(const[a,b,z,g,s,tono]of this.d[n]){const dx=a-x,dy=b-y;if(dx*dx+dy*dy<R2)(ce&&dx*dx+dy*dy<RC?ce:t).poner(M.compose(p.set(a,z,-b),q.setFromAxisAngle(up,g),e.set(s,s,s)),TINTE[tono??Math.abs(a*7+b*13|0)%TINTE.length])}t.fin();ce?.fin()}return true}
 }

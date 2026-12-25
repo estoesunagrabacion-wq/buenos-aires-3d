@@ -5,7 +5,7 @@ const TAU=Math.PI*2,rz=(a,b)=>a+Math.random()*(b-a),lim=(v,a,b)=>Math.max(a,Math
 import {ELENCO} from './gente.js';
 import {Arsenal} from './armas.js';
 const oscura=p=>ELENCO[p.fig].oscura>.5;
-export const FICHA={normal:{n:'Ciudad de siempre',d:'Gente, tránsito y paseo libre.'},zombies:{n:'Zombies',d:'Anochece y las calles no son seguras. Tenés un bate, una pistola y petardos. Hay doce armas más en edificios de la ciudad: buscá los signos de pregunta en el mapa. Metete en el subte o en una galería para recuperarte. ¿Cuánto aguantás?'},marcianos:{n:'Extraterrestres',d:'Llegaron de visita y son amables, pero a su nave se le cayeron ocho cristales en edificios famosos. Encontralos todos. Ojo con la luz de las naves.'}};
+export const FICHA={normal:{n:'Ciudad de siempre',d:'Gente, tránsito y paseo libre.'},zombies:{n:'Zombies',d:'Anochece y las calles no son seguras. Tenés un bate, una pistola y petardos. Hay doce armas más en edificios de la ciudad: buscá los signos de pregunta en el mapa. Metete en el subte o en una galería para recuperarte. ¿Cuánto aguantás?'},marcianos:{n:'Extraterrestres',d:'Llegaron de visita y son amables, pero a su nave se le cayeron ocho cristales en edificios famosos. Encontralos todos: hay navecitas estacionadas para ir volando. Ojo con la luz de las naves.'}};
 
 export class Modos{
   /** c: escena, cam, J, gente, tr, cli, lugares, ir, auto(), adentro(), $, memo, tactil, autos */
@@ -22,7 +22,7 @@ export class Modos{
   /** linterna del jugador: apunta adonde mira la cámara */
   linterna(){const l=this.lin=new T.SpotLight(0xfff0d8,26,60,.46,.7,.9);this.g.add(l,l.target)}
   zombi(p){const v=rz(.62,.92),r=Math.random();p.piel=col(.66*v,.88*v,.62*v);if(oscura(p))p.piel.multiplyScalar(2.4);const s=k=>k.clone().multiplyScalar(rz(.42,.72)).lerp(col(.20,.17,.13),.35);p.ropa=s(p.ropa);p.pant=s(p.pant);p.calz=s(p.calz);p.cp=p.cp.clone().multiplyScalar(.6);p.par=null;p.zo=r<.5?1:r<.8?2:3;p.v=rz(.45,.85);p.vc=Math.random()<.22?rz(3.2,4.1):rz(1.5,2.4);p.cae=0;p.hp=3;p.tam=p.hun=p.que=p.moj=0;p.baila=0;p.ag=9;p.te=0;p.caza=this.t>3&&Math.random()<.4?1:0}
-  cazar(p,dt){const{J,gente:G}=this.c,a=this.c.auto(),ce=this.arm.cebo(p),dx=(ce||J).x-p.x,dy=(ce||J).y-p.y,d=Math.hypot(dx,dy)||1e-6;
+  cazar(p,dt){const{J,gente:G}=this.c,ad=this.c.auto(),a=ad&&!ad.dos?ad:null,ce=this.arm.cebo(p),dx=(ce||J).x-p.x,dy=(ce||J).y-p.y,d=Math.hypot(dx,dy)||1e-6;
     p.baila=0;if(p.cae>0){p.tc-=dt;if(p.tc>0||p.muere)p.cae=Math.min(1,p.cae+dt*3.2);else if((p.cae-=dt*1.1)<=.02){p.cae=0;p.caza=1}p.vel=0;if(p.muere&&p.tc<1.2)p.hun=(1.2-p.tc)*.35;if(p.emx||p.emy){[p.x,p.y]=andar(p.x,p.y,p.x+p.emx*dt,p.y+p.emy*dt,.3);p.emx*=1-3*dt;p.emy*=1-3*dt}if(p.tc<0&&p.muere)p.fuera=1;return true}
     if(p.tam>0){p.tam-=dt;p.vel=0;[p.x,p.y]=andar(p.x,p.y,p.x+p.emx*dt,p.y+p.emy*dt,.3);p.emx*=1-4*dt;p.emy*=1-4*dt;return true}
     if(this.arm.baile(p)){p.baila=1;p.vel=0;p.caza=1;p.h+=Math.sin(this.t*1.3+p.k*50)*dt*1.4;return true}
@@ -68,7 +68,7 @@ export class Modos{
       let en=null;for(const n of this.nv){n.t-=dt;if(n.t<0||Math.hypot(n.x-J.x,n.y-J.y)>330){const lejos=Math.hypot(n.x-J.x,n.y-J.y)>330;if(lejos){const w=rz(0,TAU);n.x=J.x+Math.cos(w)*220;n.y=J.y+Math.sin(w)*220}const X=J.x+rz(-130,130),Y=J.y+rz(-130,130),d=Math.hypot(X-n.x,Y-n.y)||1,v=rz(3.5,8);n.vx=(X-n.x)/d*v;n.vy=(Y-n.y)/d*v;n.t=Math.min(22,d/v)}
         if(this.fin){n.z+=dt*14}n.dx+=((n.vx||0)-n.dx)*dt*.8;n.dy+=((n.vy||0)-n.dy)*dt*.8;n.x+=n.dx*dt;n.y+=n.dy*dt;const zs=alto(n.x,n.y)-.15,h=n.z+Math.sin(t*.7+n.f)*1.2;let base=zs+.2;const tapa=choca(n.x,n.y);n.g.position.set(n.x,zs+h+22,-n.y);n.g.rotation.set(n.dy*.02,t*.9,-n.dx*.02);const H=h+21;n.r.visible=n.p.visible=!this.fin&&!tapa;n.r.scale.y=H;n.r.position.set(n.x,base+H/2,-n.y);n.p.position.set(n.x,base,-n.y);if(!tapa&&Math.hypot(n.x-J.x,n.y-J.y)<4.6)en=n}
       if(en&&!this.fin&&J.modo==='pie'&&!c.auto()&&!J.sub&&!J.boca&&!c.adentro()&&!this.llevando){this.luz=(this.luz||0)+dt;if(this.luz>1.3){this.luz=0;this.llevar()}}else this.luz=0;
-      if(this.cr){for(const k of this.cr){if(k.ok)continue;k.g.position.set(k.x,k.z+1.25+Math.sin(t*2+k.x)*.14,-k.y);k.g.rotation.y=t*1.6;if(!this.fin&&J.modo!=='volar'&&Math.hypot(k.x-J.x,k.y-J.y)<(c.auto()?4.2:2.3)&&!J.sub){k.ok=1;this.g.remove(k.g,k.h);this.aviso=`¡Cristal de ${k.n}!`;this.hasta=this.t+4;this.panel(true)}}if(!this.fin&&this.cr.every(k=>k.ok))this.terminar(true)}}
+      if(this.cr){for(const k of this.cr){if(k.ok)continue;k.g.position.set(k.x,k.z+1.25+Math.sin(t*2+k.x)*.14,-k.y);k.g.rotation.y=t*1.6;if(!this.fin&&J.modo!=='volar'&&J.z<k.z+9&&Math.hypot(k.x-J.x,k.y-J.y)<(c.auto()?4.2:2.3)&&!J.sub){k.ok=1;this.g.remove(k.g,k.h);this.aviso=`¡Cristal de ${k.n}!`;this.hasta=this.t+4;this.panel(true)}}if(!this.fin&&this.cr.every(k=>k.ok))this.terminar(true)}}
     this.panel()}
   async llevar(){this.llevando=true;const L=this.c.lugares.filter(l=>l.v&&!['pasaje','galeria','kavanagh'].includes(l.id)),l=L[Math.random()*L.length|0];await this.c.viaje('La luz te levantó. Te dejan en otro lado',()=>this.c.ir(...l.v));this.aviso=`Te dejaron en ${l.n}`;this.hasta=this.t+6;this.llevando=false}
 }
