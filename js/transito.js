@@ -1,13 +1,13 @@
 // Tránsito por carriles y semáforos, y peatones por las veredas.
 import * as T from 'three';
-import {Muestras,alto,desnivel,VER,LLUVIA} from './mundo.js';
+import {Muestras,alto,altoC,LLUVIA} from './mundo.js';
 import {Cuerpos,ELENCO} from './gente.js';
 const UP=new T.Vector3(0,1,0),M=new T.Matrix4(),Q=new T.Quaternion(),E=new T.Euler(0,0,0,'YZX'),P=new T.Vector3(),U=new T.Vector3(1,1,1),rnd=a=>a[Math.random()*a.length|0];
 export const LARGO={auto:4.38,hatch:3.96,taxi:4.38,camioneta:5.24,furgon:5.52,colectivo:10.9};
 const PINTURA=['#e9e9e6','#c9ccce','#8d9296','#4b5055','#1b1d20','#f1f1ee','#7a1f22','#21406e','#5b6b58','#b9a98a'].map(c=>new T.Color(c)),BUS=['#b3252a','#1f4c93','#1d7a4a','#e0a31b','#e8e8e4','#5a2d79'].map(c=>new T.Color(c));
 const VERDE=16;
 export const colorAuto=t=>t==='colectivo'?rnd(BUS):rnd(PINTURA);
-export function matrizAuto(x,y,h,L=4.4){const c=Math.cos(h),s=Math.sin(h),d=L*.32,a=alto(x+c*d,y+s*d),b=alto(x-c*d,y-s*d);E.set(0,h,Math.atan2(a-b,2*d));return M.compose(P.set(x,(a+b)/2,-y),Q.setFromEuler(E),U)}
+export function matrizAuto(x,y,h,L=4.4){const c=Math.cos(h),s=Math.sin(h),d=L*.32,a=altoC(x+c*d,y+s*d),b=altoC(x-c*d,y-s*d);E.set(0,h,Math.atan2(a-b,2*d));return M.compose(P.set(x,(a+b)/2,-y),Q.setFromEuler(E),U)}
 /** mancha de sombra al pie de autos y personas */
 export class Manchas{
   constructor(esc,max){const c=document.createElement('canvas');c.width=c.height=64;const k=c.getContext('2d'),g=k.createRadialGradient(32,32,6,32,32,32);g.addColorStop(0,'rgba(0,0,0,.62)');g.addColorStop(.6,'rgba(0,0,0,.42)');g.addColorStop(1,'rgba(0,0,0,0)');k.fillStyle=g;k.fillRect(0,0,64,64);
@@ -63,5 +63,5 @@ export class Gente{
       for(const c of autos){const dx=p.x-c.x,dy=p.y-c.y,l=Math.hypot(dx,dy);if(l<3.4){const f=(3.4-l)*7*dt/(l||1);p.ex+=dx*f;p.ey+=dy*f}} // se corren si un auto sube a la vereda
       p.ex*=1-.9*dt;p.ey*=1-.9*dt;a+=p.ex;b+=p.ey;[a,b]=this.esq(a,b);let t=p.d>0?h:h+Math.PI,dd=Math.atan2(Math.sin(t-p.h),Math.cos(t-p.h));p.h+=dd*Math.min(1,6*dt);p.x=a;p.y=b;p.f+=p.v*dt*4.4}}
   nivel(p){const d=Math.hypot(p.x-this.x,p.y-this.y)/this.det;return d<7?0:d<24?1:2}
-  dibujar(yo,sub){const c=this.cu;c.ini();c.ll=sub?0:LLUVIA.value;if(yo){conSaco(yo);c.poner(yo,yo.z,yo.paso,this.t,0)}if(!sub){for(const p of this.g)c.poner(p,desnivel(p.x,p.y)+VER-(p.hun||0),p.vel??1,this.t,this.nivel(p));let n=0;if(!this.sinFijos)for(const p of this.fijos){const dx=p.x-this.x,dy=p.y-this.y;if(dx*dx+dy*dy<4900&&n<44){c.poner(p,p.z,0,this.t,this.nivel(p));n++}}}c.fin()}
+  dibujar(yo,sub){const c=this.cu;c.ini();c.ll=sub?0:LLUVIA.value;if(yo){conSaco(yo);c.poner(yo,yo.z,yo.paso,this.t,0)}if(!sub){for(const p of this.g){const a=alto(p.x,p.y);p.zs=p.zs===undefined?a:p.zs+(a-p.zs)*.3;c.poner(p,p.zs-(p.hun||0),p.vel??1,this.t,this.nivel(p))}let n=0;if(!this.sinFijos)for(const p of this.fijos){const dx=p.x-this.x,dy=p.y-this.y;if(dx*dx+dy*dy<4900&&n<44){c.poner(p,p.z,0,this.t,this.nivel(p));n++}}}c.fin()}
 }

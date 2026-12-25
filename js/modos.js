@@ -1,6 +1,6 @@
 // Modos de juego sobre la misma ciudad: normal, zombies y extraterrestres. Diseños propios.
 import * as T from 'three';
-import {desnivel,sacar,choca,piso,alto} from './mundo.js';
+import {desnivel,andar,pared,sacar,choca,piso,alto} from './mundo.js';
 const TAU=Math.PI*2,rz=(a,b)=>a+Math.random()*(b-a),lim=(v,a,b)=>Math.max(a,Math.min(b,v)),col=(r,g,b)=>new T.Color().setRGB(r,g,b),gir=a=>Math.atan2(Math.sin(a),Math.cos(a)),reloj=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
 import {ELENCO} from './gente.js';
 import {Arsenal} from './armas.js';
@@ -23,14 +23,14 @@ export class Modos{
   linterna(){const l=this.lin=new T.SpotLight(0xfff0d8,26,60,.46,.7,.9);this.g.add(l,l.target)}
   zombi(p){const v=rz(.62,.92),r=Math.random();p.piel=col(.66*v,.88*v,.62*v);if(oscura(p))p.piel.multiplyScalar(2.4);const s=k=>k.clone().multiplyScalar(rz(.42,.72)).lerp(col(.20,.17,.13),.35);p.ropa=s(p.ropa);p.pant=s(p.pant);p.calz=s(p.calz);p.cp=p.cp.clone().multiplyScalar(.6);p.par=null;p.zo=r<.5?1:r<.8?2:3;p.v=rz(.45,.85);p.vc=Math.random()<.22?rz(3.2,4.1):rz(1.5,2.4);p.cae=0;p.hp=3;p.tam=p.hun=p.que=p.moj=0;p.baila=0;p.ag=9;p.te=0;p.caza=this.t>3&&Math.random()<.4?1:0}
   cazar(p,dt){const{J,gente:G}=this.c,a=this.c.auto(),ce=this.arm.cebo(p),dx=(ce||J).x-p.x,dy=(ce||J).y-p.y,d=Math.hypot(dx,dy)||1e-6;
-    p.baila=0;if(p.cae>0){p.tc-=dt;if(p.tc>0||p.muere)p.cae=Math.min(1,p.cae+dt*3.2);else if((p.cae-=dt*1.1)<=.02){p.cae=0;p.caza=1}p.vel=0;if(p.muere&&p.tc<1.2)p.hun=(1.2-p.tc)*.35;if(p.emx||p.emy){[p.x,p.y]=sacar(p.x+p.emx*dt,p.y+p.emy*dt,.3);p.emx*=1-3*dt;p.emy*=1-3*dt}if(p.tc<0&&p.muere)p.fuera=1;return true}
-    if(p.tam>0){p.tam-=dt;p.vel=0;[p.x,p.y]=sacar(p.x+p.emx*dt,p.y+p.emy*dt,.3);p.emx*=1-4*dt;p.emy*=1-4*dt;return true}
+    p.baila=0;if(p.cae>0){p.tc-=dt;if(p.tc>0||p.muere)p.cae=Math.min(1,p.cae+dt*3.2);else if((p.cae-=dt*1.1)<=.02){p.cae=0;p.caza=1}p.vel=0;if(p.muere&&p.tc<1.2)p.hun=(1.2-p.tc)*.35;if(p.emx||p.emy){[p.x,p.y]=andar(p.x,p.y,p.x+p.emx*dt,p.y+p.emy*dt,.3);p.emx*=1-3*dt;p.emy*=1-3*dt}if(p.tc<0&&p.muere)p.fuera=1;return true}
+    if(p.tam>0){p.tam-=dt;p.vel=0;[p.x,p.y]=andar(p.x,p.y,p.x+p.emx*dt,p.y+p.emy*dt,.3);p.emx*=1-4*dt;p.emy*=1-4*dt;return true}
     if(this.arm.baile(p)){p.baila=1;p.vel=0;p.caza=1;p.h+=Math.sin(this.t*1.3+p.k*50)*dt*1.4;return true}
     if(a&&!ce&&Math.abs(a.v)>3&&d<6){const c=Math.cos(a.h),s=Math.sin(a.h),f=-dx*c-dy*s,l=dx*s-dy*c;if(Math.abs(f)<a.L/2+.4&&Math.abs(l)<1.3){this.tumbar(p,c*a.v*.45-s*Math.sign(l)*2,s*a.v*.45+c*Math.sign(l)*2,true);this.arm.son.golpe(1);a.v*=.93;return true}}
     const visible=!this.fin&&J.modo!=='volar'&&!J.sub&&!J.boca&&!this.c.adentro(),noche=this.c.cli.nz>.4,oye=(noche?44:24)+Math.min(30,this.t*.3)+(a&&Math.abs(a.v)>4?12:0);if(ce||(visible&&d<oye))p.caza=1;else if(!visible||d>90)p.caza=0;if(!p.caza)return false;
     const vc=p.vc*(1+Math.min(.45,this.t/420));p.vel=lim(vc/1.35,.6,1.5);let vx=dx/d,vy=dy/d;for(const q of G.g){if(q===p||q.cae)continue;const ex=p.x-q.x,ey=p.y-q.y,l=ex*ex+ey*ey;if(l<.8&&l>1e-6){vx+=ex/l*.25;vy+=ey/l*.25}}
     const l=Math.hypot(vx,vy)||1,borde=ce?1.3:a?2.1:.85;p.h+=gir(Math.atan2(dy,dx)-p.h)*Math.min(1,5*dt);
-    if(d>borde){let x=p.x+vx/l*vc*dt,y=p.y+vy/l*vc*dt;[x,y]=sacar(x,y,.3);[x,y]=G.esq(x,y);if(piso(x,y)!=='fuera'){p.x=x;p.y=y}p.f+=vc*dt*3.6}else{p.vel=0;p.te-=dt;if(!ce&&p.te<0&&this.t>(this.gol||0)){p.te=.9;this.gol=this.t+.35;this.herir(a?2:6)}}return true}
+    if(d>borde){let x=p.x+vx/l*vc*dt,y=p.y+vy/l*vc*dt;[x,y]=andar(p.x,p.y,x,y,.3);[x,y]=G.esq(x,y);if(!(pared(x,y)&&!pared(p.x,p.y))&&piso(x,y)!=='fuera'){p.x=x;p.y=y}p.f+=vc*dt*3.6}else{p.vel=0;p.te-=dt;if(!ce&&p.te<0&&this.t>(this.gol||0)){p.te=.9;this.gol=this.t+.35;this.herir(a?2:6)}}return true}
   tumbar(p,x,y,muere){if(p.cae)return;p.cae=.01;p.muere=muere;p.tc=muere?6:rz(2.4,3.8);p.emx=x;p.emy=y;if(muere){this.n++;this.panel(true)}}
   decir(t){this.aviso=t;this.hasta=this.t+2.6;this.panel(true)}
   herir(k){if(this.fin)return;this.vida-=k;this.dano=1;if(this.vida<=0){this.vida=0;this.terminar(false)}}
@@ -66,7 +66,7 @@ export class Modos{
     else{const t=this.go+=dt;this.mr.uniforms.t.value=t;this.mr.uniforms.f.value=J.sub?0:.55+.6*cli.nz;this.g.visible=!J.sub;
       if(this.madre){this.madre.rotation.y=t*.06;if(this.fin){this.sube=(this.sube||0)+dt;this.madre.position.y=205+this.sube**2.4*9}else{this.sube=0;this.madre.position.y=205+Math.sin(t*.3)*3}}
       let en=null;for(const n of this.nv){n.t-=dt;if(n.t<0||Math.hypot(n.x-J.x,n.y-J.y)>330){const lejos=Math.hypot(n.x-J.x,n.y-J.y)>330;if(lejos){const w=rz(0,TAU);n.x=J.x+Math.cos(w)*220;n.y=J.y+Math.sin(w)*220}const X=J.x+rz(-130,130),Y=J.y+rz(-130,130),d=Math.hypot(X-n.x,Y-n.y)||1,v=rz(3.5,8);n.vx=(X-n.x)/d*v;n.vy=(Y-n.y)/d*v;n.t=Math.min(22,d/v)}
-        if(this.fin){n.z+=dt*14}n.dx+=((n.vx||0)-n.dx)*dt*.8;n.dy+=((n.vy||0)-n.dy)*dt*.8;n.x+=n.dx*dt;n.y+=n.dy*dt;const zs=desnivel(n.x,n.y),h=n.z+Math.sin(t*.7+n.f)*1.2;let base=zs+.2;const tapa=choca(n.x,n.y);n.g.position.set(n.x,zs+h+22,-n.y);n.g.rotation.set(n.dy*.02,t*.9,-n.dx*.02);const H=h+21;n.r.visible=n.p.visible=!this.fin&&!tapa;n.r.scale.y=H;n.r.position.set(n.x,base+H/2,-n.y);n.p.position.set(n.x,base,-n.y);if(!tapa&&Math.hypot(n.x-J.x,n.y-J.y)<4.6)en=n}
+        if(this.fin){n.z+=dt*14}n.dx+=((n.vx||0)-n.dx)*dt*.8;n.dy+=((n.vy||0)-n.dy)*dt*.8;n.x+=n.dx*dt;n.y+=n.dy*dt;const zs=alto(n.x,n.y)-.15,h=n.z+Math.sin(t*.7+n.f)*1.2;let base=zs+.2;const tapa=choca(n.x,n.y);n.g.position.set(n.x,zs+h+22,-n.y);n.g.rotation.set(n.dy*.02,t*.9,-n.dx*.02);const H=h+21;n.r.visible=n.p.visible=!this.fin&&!tapa;n.r.scale.y=H;n.r.position.set(n.x,base+H/2,-n.y);n.p.position.set(n.x,base,-n.y);if(!tapa&&Math.hypot(n.x-J.x,n.y-J.y)<4.6)en=n}
       if(en&&!this.fin&&J.modo==='pie'&&!c.auto()&&!J.sub&&!J.boca&&!c.adentro()&&!this.llevando){this.luz=(this.luz||0)+dt;if(this.luz>1.3){this.luz=0;this.llevar()}}else this.luz=0;
       if(this.cr){for(const k of this.cr){if(k.ok)continue;k.g.position.set(k.x,k.z+1.25+Math.sin(t*2+k.x)*.14,-k.y);k.g.rotation.y=t*1.6;if(!this.fin&&J.modo!=='volar'&&Math.hypot(k.x-J.x,k.y-J.y)<(c.auto()?4.2:2.3)&&!J.sub){k.ok=1;this.g.remove(k.g,k.h);this.aviso=`¡Cristal de ${k.n}!`;this.hasta=this.t+4;this.panel(true)}}if(!this.fin&&this.cr.every(k=>k.ok))this.terminar(true)}}
     this.panel()}

@@ -110,17 +110,28 @@ export class Ciudad{
 let px,PW;
 export async function leerPlano(){const im=await tl.loadAsync('mapa.png').then(t=>t.image),c=document.createElement('canvas');c.width=PW=im.width;c.height=im.height;const k=c.getContext('2d',{willReadFrequently:true});k.drawImage(im,0,0);px=k.getImageData(0,0,c.width,c.height).data;return c}
 export function piso(x,y){const i=x-X0|0,j=Y1-y|0;if(x<X0+2||x>X1-2||y<Y0+2||y>Y1-2)return'fuera';const o=(j*PW+i)*4,r=px[o],b=px[o+2];return r<100&&b<112?'calle':r===176&&b===150||r===90&&b===200?'fuera':'vereda'}
-export const alto=(x,y)=>desnivel(x,y)+(piso(x,y)==='calle'?0:VER);
+// Alturas medidas sobre los modelos, cada 25 cm: escalinatas, pórticos, umbrales y barranca. 0 nada, 1 a 254 altura, 255 pared (src/gradas.py)
+let GR=null,GW=0,GB=null;
+export async function leerGradas(){const q=await fetch('gradas.bin');if(!q.ok)throw Error(q.status);let b=await q.arrayBuffer();const c=new Uint8Array(b);if(c[0]===31&&c[1]===139)b=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();const d=new DataView(b);GW=d.getUint32(0,true);const n=d.getUint32(8,true),I=new Uint32Array(b,12,n);GB=new Uint8Array(b,12+n*4);GR=new Int32Array(GW*d.getUint32(4,true)).fill(-1);I.forEach((k,i)=>GR[k]=i)}
+const grada=(x,y)=>{if(!GR)return 0;const i=(x-X0)*4|0,j=(y-Y0)*4|0,k=GR[(j>>5)*GW+(i>>5)];return k>=0?GB[k*1024+(j&31)*32+(i&31)]:0};
+export const pared=(x,y)=>grada(x,y)===255;
+export const alto=(x,y)=>{const v=grada(x,y);return desnivel(x,y)+(piso(x,y)==='calle'?0:VER)+(v&&v<255?(v*2-22)/100:0)};
+/** para los autos: en la calzada no cuenta el cordón */
+export const altoC=(x,y)=>{const v=grada(x,y),c=piso(x,y)==='calle',h=v&&v<255?(v*2-22)/100:0;return desnivel(x,y)+(c?0:VER)+(c&&h>.09&&h<.2?0:h)};
 
 // --- Choques: huellas de edificios y objetos finos, en una grilla de 20 m
 const G=new Map(),GP=new Map(),C=20,ck=(i,j)=>i*1000+j,cel=v=>Math.floor((v+2000)/C);
-export function agregarHuella(p){let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const[x,y]of p){a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x);d=Math.max(d,y)}const h={p,b:[a,b,c,d]};for(let i=cel(a-3);i<=cel(c+3);i++)for(let j=cel(b-3);j<=cel(d+3);j++){const k=ck(i,j);G.has(k)?G.get(k).push(h):G.set(k,[h])}}
+export function agregarHuella(p,emb){let a=1e9,b=1e9,c=-1e9,d=-1e9;for(const[x,y]of p){a=Math.min(a,x);b=Math.min(b,y);c=Math.max(c,x);d=Math.max(d,y)}const h={p,b:[a,b,c,d],e:emb===true};for(let i=cel(a-3);i<=cel(c+3);i++)for(let j=cel(b-3);j<=cel(d+3);j++){const k=ck(i,j);G.has(k)?G.get(k).push(h):G.set(k,[h])}}
 export function agregarPoste(x,y,r){const k=ck(cel(x),cel(y));GP.has(k)?GP.get(k).push([x,y,r]):GP.set(k,[[x,y,r]])}
 export function borde(p,x,y){let d=false,m=1e9,qx=0,qy=0;for(let i=0,j=p.length-1;i<p.length;j=i++){const[ax,ay]=p[i],[bx,by]=p[j];if(ay>y!==by>y&&x<(bx-ax)*(y-ay)/(by-ay)+ax)d=!d;const vx=bx-ax,vy=by-ay,t=Math.max(0,Math.min(1,((x-ax)*vx+(y-ay)*vy)/(vx*vx+vy*vy||1))),ex=ax+vx*t,ey=ay+vy*t,q=Math.hypot(x-ex,y-ey);if(q<m){m=q;qx=ex;qy=ey}}return{d,m,qx,qy}}
-export function choca(x,y,R=0){for(const h of G.get(ck(cel(x),cel(y)))||[]){const b=h.b;if(x<b[0]-R||x>b[2]+R||y<b[1]-R||y>b[3]+R)continue;const q=borde(h.p,x,y);if(q.d||q.m<R)return true}return false}
+export function choca(x,y,R=0,pie=false){if(pie&&pared(x,y))return true;for(const h of G.get(ck(cel(x),cel(y)))||[]){if(pie&&h.e&&GR)continue;const b=h.b;if(x<b[0]-R||x>b[2]+R||y<b[1]-R||y>b[3]+R)continue;const q=borde(h.p,x,y);if(q.d||q.m<R)return true}return false}
 /** saca un círculo de radio R de las paredes y postes; devuelve [x,y,tocó] */
-export function sacar(x,y,R,postes=true){let t=false;for(let v=0;v<4;v++){let hay=false;
-  for(const h of G.get(ck(cel(x),cel(y)))||[]){const b=h.b;if(x<b[0]-R||x>b[2]+R||y<b[1]-R||y>b[3]+R)continue;const q=borde(h.p,x,y);if(!q.d&&q.m>=R)continue;let nx=x-q.qx,ny=y-q.qy,l=Math.hypot(nx,ny)||1e-6;if(q.d){nx=-nx;ny=-ny}x=q.qx+nx/l*(R+.005);y=q.qy+ny/l*(R+.005);hay=true}
+/** un paso a pie: sube escalones, no atraviesa paredes ni se tira de un pórtico; devuelve [x,y] */
+export function andar(x0,y0,x,y,R){if(!GR||pared(x0,y0))return sacar(x,y,R).slice(0,2);const z=alto(x0,y0);for(const[a,b]of[[x,y],[x,y0],[x0,y]]){const[p,q]=sacar(a,b,R,true,true);if(!pared(p,q)&&Math.abs(alto(p,q)-z)<.5)return[p,q]}return[x0,y0]}
+/** el lugar libre más cercano para pararse */
+export function libreCerca(x,y){if(!pared(x,y))return[x,y];for(let r=.5;r<14;r+=.5)for(let k=0;k<16;k++){const a=x+Math.cos(k*Math.PI/8)*r,b=y+Math.sin(k*Math.PI/8)*r;if(!choca(a,b,.35,true)&&piso(a,b)!=='fuera')return[a,b]}return[x,y]}
+export function sacar(x,y,R,postes=true,pie=false){let t=false;for(let v=0;v<4;v++){let hay=false;
+  for(const h of G.get(ck(cel(x),cel(y)))||[]){if(pie&&h.e)continue;const b=h.b;if(x<b[0]-R||x>b[2]+R||y<b[1]-R||y>b[3]+R)continue;const q=borde(h.p,x,y);if(!q.d&&q.m>=R)continue;let nx=x-q.qx,ny=y-q.qy,l=Math.hypot(nx,ny)||1e-6;if(q.d){nx=-nx;ny=-ny}x=q.qx+nx/l*(R+.005);y=q.qy+ny/l*(R+.005);hay=true}
   if(postes){const i=cel(x),j=cel(y);for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)for(const[px,py,r]of GP.get(ck(i+a,j+b))||[]){const dx=x-px,dy=y-py,l=Math.hypot(dx,dy)||1e-6;if(l<R+r){x=px+dx/l*(R+r+.005);y=py+dy/l*(R+r+.005);hay=true}}}
   if(!hay)break;t=true}return[x,y,t]}
 
