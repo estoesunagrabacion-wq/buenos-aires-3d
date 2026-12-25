@@ -1,6 +1,6 @@
-# Buenos Aires en 3D: de Congreso a Plaza de Mayo
+# Buenos Aires en 3D: el centro y Puerto Madero
 
-Maqueta jugable del centro de Buenos Aires, de Belgrano a Corrientes. Se recorre a pie, en auto, volando o en subte, a cualquier hora y con distintos climas.
+Maqueta jugable del centro de Buenos Aires, de Riobamba a la Costanera y de Belgrano a Córdoba, con Puerto Madero. Se recorre a pie, en auto, volando o en subte, a cualquier hora y con distintos climas.
 
 **Verla:** https://estoesunagrabacion-wq.github.io/buenos-aires-3d/
 
