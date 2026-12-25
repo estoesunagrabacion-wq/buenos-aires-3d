@@ -1,6 +1,6 @@
 // Buenos Aires en 3D: el jugador, los controles, la cámara, el subte y la pantalla.
 import * as T from 'three';
-import {conPanos,galeria,ambiente,GALERIA,definicion,Ciudad,Objetos,glb,json,descompresor,leerPlano,agregarHuella,agregarPoste,borde,choca,sacar,alto,desnivel,piso,CERCA,X0,X1,Y0,Y1,VER} from './mundo.js';
+import {conPanos,galeria,ambiente,GALERIA,definicion,AGUA,Ciudad,Objetos,glb,json,descompresor,leerPlano,agregarHuella,agregarPoste,borde,choca,sacar,alto,desnivel,piso,CERCA,X0,X1,Y0,Y1,VER} from './mundo.js';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
@@ -27,7 +27,8 @@ let pr=K.ini;r.setPixelRatio(pr);r.toneMapping=T.ACESFilmicToneMapping;r.toneMap
 const s=new T.Scene(),negro=new T.Color(0x0c0d10),SR=tactil?90:130;
 const cam=new T.PerspectiveCamera(66,1,.12,5000);cam.rotation.order='YXZ';
 // --- Carga
-let hechos=0;const total=24,ya=p=>p.then(v=>{$('barra').firstChild.style.width=Math.min(100,++hechos/total*100)+'%';return v});
+const don0=JSON.parse(memo('ba3d-donde')||'null');
+let hechos=0;const total=36,ya=p=>p.then(v=>{$('barra').firstChild.style.width=Math.min(100,++hechos/total*100)+'%';return v});
 await ya(descompresor());
 const ciu=new Ciudad(s,K.sec),V0=VISTAS.barolo,fa=ciu.fa=new Fachadas(s,await ya(preparar('',K.capa,tactil?4:12)),CERCA,K.fa,K.fino);
 const[red,rondas,lugares,hu,hue,obj,sub,prot,plano,,...gals]=await Promise.all([ya(json('red.json')),ya(json('rondas.json')),ya(json('lugares.json')),ya(json('huellas.json')),ya(json('huellas_emb.json')),ya(json('objetos.json')),ya(json('subte.json')),ya(glb('objetos.glb')),ya(leerPlano()),ya(ciu.base()),ya(json('galeria.json')),ya(json('guemes.json'))]);
@@ -40,9 +41,13 @@ const enGal=(x,y)=>gals.find(g=>{const c=g.caja,p=x-c.o[0],q=y-c.o[1];return Mat
 const altoG=(x,y)=>{const gal=enGal(x,y);if(gal)for(const r of gal.rampas){const p=x-r.o[0],q=y-r.o[1],b=p*r.d[0]+q*r.d[1],a=p*r.e[0]+q*r.e[1];if(Math.abs(a)<r.w+.1&&b>r.b[0]-.3&&b<r.b[2]+.2)return VER+r.h*lim((b+.12-r.b[0])/(r.b[1]-r.b[0]),0,1)}return alto(x,y)};for(const k in hue)agregarHuella(hue[k]);
 for(const k in obj.objetos){const R=k.startsWith('arbol')?.28:{farol:.2,columna:.14,semaforo:.14,puesto:1.1,banco:.45,cesto:.25,moto:.45,bici:.4,contenedor:1,bolardo:.12}[k];if(R)for(const o of obj.objetos[k])agregarPoste(o[0],o[1],R)}
 $('msj').textContent='Abriendo los negocios';
-const emb=new T.Group();s.add(emb);await Promise.all([ya(ciu.cerca(V0[0],V0[1],60)),...Object.keys(hue).map(k=>ya(conPanos(`emblema_${k}.glb`,'e_'+k,fa).then(g=>{g.traverse(o=>o.castShadow=o.isMesh);emb.add(g)}))),ya(glb('subte.glb').then(g=>s.add(g)))]);
+// Emblemas: primero los que se ven desde el arranque; el resto llega despues, de cerca a lejos
+const emb=new T.Group();s.add(emb);const ini=don0||V0,lejEmb=k=>{const l=lugares.find(l=>l.id===k);return l?Math.hypot(l.x-ini[0],l.y-ini[1]):k==='puerto'?700:900},ponerEmb=k=>conPanos(`emblema_${k}.glb`,'e_'+k,fa).then(g=>{g.traverse(o=>o.castShadow=o.isMesh);g.updateMatrixWorld(true);const c=new T.Box3().setFromObject(g),q=c.getCenter(new T.Vector3());g.userData.v=[q.x,-q.z,Math.hypot(c.max.x-c.min.x,c.max.z-c.min.z)/2+600+(c.max.y-c.min.y)*14];emb.add(g)}),EM=Object.keys(hue).sort((a,b)=>lejEmb(a)-lejEmb(b)),nE=EM.findIndex(k=>lejEmb(k)>620);
+const verEmb=()=>{for(const g of emb.children){const[x,y,R]=g.userData.v,v=Math.hypot(cam.position.x-x,-cam.position.z-y)<R;if(g.visible!==v){g.visible=v;ciu.cambio=true}}};
+await Promise.all([ya(ciu.cerca(V0[0],V0[1],60)),...EM.slice(0,nE).map(k=>ya(ponerEmb(k))),ya(glb('subte.glb').then(g=>s.add(g)))]);
 ambiente(r);['galeria.glb','guemes.glb'].forEach((u,i)=>galeria(u).then(g=>s.add(gals[i].g=g)).catch(e=>console.warn(e)));
 glb('fondo.glb').then(g=>s.add(g)).catch(()=>{});   // la ciudad que sigue fuera de la zona
+const restoEmb=(async()=>{const L=EM.slice(nE);await Promise.all([0,1,2].map(async()=>{while(L.length){const k=L.shift();await ponerEmb(k).then(()=>ciu.cambio=true).catch(e=>console.warn(k,e))}}))})();
 $('msj').textContent='Encendiendo la tarde';
 const cli=new Clima(r,s,cam,!tactil,obj.objetos,tactil||CAL==='liviana'?0:CAL==='maxima'?12:8),luz=cli.luz;Object.assign(luz.shadow.camera,{left:-SR,right:SR,top:SR,bottom:-SR,near:10,far:900});luz.shadow.mapSize.set(K.som,K.som);luz.shadow.bias=-.0004;luz.shadow.normalBias=.12;luz.shadow.camera.updateProjectionMatrix();
 const envSub=(()=>{const e=new T.Scene();e.add(new T.Mesh(new T.SphereGeometry(50,16,8),new T.MeshBasicMaterial({color:0xb8b4a8,side:T.BackSide})));return new T.PMREMGenerator(r).fromScene(e).texture})();
@@ -154,18 +159,18 @@ let tcal=0;function cartel(t){if(t-tcal<.35)return;tcal=t;let n='',z='';if(J.sub
 // Resplandor de faroles, faros y carteles: solo donde la placa lo aguanta
 let com=null,flor=null,ocl=null;if(!tactil&&CAL!=='liviana'){try{const rt=new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,samples:4,depthTexture:new T.DepthTexture(4,4,T.UnsignedIntType)});com=new EffectComposer(r,rt);com.addPass(new RenderPass(s,cam));ocl=new Oclusion(cam);com.addPass(ocl);flor=new UnrealBloomPass(new T.Vector2(4,4),.1,.55,1);com.addPass(flor);com.addPass(new OutputPass())}catch(e){console.warn(e);com=null}}
 const ajustar=()=>{r.setSize(innerWidth,innerHeight,false);if(com){com.setPixelRatio(pr);com.setSize(innerWidth,innerHeight)}cam.aspect=innerWidth/innerHeight;cam.fov=cam.aspect<1?78:66;cam.updateProjectionMatrix()};addEventListener('resize',ajustar);ajustar();
-let techo=9,t0=0,ant=0,tj=0,cu=0,tcu=0,abajo=false;
-function paso(dt,dib=true){tj+=dt;const p=quieto();
+const pve=[0,0];let tve=-1,techo=9,t0=0,ant=0,tj=0,cu=0,tcu=0,abajo=false;
+function paso(dt,dib=true){tj+=dt;AGUA.value=tj;const p=quieto();
   let a=p?0:(tec.KeyW||tec.ArrowUp?1:0)-(tec.KeyS||tec.ArrowDown?1:0)+palo.y,o=p?0:(tec.KeyD||tec.ArrowRight?1:0)-(tec.KeyA||tec.ArrowLeft?1:0)+palo.x;a=lim(a,-1,1);o=lim(o,-1,1);
   for(const g of gals)if(g.g)g.g.visible=!J.sub&&!J.mir&&(J.gal===g||g.eje.some(q=>Math.hypot(J.x-q[0],J.y-q[1])<(g.halls?120:230)));J.gal=!J.sub&&!J.mir&&J.z<(J.modo==='volar'?13:4)&&enGal(J.x,J.y);if(auto)manejar(dt,a,o);else if(J.modo==='volar')planear(dt,a,o);else caminar(dt,a,o);
   est2.length=0;if(auto)est2.push(auto);else if(!J.sub&&J.modo==='pie')est2.push({x:J.x,y:J.y,L:.6});for(const m of mios)if(m!==auto)est2.push(m);
   tr.act(dt,J.x,J.y,est2,250);gente.act(dt,J.x,J.y,tactil?80:120,auto?[auto]:[]);actTrenes(tj);
   if(!dib)return;bordes(dt);const ve=camara(dt);if(!J.sub&&fa.act(cam.position.x,-cam.position.z,gui,Math.atan(Math.tan(cam.fov*Math.PI/360)*cam.aspect)+Math.max(0,Math.abs(cab)-.3)))ciu.cambio=true;tr.dibujar(mios);gente.dibujar(ve&&!auto?J:null,J.sub);man.m.visible=!J.sub;man.dibujar([...tr.a,...mios],ve&&!auto&&!J.boca?[...gente.g,J]:gente.g);if(cosas.act(J.x,J.y))ciu.cambio=true;ciu.cerca(J.x,J.y,-1);
   if(cli.act(dt,J,[...tr.a,...(auto?[auto]:[])],auto,J.sub))ciu.cambio=true;if(J.sub!==abajo){abajo=J.sub;s.background=abajo?negro:null;cli.cie.visible=!abajo;if(abajo){cli.guarda=s.fog;s.fog=new T.Fog(0x0c0d10,45,150)}else{s.fog=cli.guarda;cli.ya=true}}if(J.sub){luz.intensity=0;s.environment=envSub;s.environmentIntensity=1.05;r.toneMappingExposure=.92}else{s.environment=cli.rt.texture;luz.intensity=cli.fl}
-  if(!J.sub)sombra();dibMini();cartel(tj);if(com){flor.strength=J.sub?.10:.06+.24*cli.nz;com.render(dt)}else r.render(s,cam)}
-const don=JSON.parse(memo('ba3d-donde')||'null');memo('ba3d-donde','null');if(don&&isFinite(don[0]+don[1]+don[2])&&piso(don[0],don[1])!=='fuera')await ir(don[0],don[1],don[0]+Math.cos(don[2])*40,don[1]+Math.sin(don[2])*40,3);else await ir(...V0);let g0=performance.now();ant=g0;
+  if(tj-tve>.4||Math.hypot(cam.position.x-pve[0],cam.position.z-pve[1])>25){tve=tj;pve[0]=cam.position.x;pve[1]=cam.position.z;verEmb()}if(!J.sub)sombra();dibMini();cartel(tj);if(com){flor.strength=J.sub?.10:.06+.24*cli.nz;com.render(dt)}else r.render(s,cam)}
+const don=don0;memo('ba3d-donde','null');if(don&&isFinite(don[0]+don[1]+don[2])&&piso(don[0],don[1])!=='fuera')await ir(don[0],don[1],don[0]+Math.cos(don[2])*40,don[1]+Math.sin(don[2])*40,3);else await ir(...V0);let g0=performance.now();ant=g0;
 const bucle=t=>{const dt=Math.min(.05,Math.max(0,(t-ant)/1000));ant=t;paso(dt);
   cu++;if(t-tcu>2500){const f=cu*1000/(t-tcu);if(tcu&&!document.hidden){if(CAL!=='maxima'){let n=pr;const piso_=f<13?Math.min(K.min,.75):K.min;if(f<27)n=Math.max(piso_,pr*.85),techo=pr*.97;else if(f>54)n=Math.min(K.max,techo,pr*1.12);if(Math.abs(n-pr)>.03)r.setPixelRatio(pr=n),ajustar();else if(f<24&&ocl?.enabled)ocl.enabled=false;else if(f<24&&fa.R>22){fa.R*=.75;fa.RF*=.75;fa.sucio=true}}}cu=0;tcu=t}window.listo=1};
 r.setAnimationLoop(bucle);
-window.prueba={get ocl(){return ocl},ajustar,get com(){return com},fa,cam,luz,s,K,cli,CAL,get pr(){return pr},J,tr,gente,ciu,r,paso,ir,mios,sub,tec,accion,parar:()=>r.setAnimationLoop(null),get auto(){return auto},ver:(g,c)=>{gui=g;cab=c},get est(){return est},trenes,zona,trenListo,get gui(){return gui}};
+window.prueba={restoEmb,verEmb,emb,get ocl(){return ocl},ajustar,get com(){return com},fa,cam,luz,s,K,cli,CAL,get pr(){return pr},J,tr,gente,ciu,r,paso,ir,mios,sub,tec,accion,parar:()=>r.setAnimationLoop(null),get auto(){return auto},ver:(g,c)=>{gui=g;cab=c},get est(){return est},trenes,zona,trenListo,get gui(){return gui}};
 }catch(e){console.error(e);falla('No se pudo mostrar la ciudad. Recargá la página o probá con otro navegador.')}

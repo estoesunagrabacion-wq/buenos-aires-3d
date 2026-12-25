@@ -2,8 +2,8 @@
 // Coordenadas del modelo: x este, y norte, z arriba (metros). En three: (x, z, -y).
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-export const X0=-1130,X1=1190,Y0=-640,Y1=700,NX=8,NY=4,VER=.15;
-const TB=[[-900,1024,1100,6.0],[-440,1020,1094,6.0],[-280,1019,1091,6.0],[-120,1011,1088,6.0],[-20,1004,1086,6.0],[113,1003,1079,6.0],[150,997,1030,5.2],[240,992,1032,4.6],[290,988,1036,4.6],[360,985,1029,4.6],[480,979,1023,4.6],[640,969,1014,4.6],[900,955,1004,4.6]];   // relieve: [y, empieza a bajar, termina, cuánto baja]; igual que src/terreno.py
+export const X0=-1310,X1=2130,Y0=-640,Y1=1240,NX=12,NY=6,VER=.15;
+const TB=[[-900,1024,1100,6.0],[-440,1020,1094,6.0],[-280,1019,1091,6.0],[-120,1011,1088,6.0],[-20,1004,1086,6.0],[113,1003,1079,6.0],[150,997,1030,5.2],[240,992,1032,4.6],[290,988,1036,4.6],[360,985,1029,4.6],[480,979,1023,4.6],[640,969,1014,4.6],[900,955,1004,4.6],[1010,945,992,4.6],[1080,905,957,4.6],[1130,868,935,4.6],[1300,826,890,4.6]];   // relieve: [y, empieza a bajar, termina, cuánto baja]; igual que src/terreno.py
 export function desnivel(x,y){let i=0;while(i<TB.length-2&&y>TB[i+1][0])i++;const p=TB[i],q=TB[i+1],t=Math.max(0,Math.min(1,(y-p[0])/(q[0]-p[0]))),a=p[1]+(q[1]-p[1])*t,b=p[2]+(q[2]-p[2])*t,s=Math.max(0,Math.min(1,(x-a)/(b-a)));return-(p[3]+(q[3]-p[3])*t)*(.5*s+.5*s*s*(3-2*s))}
 export const json=u=>fetch(u).then(r=>{if(!r.ok)throw Error(u+' '+r.status);return r.json()});
 
@@ -62,7 +62,7 @@ const muros=g=>{g.traverse(o=>{if(o.isMesh&&['liso','medianera','hormigon'].incl
 const mascara=s=>{s.uniforms.noche=NOCHE;s.vertexShader='varying vec3 vMu;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvMu=(modelMatrix*vec4(transformed,1.)).xyz;');s.fragmentShader='uniform float noche;varying vec3 vMu;\n'+RU+s.fragmentShader.replace('#include <color_fragment>','vec4 mk=texture2D(roughnessMap,vRoughnessMapUv);diffuseColor.rgb*=mix(vec3(1.),vColor.rgb,mk.r);if(mk.b<.3)'+SUCIO).replace('#include <metalnessmap_fragment>','float metalnessFactor=0.;')
  .replace('#include <emissivemap_fragment>','if(noche>0.&&mk.b>.3){vec3 q=floor(vec3(dot(vMu.xz,vec2(.31,.29)),vMu.y*.29+.1,dot(vMu.xz,vec2(-.29,.31))));float h=fract(sin(dot(q,vec3(12.9,78.2,37.7)))*43758.5);float e=mk.b>.8?step(h,.42):.9;totalEmissiveRadiance+=noche*e*mix(vec3(1.,.72,.42),vec3(.8,.9,1.),step(h,.08))*(mk.b>.8?.5:.75)*(.25+diffuseColor.rgb*2.2);}')};
 const conPano=(m,u,sombra)=>{m.onBeforeCompile=s=>{if(m.name==='fachadas_p')mascara(s);s.uniforms.uCer=u;if(sombra)s.uniforms.uTr={value:m.userData.tr};s.vertexShader='attribute vec2 pano;uniform vec3 uCer;'+(sombra?'uniform mat3 uTr;':'')+'\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
- {vec2 q=(${sombra?'uTr':'mapTransform'}*vec3(pano,1.)).xy*vec2(2320.,1340.)-vec2(1130.,640.);if(distance(q,uCer.xy)<uCer.z)transformed=vec3(0.,-1e4,0.);}`)};m.customProgramCacheKey=()=>'pano'+(sombra?1:m.name)};
+ {vec2 q=(${sombra?'uTr':'mapTransform'}*vec3(pano,1.)).xy*vec2(${X1-X0}.,${Y1-Y0}.)+vec2(${X0}.,${Y0}.);if(distance(q,uCer.xy)<uCer.z)transformed=vec3(0.,-1e4,0.);}`)};m.customProgramCacheKey=()=>'pano'+(sombra?1:m.name)};
 const preparaPano=o=>{const m=o.material,u=m.name==='alfa_p'?CERCA.f:CERCA.x;o.geometry.setAttribute('pano',o.geometry.attributes.uv1);conPano(m,u);m.map.updateMatrix();const d=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide,map:m.alphaTest?m.map:null,alphaTest:m.alphaTest});d.userData.tr=m.map.matrix.clone();conPano(d,u,true);o.customDepthMaterial=d};
 const retocar=m=>{if(m.userData.rt)return;m.userData.rt=1;encender(m);const n=m.name;if(SUELO[n]!==undefined){m.onBeforeCompile=suelo(SUELO[n].toFixed(2));m.customProgramCacheKey=()=>'su'+SUELO[n]}else if(n==='hojas'){m.onBeforeCompile=hojas;m.customProgramCacheKey=()=>'ho'}else if(n==='lejos'){m.onBeforeCompile=lejos(HD);m.customProgramCacheKey=()=>'le'+HD}};
 /** los paños viajan en un trozo propio al final del GLB («PANO») */
@@ -83,8 +83,12 @@ const deGaleria=o=>{const m=o.material,n=m.name;o.castShadow=false;o.receiveShad
   o.geometry.setAttribute('luzg',o.geometry.attributes.uv1);o.geometry.deleteAttribute('uv1');m.envMap=AMB;m.envMapIntensity=1;m.onBeforeCompile=interior;m.customProgramCacheKey=()=>'galeria'};
 export const galeria=u=>cargador.loadAsync(u).then(g=>{g.scene.traverse(o=>o.isMesh&&deGaleria(o));return g.scene});
 const LACA={};   // chapa de auto: color con una capa de barniz encima
+// Agua: ondas sumadas en el sombreador; el cielo se refleja por el mapa de entorno
+export const AGUA={value:0};
+const agua=m=>{if(m.userData.ag)return;m.userData.ag=1;m.color.set(0x2b3a30);m.roughness=.09;m.metalness=0;m.envMapIntensity=.92;m.onBeforeCompile=s=>{s.uniforms.tAg=AGUA;s.vertexShader='varying vec3 vMu;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvMu=(modelMatrix*vec4(transformed,1.)).xyz;');s.fragmentShader='uniform float tAg;varying vec3 vMu;\n'+s.fragmentShader.replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+ {vec2 g=vec2(0.),p=vMu.xz;float a=.030,f=.55;for(int i=0;i<7;i++){float q=float(i)*2.4+.6;vec2 d=vec2(cos(q),sin(q));float h=dot(p,d)*f+tAg*sqrt(9.8*f)*.55+float(i)*1.7;g+=d*cos(h+1.3*sin(dot(p,d.yx)*f*.37))*a;f*=1.62;a*=.93;}float l=length(vViewPosition);g*=mix(1.,.18,smoothstep(20.,260.,l));normal=normalize((viewMatrix*vec4(normalize(vec3(-g.x,1.,-g.y)),0.)).xyz);}`)};m.customProgramCacheKey=()=>'agua'};
 const laca=m=>LACA[m.name]??=(q=>{q.name=m.name;return q})(new T.MeshPhysicalMaterial({color:m.color,vertexColors:true,roughness:.42,metalness:.22,clearcoat:1,clearcoatRoughness:.05,envMapIntensity:1.15}));
-const arreglar=g=>{g.scene.traverse(o=>{if(o.isMesh){if(o.material.name==='chapa'||o.material.name==='laca')o.material=laca(o.material);retocar(o.material);if(o.material.name==='fachadas'&&!o.material.userData.mk){o.material.userData.mk=1;o.material.onBeforeCompile=mascara;o.material.customProgramCacheKey=()=>'mk'}if(o.material.name.endsWith('_p')&&o.geometry.attributes.uv1)preparaPano(o);o.receiveShadow=true;const m=o.material;if(m.alphaTest>0)m.alphaToCoverage=true;if(m.name==='pintura'){m.polygonOffset=true;m.polygonOffsetFactor=m.polygonOffsetUnits=-2}if(HD&&m.name==='lejos'&&!m.userData.x4){m.userData.x4=1;m.map.repeat.multiplyScalar(.25);m.map.offset.multiplyScalar(.25)}}});return g.scene};
+const arreglar=g=>{g.scene.traverse(o=>{if(o.isMesh){if(o.material.name==='chapa'||o.material.name==='laca')o.material=laca(o.material);retocar(o.material);if(o.material.name==='agua')agua(o.material);if(o.material.name==='fachadas'&&!o.material.userData.mk){o.material.userData.mk=1;o.material.onBeforeCompile=mascara;o.material.customProgramCacheKey=()=>'mk'}if(o.material.name.endsWith('_p')&&o.geometry.attributes.uv1)preparaPano(o);o.receiveShadow=true;const m=o.material;if(m.alphaTest>0)m.alphaToCoverage=true;if(m.name==='pintura'){m.polygonOffset=true;m.polygonOffsetFactor=m.polygonOffsetUnits=-2}if(HD&&m.name==='lejos'&&!m.userData.x4){m.userData.x4=1;m.map.repeat.multiplyScalar(.25);m.map.offset.multiplyScalar(.25)}}});return g.scene};
 export const glb=u=>cargador.loadAsync(u).then(arreglar);
 /** GLB fijo que trae sus paños (los edificios emblemáticos) */
 export const conPanos=async(u,k,fa)=>{const b=await fetch(u).then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()}),g=muros(arreglar(await cargador.parseAsync(b,''))),p=trozo(b);if(p&&fa)fa.sector(k,p);return g};
@@ -93,9 +97,9 @@ export const conPanos=async(u,k,fa)=>{const b=await fetch(u).then(r=>{if(!r.ok)t
 export class Ciudad{
   constructor(esc,radio){this.e=esc;this.r=radio;this.s=new Map();this.lej=new Map();this.cola=0}
   async base(){const g=await glb('lejos.glb');this.e.add(g);g.updateMatrixWorld(true);g.traverse(o=>{if(o.name.startsWith('lejos_'))this.lej.set(o.name.slice(6),o)})}
-  dist(k,x,y){const w=(X1-X0)/NX,h=(Y1-Y0)/NY,a=X0+w*+k[0],b=Y0+h*+k[1];return Math.hypot(Math.max(a-x,0,x-a-w),Math.max(b-y,0,y-b-h))}
+  dist(k,x,y){const w=(X1-X0)/NX,h=(Y1-Y0)/NY,a=X0+w*parseInt(k[0],36),b=Y0+h*parseInt(k[1],36);return Math.hypot(Math.max(a-x,0,x-a-w),Math.max(b-y,0,y-b-h))}
   // pide lo que falta cerca de (x,y); devuelve promesas de lo inmediato
-  async cerca(x,y,urg=60){const P=[];for(let i=0;i<NX;i++)for(let j=0;j<NY;j++){const k=''+i+j,d=this.dist(k,x,y),q=this.s.get(k);
+  async cerca(x,y,urg=60){const P=[];for(let i=0;i<NX;i++)for(let j=0;j<NY;j++){const k=i.toString(36)+j.toString(36),d=this.dist(k,x,y),q=this.s.get(k);
     if(!q&&d<this.r&&(d<urg||this.cola<2))P.push([d,this.pedir(k)]);else if(q?.g&&d>this.r+90)this.soltar(k)}
     await Promise.all(P.filter(p=>p[0]<urg).map(p=>p[1]))}
   async pedir(k){const q={};this.s.set(k,q);this.cola++;try{const b=await fetch(`sector_${k}.glb`).then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()}),g=muros(await arreglar(await cargador.parseAsync(b,''))),pn=this.fa&&trozo(b);if(this.s.get(k)!==q)return;if(pn)this.fa.sector(k,pn);g.traverse(o=>o.castShadow=o.isMesh);q.g=g;this.e.add(g);const l=this.lej.get(k);if(l)l.visible=false;this.cambio=true}catch(e){console.warn(e);this.s.delete(k)}finally{this.cola--}}
@@ -105,7 +109,7 @@ export class Ciudad{
 // --- Suelo: el plano de 1 m por píxel dice qué se pisa
 let px,PW;
 export async function leerPlano(){const im=await tl.loadAsync('mapa.png').then(t=>t.image),c=document.createElement('canvas');c.width=PW=im.width;c.height=im.height;const k=c.getContext('2d',{willReadFrequently:true});k.drawImage(im,0,0);px=k.getImageData(0,0,c.width,c.height).data;return c}
-export function piso(x,y){const i=x-X0|0,j=Y1-y|0;if(x<X0+2||x>X1-2||y<Y0+2||y>Y1-2)return'fuera';const o=(j*PW+i)*4,r=px[o],b=px[o+2];return r<100&&b<112?'calle':r===176&&b===150?'fuera':'vereda'}
+export function piso(x,y){const i=x-X0|0,j=Y1-y|0;if(x<X0+2||x>X1-2||y<Y0+2||y>Y1-2)return'fuera';const o=(j*PW+i)*4,r=px[o],b=px[o+2];return r<100&&b<112?'calle':r===176&&b===150||r===90&&b===200?'fuera':'vereda'}
 export const alto=(x,y)=>desnivel(x,y)+(piso(x,y)==='calle'?0:VER);
 
 // --- Choques: huellas de edificios y objetos finos, en una grilla de 20 m

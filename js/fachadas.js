@@ -1,6 +1,6 @@
 // Fachadas con volumen: módulos 3D instanciados cerca de la cámara; de lejos queda el paño plano del sector.
 import * as T from 'three';
-import {NOCHE,MOJADO} from './mundo.js';
+import {NOCHE,MOJADO,X0,X1,Y0,Y1} from './mundo.js';
 const NC=16;
 /** arreglo de texturas: una capa por material */
 async function capas(dir,tam,srgb,aniso){const c=document.createElement('canvas');c.width=c.height=tam;const g=c.getContext('2d',{willReadFrequently:true}),D=new Uint8Array(tam*tam*4*NC);
@@ -52,7 +52,7 @@ const LIN=Float32Array.from({length:256},(_,i)=>i/255);
 export class Fachadas{
   constructor(esc,q,cerca,R,RF){this.q=q;this.c=cerca;this.R=R;this.RF=RF;this.s=new Map();this.j=[];this.esc=esc;this.x=1e9;this.y=0;this.g=9;this.L=[];this.sucio=true}
   sector(k,b){const n=b.byteLength/32,d=new DataView(b),P=[];for(let i=0;i<n;i++){const o=i*32,m=d.getUint8(o+22);const f=this.q.m[m];if(!f)continue;const a=d.getInt16(o+12,true)/1e4,sx=d.getUint16(o+14,true)/1000/f.W,sy=d.getUint16(o+16,true)/1000/f.H,c=Math.cos(a),s=Math.sin(a),x=d.getFloat32(o,true),y=d.getFloat32(o+4,true),z=d.getFloat32(o+8,true),v=d.getUint8(o+23);
-      P.push({m,fino:f.fino,cx:d.getUint16(o+18,true)/65535*2320-1130,cy:d.getUint16(o+20,true)/65535*1340-640,x:x+c*f.W*sx*.5,y:y+s*f.W*sx*.5,nx:s,ny:-c,M:[c*sx,0,-s*sx,0,0,sy,0,0,s,0,c,0,x,z,-y,1],t:[LIN[d.getUint8(o+26)],LIN[d.getUint8(o+27)],LIN[d.getUint8(o+28)]],v:[v&3,4+(v>>2),d.getUint8(o+24),d.getUint8(o+25)/255]})}
+      P.push({m,fino:f.fino,cx:d.getUint16(o+18,true)/65535*(X1-X0)+X0,cy:d.getUint16(o+20,true)/65535*(Y1-Y0)+Y0,x:x+c*f.W*sx*.5,y:y+s*f.W*sx*.5,nx:s,ny:-c,M:[c*sx,0,-s*sx,0,0,sy,0,0,s,0,c,0,x,z,-y,1],t:[LIN[d.getUint8(o+26)],LIN[d.getUint8(o+27)],LIN[d.getUint8(o+28)]],v:[v&3,4+(v>>2),d.getUint8(o+24),d.getUint8(o+25)/255]})}
     this.s.set(k,P);this.sucio=true}
   quitar(k){this.s.delete(k);this.sucio=true}
   /** x,y: cámara; g: rumbo de la mirada; fov: semiángulo horizontal; devuelve si cambió el conjunto (hay que rehacer la sombra) */
