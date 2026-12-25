@@ -63,5 +63,5 @@ export class Gente{
       for(const c of autos){const dx=p.x-c.x,dy=p.y-c.y,l=Math.hypot(dx,dy);if(l<3.4){const f=(3.4-l)*7*dt/(l||1);p.ex+=dx*f;p.ey+=dy*f}} // se corren si un auto sube a la vereda
       p.ex*=1-.9*dt;p.ey*=1-.9*dt;a+=p.ex;b+=p.ey;[a,b]=this.esq(a,b);let t=p.d>0?h:h+Math.PI,dd=Math.atan2(Math.sin(t-p.h),Math.cos(t-p.h));p.h+=dd*Math.min(1,6*dt);p.x=a;p.y=b;p.f+=p.v*dt*4.4}}
   nivel(p){const d=Math.hypot(p.x-this.x,p.y-this.y)/this.det;return d<7?0:d<24?1:2}
-  dibujar(yo,sub){const c=this.cu;c.ini();c.ll=sub?0:LLUVIA.value;if(yo){conSaco(yo);c.poner(yo,yo.z,yo.paso,this.t,0)}if(!sub){for(const p of this.g)c.poner(p,desnivel(p.x,p.y)+VER,p.vel??1,this.t,this.nivel(p));let n=0;if(!this.sinFijos)for(const p of this.fijos){const dx=p.x-this.x,dy=p.y-this.y;if(dx*dx+dy*dy<4900&&n<44){c.poner(p,p.z,0,this.t,this.nivel(p));n++}}}c.fin()}
+  dibujar(yo,sub){const c=this.cu;c.ini();c.ll=sub?0:LLUVIA.value;if(yo){conSaco(yo);c.poner(yo,yo.z,yo.paso,this.t,0)}if(!sub){for(const p of this.g)c.poner(p,desnivel(p.x,p.y)+VER-(p.hun||0),p.vel??1,this.t,this.nivel(p));let n=0;if(!this.sinFijos)for(const p of this.fijos){const dx=p.x-this.x,dy=p.y-this.y;if(dx*dx+dy*dy<4900&&n<44){c.poner(p,p.z,0,this.t,this.nivel(p));n++}}}c.fin()}
 }

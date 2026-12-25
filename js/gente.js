@@ -48,20 +48,31 @@ export class Cuerpos{
       if(p.pose==='parado'){const q=Math.sin(t*.5+f);gira=.05*q;bI=.03*q;bal=.03+.012*Math.sin(t*.8+f);cabY=.35*Math.sin(t*.27+f*2);if(p.f>3){bD=.95;cD=2.55;abD=.42;cabX=-.10;cabY*=.3}else if(p.f<1.4){bI=.10;cI=1.25;abI=-.25;bD=.10;cD=1.20;abD=-.28}}
       else if(an<.3){gira+=.03*Math.sin(t*.5);cabY=.10*Math.sin(t*.31)}
       if(p.zo){const q=Math.sin(t*1.6+(p.k||1)*40);bal*=2.6;inc+=.16;cabX=-.10+.06*q;cabY=.25*Math.sin(t*.7+p.k*90);gira*=1.8;mI*=.72;if(p.zo<3){bD=1.42+.10*q;cD=.22+.08*q;abD=-.10}if(p.zo<2){bI=1.28-.12*q;cI=.30;abI=-.08}else{bI=.10*s;cI=.25;abI=.14}}
+      if(p.baila){const q=t*3.14+(p.k||1)*60,u=Math.sin(q),v=Math.cos(q);mI=.42*u;mD=-.42*u;rI=-.12-.7*Math.max(0,v);rD=-.12-.7*Math.max(0,-v);pI=pD=.1;bD=1.28+.08*v;cD=.75;abD=.42;bI=1.0;cI=1.35;abI=.30;gira=.42*Math.sin(q*.5);bal=.10*u;inc=-.02;cabY=.3*Math.sin(q*.5);cabX=0}
       if(p.sal){bD=2.62;cD=.35+.38*Math.sin(t*7+p.k*50);abD=.38;cabX=-.04}
       if(p.emp){bI=bD=1.38;cI=cD=.12;abI=abD=.02;inc+=.12}
-      if(p.ag===2)cI*=.45;
+      if(p.arma){const w=p.arma,ap=(p.ap||0)+inc,g=p.gol??1,r=p.reca?Math.sin(p.reca*Math.PI):0,rt=p.ret||0;
+        if(w===1){if(g<1){const u=g<.38?g/.38:1,d=g<.38?0:(g-.38)/.62;bD=.5+1.75*u-1.75*d;cD=1.25-.5*u-.2*Math.sin(d*Math.PI);abD=.75*u-1.25*Math.sin(d*Math.PI*.9);gira+=.5*u-.95*Math.sin(d*Math.PI*.8);bI=.5;cI=.9}else{bD=.28+.06*s*an;cD=1.42;abD=.12}}
+        else if(w===4){if(g<1){const u=g<.4?g/.4:1,d=g<.4?0:(g-.4)/.6;bD=.6+2.1*u-1.7*d;cD=1.3-1.0*d;abD=.2}else{bD=.35;cD=1.35;abD=.02}}
+        else if(w===5){const e=g<1?Math.sin(g*Math.PI):0,d=p.lado>0?e:0,i=p.lado>0?0:e;bD=.95+.62*d;cD=1.95-1.85*d;abD=-.12;bI=1.05+.52*i;cI=1.85-1.75*i;abI=-.12;gira+=.45*(i-d);inc+=.06}
+        else if(w===6){const u=p.toca?.5+.5*Math.sin(p.toca*3.4):.12;bI=bD=.62;cI=cD=1.08;abI=abD=-.18+.42*u;bal+=p.toca?.05*Math.sin(p.toca*3.1):0;cabX=-.12}
+        else if(p.baj){bD=.42;cD=.95;abD=-.05;bI=.72;cI=.95;abI=-.42}
+        else if(w===2){bD=1.50+ap+rt*.12-r*.55;cD=.10+r*.5;abD=-.16;bI=1.40+ap+rt*.1-r*.7;cI=.34+r*.6;abI=-.50;gira*=.3}
+        else if(w===7){bD=.18+ap;cD=1.32;abD=.10;bI=.80+ap;cI=.55;abI=-.27;gira=gira*.3-.2}
+        else{bD=.62+ap+rt*.08;cD=.98;abD=.10;bI=1.16+ap-r*.5;cI=.30+r*.6;abI=-.27;gira=gira*.3-.22}}
+      if(p.ag===2&&!p.arma)cI*=.45;
       const al=(a,r,q)=>MU*Math.cos(a)+PI_*Math.cos(a+r)+Math.max(O*Math.cos(a+r+q),O*Math.cos(a+r+q)+.13*Math.sin(-(a+r+q)),O*Math.cos(a+r+q)+.055*Math.sin(a+r+q));baja=C-Math.max(al(mI,rI,pI),al(mD,rD,pD));if(cor>.2)baja-=.035*cor*Math.abs(Math.cos(f))}
-    const par=this.ll>.25&&p.par&&!sen;if(par){bD=.34+.03*s*an;cD=1.72;abD=-.10}
+    const par=this.ll>.25&&p.par&&!sen&&!p.arma;if(par){bD=.34+.03*s*an;cD=1.72;abD=-.10}
     const a=this.a,b=this.b,base=G[1].compose(this.v.set(p.x,z-baja*p.k,-p.y),this.q.setFromAxisAngle(UP,p.h),this.w.set(p.k,p.k,p.k));if(p.cae)base.multiply(b.makeTranslation(0,.10*p.cae,0)).multiply(b.makeRotationZ(p.cae*1.5));
     a.makeTranslation(0,C,0).multiply(b.makeRotationX(bal)).multiply(b.makeRotationY(-gira*.7)).multiply(b.makeTranslation(0,-C,0));G[0].copy(base).multiply(a);
     a.makeTranslation(0,C,0).multiply(b.makeRotationY(gira)).multiply(b.makeRotationZ(-inc)).multiply(b.makeRotationX(-bal*.6)).multiply(b.makeTranslation(0,-C,0));G[1].multiply(a);
     a.makeTranslation(nx,ny,0).multiply(b.makeRotationY(-gira*.8+cabY)).multiply(b.makeRotationZ(cabX+inc*.7));if(p.cab)a.multiply(b.makeScale(...p.cab));if(p.cab&&lod<2){this.ra.setMatrixAt(this.nr,b.multiplyMatrices(G[1],a));this.ra.setColorAt(this.nr++,p.piel)}a.multiply(b.makeTranslation(-nx,-ny,0));G[2].copy(G[1]).multiply(a);
     for(const[i,q,an_,co_,ab]of[[3,1,bI,cI,abI],[5,-1,bD,cD,abD]]){a.makeRotationZ(an_).multiply(b.makeRotationX(q*ab));a.setPosition(hx,H-.013,-q*(hy-.012));G[i].copy(G[1]).multiply(a);a.makeRotationZ(co_);a.setPosition(0,-Q,0);G[i+1].copy(G[i]).multiply(a)}
+    if(p.arma){a.makeTranslation(.012,-(FA+.075),0);(p.mano||=new T.Matrix4()).multiplyMatrices(G[6],a);(p.manoI||=new T.Matrix4()).multiplyMatrices(G[4],a)}
     if(par){a.makeTranslation(.0,-(FA+.07),.0);b.multiplyMatrices(G[6],a);const e=b.elements,x=e[12],y=e[13],zz=e[14];this.q.setFromAxisAngle(X,-.05*Math.cos(p.h)).multiply(this.q2.setFromAxisAngle(Zz,-.07*Math.cos(p.h)));b.compose(this.v.set(x,y,zz),this.q,this.w.set(1,1,1));this.pa.setMatrixAt(this.np,b);this.pa.setColorAt(this.np++,p.par)}
     for(const[i,q,m,r,p_]of[[7,1,mI,rI,pI],[10,-1,mD,rD,pD]]){a.makeRotationZ(m).multiply(b.makeRotationX(sen?q*.07:0));a.setPosition(px,C,-q*py);G[i].copy(G[0]).multiply(a);a.makeRotationZ(r);a.setPosition(0,-MU,0);G[i+1].copy(G[i]).multiply(a);a.makeRotationZ(p_);a.setPosition(0,-PI_,0);G[i+2].copy(G[i+1]).multiply(a)}
     const y=this.fila++,D=this.D;let o=y*ANCHO*4;for(let i=0;i<13;i++){const e=a.multiplyMatrices(G[i],I[i]).elements;D[o]=e[0];D[o+1]=e[4];D[o+2]=e[8];D[o+3]=e[12];D[o+4]=e[1];D[o+5]=e[5];D[o+6]=e[9];D[o+7]=e[13];D[o+8]=e[2];D[o+9]=e[6];D[o+10]=e[10];D[o+11]=e[14];o+=12}
     for(const q of[p.piel,p.ropa,p.pant,p.cp,p.calz,BL,p.cex,BL]){D[o]=q.r;D[o+1]=q.g;D[o+2]=q.b;D[o+3]=1;o+=4}
-    const l=this.P[p.fig][lod],k=l.n++;l.at.array[k*3]=y;l.at.array[k*3+1]=F.celda;l.at.array[k*3+2]=sen?9:p.ag}
+    const l=this.P[p.fig][lod],k=l.n++;l.at.array[k*3]=y;l.at.array[k*3+1]=F.celda;l.at.array[k*3+2]=sen||p.arma?9:p.ag}
   fin(){this.ra.count=this.nr;this.ra.visible=this.nr>0;if(this.nr)this.ra.instanceMatrix.needsUpdate=this.ra.instanceColor.needsUpdate=true;this.pa.count=this.np;this.pa.visible=this.np>0;if(this.np){this.pa.instanceMatrix.needsUpdate=true;this.pa.instanceColor.needsUpdate=true}this.tx.needsUpdate=this.fila>0;for(const f of this.P)for(const l of f){l.k.instanceCount=l.n;l.q.visible=l.n>0;if(l.n)l.at.needsUpdate=true}}
 }

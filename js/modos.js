@@ -3,35 +3,39 @@ import * as T from 'three';
 import {desnivel,sacar,choca,piso,alto} from './mundo.js';
 const TAU=Math.PI*2,rz=(a,b)=>a+Math.random()*(b-a),lim=(v,a,b)=>Math.max(a,Math.min(b,v)),col=(r,g,b)=>new T.Color().setRGB(r,g,b),gir=a=>Math.atan2(Math.sin(a),Math.cos(a)),reloj=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
 import {ELENCO} from './gente.js';
+import {Arsenal} from './armas.js';
 const oscura=p=>ELENCO[p.fig].oscura>.5;
-export const FICHA={normal:{n:'Ciudad de siempre',d:'Gente, tránsito y paseo libre.'},zombies:{n:'Zombies',d:'Anochece y las calles no son seguras. Empujalos con un clic o con Espacio, atropellalos, y metete en el subte o en una galería para recuperarte. ¿Cuánto aguantás?'},marcianos:{n:'Extraterrestres',d:'Llegaron de visita y son amables, pero a su nave se le cayeron ocho cristales en edificios famosos. Encontralos todos. Ojo con la luz de las naves.'}};
+export const FICHA={normal:{n:'Ciudad de siempre',d:'Gente, tránsito y paseo libre.'},zombies:{n:'Zombies',d:'Anochece y las calles no son seguras. Tenés un bate, una pistola y petardos. Hay doce armas más en edificios de la ciudad: buscá los signos de pregunta en el mapa. Metete en el subte o en una galería para recuperarte. ¿Cuánto aguantás?'},marcianos:{n:'Extraterrestres',d:'Llegaron de visita y son amables, pero a su nave se le cayeron ocho cristales en edificios famosos. Encontralos todos. Ojo con la luz de las naves.'}};
 
 export class Modos{
   /** c: escena, cam, J, gente, tr, cli, lugares, ir, auto(), adentro(), $, memo, tactil, autos */
-  constructor(c){this.c=c;this.m='normal';this.t=0;this.vida=100;this.n=0;this.g=new T.Group();c.escena.add(this.g);this.fin=false;this.go=0;this.emp=0;this.tp=0}
+  constructor(c){this.c=c;this.m='normal';this.t=0;this.vida=100;this.n=0;this.g=new T.Group();c.escena.add(this.g);this.fin=false;this.go=0;this.emp=0;this.tp=0;this.arm=new Arsenal(this)}
   async poner(m){const c=this.c,{gente:G,tr}=c;this.limpiar();if(this.m==='normal')this.antes=[c.cli.h,c.cli.e];if(m==='normal'&&this.antes)c.cli.poner(...this.antes);this.m=m;this.t=this.gol=0;this.n=0;this.vida=100;this.fin=false;this.dano=0;G.g.length=0;G.lleno=false;G.ajuste=G.mover=null;G.sinFijos=m==='zombies';G.cerca=m==='zombies'?26:0;tr.abandono=m==='zombies';tr.a.length=0;tr.max=m==='zombies'?Math.round(c.autos*.6):c.autos;
-    if(m==='zombies'){G.ajuste=p=>this.zombi(p);G.mover=(p,dt)=>this.cazar(p,dt);c.cli.poner(20.1,'niebla');this.linterna()}
+    if(m==='zombies'){G.ajuste=p=>this.zombi(p);G.mover=(p,dt)=>this.cazar(p,dt);c.cli.poner(20.1,'niebla');this.linterna();this.arm.iniciar()}
     if(m==='marcianos'){G.ajuste=p=>this.marciano(p);G.mover=(p,dt)=>this.saludar(p,dt);c.cli.poner(19.5,'nubes');this.naves();this.cristales()}
     for(const p of G.fijos){if(m==='marcianos')this.marciano(p);else if(p.cab){p.cab=null;Object.assign(p,p.antes)}}
     c.$('modo').hidden=m==='normal';c.$('dano').style.opacity=0;this.panel(true)}
-  limpiar(){this.g.clear();this.lin=null;this.g.visible=true;this.nv=this.cr=this.madre=null}
+  limpiar(){if(this.arm.on)this.arm.parar();this.g.clear();this.aviso=null;this.lin=null;this.g.visible=true;this.nv=this.cr=this.madre=null}
   get juega(){return this.m!=='normal'}
 
   // --- Zombies
   /** linterna del jugador: apunta adonde mira la cámara */
   linterna(){const l=this.lin=new T.SpotLight(0xfff0d8,26,60,.46,.7,.9);this.g.add(l,l.target)}
-  zombi(p){const v=rz(.62,.92),r=Math.random();p.piel=col(.66*v,.88*v,.62*v);if(oscura(p))p.piel.multiplyScalar(2.4);const s=k=>k.clone().multiplyScalar(rz(.42,.72)).lerp(col(.20,.17,.13),.35);p.ropa=s(p.ropa);p.pant=s(p.pant);p.calz=s(p.calz);p.cp=p.cp.clone().multiplyScalar(.6);p.par=null;p.zo=r<.5?1:r<.8?2:3;p.v=rz(.45,.85);p.vc=Math.random()<.22?rz(3.2,4.1):rz(1.5,2.4);p.cae=0;p.ag=9;p.te=0;p.caza=this.t>3&&Math.random()<.4?1:0}
-  cazar(p,dt){const{J,gente:G}=this.c,a=this.c.auto(),dx=J.x-p.x,dy=J.y-p.y,d=Math.hypot(dx,dy)||1e-6;
-    if(p.cae>0){p.cae=Math.min(1,p.cae+dt*3.2);p.tc-=dt;p.vel=0;if(p.emx||p.emy){[p.x,p.y]=sacar(p.x+p.emx*dt,p.y+p.emy*dt,.3);p.emx*=1-3*dt;p.emy*=1-3*dt}if(p.tc<0)p.fuera=1;return true}
-    if(a&&Math.abs(a.v)>3&&d<6){const c=Math.cos(a.h),s=Math.sin(a.h),f=-dx*c-dy*s,l=dx*s-dy*c;if(Math.abs(f)<a.L/2+.4&&Math.abs(l)<1.3){this.tumbar(p,c*a.v*.45-s*Math.sign(l)*2,s*a.v*.45+c*Math.sign(l)*2);a.v*=.93;return true}}
-    const visible=!this.fin&&J.modo!=='volar'&&!J.sub&&!J.boca&&!this.c.adentro(),noche=this.c.cli.nz>.4,oye=(noche?44:24)+Math.min(30,this.t*.3)+(a&&Math.abs(a.v)>4?12:0);if(visible&&d<oye)p.caza=1;else if(!visible||d>90)p.caza=0;if(!p.caza)return false;
-    p.vel=lim(p.vc/1.35,.6,1.5);let vx=dx/d,vy=dy/d;for(const q of G.g){if(q===p||q.cae)continue;const ex=p.x-q.x,ey=p.y-q.y,l=ex*ex+ey*ey;if(l<.8&&l>1e-6){vx+=ex/l*.25;vy+=ey/l*.25}}
-    const l=Math.hypot(vx,vy)||1,borde=a?2.1:.85;p.h+=gir(Math.atan2(dy,dx)-p.h)*Math.min(1,5*dt);
-    if(d>borde){let x=p.x+vx/l*p.vc*dt,y=p.y+vy/l*p.vc*dt;[x,y]=sacar(x,y,.3);[x,y]=G.esq(x,y);if(piso(x,y)!=='fuera'){p.x=x;p.y=y}p.f+=p.vc*dt*3.6}else{p.vel=0;p.te-=dt;if(p.te<0&&this.t>(this.gol||0)){p.te=.9;this.gol=this.t+.35;this.herir(a?2:6)}}return true}
-  tumbar(p,x,y){if(p.cae)return;p.cae=.01;p.tc=5;p.emx=x;p.emy=y;this.n++;this.panel(true)}
+  zombi(p){const v=rz(.62,.92),r=Math.random();p.piel=col(.66*v,.88*v,.62*v);if(oscura(p))p.piel.multiplyScalar(2.4);const s=k=>k.clone().multiplyScalar(rz(.42,.72)).lerp(col(.20,.17,.13),.35);p.ropa=s(p.ropa);p.pant=s(p.pant);p.calz=s(p.calz);p.cp=p.cp.clone().multiplyScalar(.6);p.par=null;p.zo=r<.5?1:r<.8?2:3;p.v=rz(.45,.85);p.vc=Math.random()<.22?rz(3.2,4.1):rz(1.5,2.4);p.cae=0;p.hp=3;p.tam=p.hun=p.que=p.moj=0;p.baila=0;p.ag=9;p.te=0;p.caza=this.t>3&&Math.random()<.4?1:0}
+  cazar(p,dt){const{J,gente:G}=this.c,a=this.c.auto(),ce=this.arm.cebo(p),dx=(ce||J).x-p.x,dy=(ce||J).y-p.y,d=Math.hypot(dx,dy)||1e-6;
+    p.baila=0;if(p.cae>0){p.tc-=dt;if(p.tc>0||p.muere)p.cae=Math.min(1,p.cae+dt*3.2);else if((p.cae-=dt*1.1)<=.02){p.cae=0;p.caza=1}p.vel=0;if(p.muere&&p.tc<1.2)p.hun=(1.2-p.tc)*.35;if(p.emx||p.emy){[p.x,p.y]=sacar(p.x+p.emx*dt,p.y+p.emy*dt,.3);p.emx*=1-3*dt;p.emy*=1-3*dt}if(p.tc<0&&p.muere)p.fuera=1;return true}
+    if(p.tam>0){p.tam-=dt;p.vel=0;[p.x,p.y]=sacar(p.x+p.emx*dt,p.y+p.emy*dt,.3);p.emx*=1-4*dt;p.emy*=1-4*dt;return true}
+    if(this.arm.baile(p)){p.baila=1;p.vel=0;p.caza=1;p.h+=Math.sin(this.t*1.3+p.k*50)*dt*1.4;return true}
+    if(a&&!ce&&Math.abs(a.v)>3&&d<6){const c=Math.cos(a.h),s=Math.sin(a.h),f=-dx*c-dy*s,l=dx*s-dy*c;if(Math.abs(f)<a.L/2+.4&&Math.abs(l)<1.3){this.tumbar(p,c*a.v*.45-s*Math.sign(l)*2,s*a.v*.45+c*Math.sign(l)*2,true);this.arm.son.golpe(1);a.v*=.93;return true}}
+    const visible=!this.fin&&J.modo!=='volar'&&!J.sub&&!J.boca&&!this.c.adentro(),noche=this.c.cli.nz>.4,oye=(noche?44:24)+Math.min(30,this.t*.3)+(a&&Math.abs(a.v)>4?12:0);if(ce||(visible&&d<oye))p.caza=1;else if(!visible||d>90)p.caza=0;if(!p.caza)return false;
+    const vc=p.vc*(1+Math.min(.45,this.t/420));p.vel=lim(vc/1.35,.6,1.5);let vx=dx/d,vy=dy/d;for(const q of G.g){if(q===p||q.cae)continue;const ex=p.x-q.x,ey=p.y-q.y,l=ex*ex+ey*ey;if(l<.8&&l>1e-6){vx+=ex/l*.25;vy+=ey/l*.25}}
+    const l=Math.hypot(vx,vy)||1,borde=ce?1.3:a?2.1:.85;p.h+=gir(Math.atan2(dy,dx)-p.h)*Math.min(1,5*dt);
+    if(d>borde){let x=p.x+vx/l*vc*dt,y=p.y+vy/l*vc*dt;[x,y]=sacar(x,y,.3);[x,y]=G.esq(x,y);if(piso(x,y)!=='fuera'){p.x=x;p.y=y}p.f+=vc*dt*3.6}else{p.vel=0;p.te-=dt;if(!ce&&p.te<0&&this.t>(this.gol||0)){p.te=.9;this.gol=this.t+.35;this.herir(a?2:6)}}return true}
+  tumbar(p,x,y,muere){if(p.cae)return;p.cae=.01;p.muere=muere;p.tc=muere?6:rz(2.4,3.8);p.emx=x;p.emy=y;if(muere){this.n++;this.panel(true)}}
+  decir(t){this.aviso=t;this.hasta=this.t+2.6;this.panel(true)}
   herir(k){if(this.fin)return;this.vida-=k;this.dano=1;if(this.vida<=0){this.vida=0;this.terminar(false)}}
-  /** empujón: tumba lo que hay adelante, a menos de 2,4 m */
-  empujar(){if(this.m!=='zombies'||this.fin||this.emp>0||this.c.auto()||this.c.J.modo!=='pie')return false;this.emp=.55;const{J,gente:G}=this.c,gui=this.c.gui();J.h=gui;for(const p of G.g){const dx=p.x-J.x,dy=p.y-J.y,d=Math.hypot(dx,dy);if(d<2.5&&(d<1||Math.abs(gir(Math.atan2(dy,dx)-gui))<1.05))this.tumbar(p,dx/(d||1)*4.5,dy/(d||1)*4.5)}return true}
+  /** empujón: tira al piso lo que hay adelante, a menos de 2,5 m; después se levantan */
+  empujar(){if(this.m!=='zombies'||this.fin||this.emp>0||this.c.auto()||this.c.J.modo!=='pie')return false;this.emp=.7;this.arm.son.golpe(.4);const{J,gente:G}=this.c,gui=this.c.gui();J.h=gui;for(const p of G.g){const dx=p.x-J.x,dy=p.y-J.y,d=Math.hypot(dx,dy);if(d<2.5&&(d<1||Math.abs(gir(Math.atan2(dy,dx)-gui))<1.05))this.tumbar(p,dx/(d||1)*4.5,dy/(d||1)*4.5)}return true}
 
   // --- Extraterrestres
   marciano(p){if(p.cab)return;p.antes={piel:p.piel,ropa:p.ropa,pant:p.pant,cp:p.cp,calz:p.calz,k:p.k,par:p.par};const P=[[.30,1.55,2.0],[.85,.95,3.1],[.55,1.9,.85],[1.35,.95,.62]][Math.random()*4|0],v=rz(.85,1.05);p.piel=col(P[0]*v,P[1]*v,P[2]*v);if(oscura(p)){p.piel.r*=5.4;p.piel.g*=9.4;p.piel.b*=13}const S=[[1.5,1.55,1.7],[.35,1.1,1.25],[1.35,.62,1.15],[1.6,1.2,.4]][Math.random()*4|0];p.ropa=col(...S);p.pant=col(S[0]*.8,S[1]*.8,S[2]*.8);p.calz=col(.5,.5,.6);p.cp=col(-1,-1,-1);p.par=null;p.cab=[rz(1.22,1.36),rz(1.28,1.5),rz(1.24,1.42)];p.k*=rz(.80,1.14);p.v&&(p.v*=.75);p.tono=new T.Color().setHSL(Math.random(),.9,.62)}
@@ -52,11 +56,12 @@ export class Modos{
     else{const mejor=!r||this.t<r;if(mejor)this.c.memo(k,this.t.toFixed(0));t='La nave está completa';d=`Juntaste los ocho cristales en ${reloj(this.t)}. ${mejor?'Es tu mejor marca.':`Tu mejor marca es ${reloj(r)}.`} La nave madre ya puede volver a casa.`}
     $('fint').textContent=t;$('find').textContent=d;setTimeout(()=>{if(this.fin){$('fin').hidden=false;this.c.soltar()}},gano?5200:900)}
   panel(ya){if(!this.juega)return;const $=this.c.$,{J}=this.c;if(!ya&&this.t-this.tp<.2)return;this.tp=this.t;
-    if(this.m==='zombies'){$('mt').textContent=`${reloj(this.t)}  ·  ${this.n} tumbados`;$('mv').style.width=this.vida+'%';$('mv').parentNode.hidden=false;$('md').textContent=this.salvo?'A salvo: te estás recuperando':this.vida<35?'Buscá una boca de subte o una galería':''}
+    if(this.m==='zombies'){$('mt').textContent=`${reloj(this.t)}  ·  ${this.n} tumbados`;$('mv').style.width=this.vida+'%';$('mv').parentNode.hidden=false;$('md').textContent=this.aviso&&this.t<this.hasta?this.aviso:this.salvo?'A salvo: te estás recuperando':this.vida<35?'Buscá una boca de subte o una galería':this.flecha(this.arm.pista)}
     else{$('mv').parentNode.hidden=true;const q=(this.cr||[]).filter(k=>!k.ok);$('mt').textContent=`${8-q.length} de 8 cristales  ·  ${reloj(this.t)}`;if(q.length){const k=q.reduce((a,b)=>Math.hypot(a.x-J.x,a.y-J.y)<Math.hypot(b.x-J.x,b.y-J.y)?a:b),d=Math.hypot(k.x-J.x,k.y-J.y),a=gir(Math.atan2(k.y-J.y,k.x-J.x)-this.c.gui()),F=['↑','↖','←','↙','↓','↘','→','↗'];$('md').textContent=this.aviso&&this.t<this.hasta?this.aviso:`${F[(Math.round(a/(Math.PI/4))+8)%8]} ${k.n}, a ${d<950?Math.round(d/10)*10+' m':(d/1000).toFixed(1).replace('.',',')+' km'}`}else $('md').textContent='¡Mirá la nave madre!'}}
-  mini(pt){if(this.m==='zombies')for(const p of this.c.gente.g)p.cae||pt(p.x,p.y,p.caza?'#ff4b3a':'#7da35a',2.8);if(this.cr)for(const k of this.cr)k.ok||pt(k.x,k.y,'#19c9ff',6);if(this.nv)for(const n of this.nv)pt(n.x,n.y,'#a8ffe6',5)}
-  act(dt){if(!this.juega||this.fin&&this.m==='zombies')return;const c=this.c,{J,cli}=c;if(!this.fin)this.t+=dt;
-    if(this.m==='zombies'){this.emp=Math.max(0,this.emp-dt);J.emp=this.emp>.2?1:0;this.salvo=J.sub||c.adentro()||J.modo==='volar';if(this.salvo)this.vida=Math.min(100,this.vida+11*dt);this.dano=Math.max(0,this.dano-dt*1.6);if(cli.h>19&&cli.h<22)cli.h+=dt/140;
+  flecha(q){if(!q)return'';const{J}=this.c,d=Math.hypot(q.x-J.x,q.y-J.y),a=gir(Math.atan2(q.y-J.y,q.x-J.x)-this.c.gui());return`${['↑','↖','←','↙','↓','↘','→','↗'][(Math.round(a/(Math.PI/4))+8)%8]} ${q.n}, a ${d<950?Math.round(d/10)*10+' m':(d/1000).toFixed(1).replace('.',',')+' km'}`}
+  mini(pt){if(this.arm.on)this.arm.mini(pt);if(this.m==='zombies')for(const p of this.c.gente.g)p.cae||pt(p.x,p.y,p.caza?'#ff4b3a':'#7da35a',2.8);if(this.cr)for(const k of this.cr)k.ok||pt(k.x,k.y,'#19c9ff',6);if(this.nv)for(const n of this.nv)pt(n.x,n.y,'#a8ffe6',5)}
+  act(dt){if(!this.juega)return;if(this.fin&&this.m==='zombies'){this.arm.act(dt);return}const c=this.c,{J,cli}=c;if(!this.fin)this.t+=dt;
+    if(this.m==='zombies'){this.emp=Math.max(0,this.emp-dt);J.emp=this.emp>.35?1:0;this.arm.act(dt);this.salvo=J.sub||c.adentro()||J.modo==='volar';if(this.salvo)this.vida=Math.min(100,this.vida+11*dt);this.dano=Math.max(0,this.dano-dt*1.6);if(cli.h>19&&cli.h<22)cli.h+=dt/140;
       const l=this.lin,u=c.gui(),k=this.salvo&&!c.adentro()?0:cli.nz;if(l){const cx=Math.cos(u),sx=Math.sin(u);l.intensity=26*k;l.position.set(J.x+cx*.45+sx*.25,J.z+1.35,-(J.y+sx*.45-cx*.25));l.target.position.set(J.x+cx*12,J.z+.9,-(J.y+sx*12));l.target.updateMatrixWorld()}c.$('dano').style.opacity=Math.max(this.dano*.8,this.vida<35?.35:0).toFixed(2)}
     else{const t=this.go+=dt;this.mr.uniforms.t.value=t;this.mr.uniforms.f.value=J.sub?0:.55+.6*cli.nz;this.g.visible=!J.sub;
       if(this.madre){this.madre.rotation.y=t*.06;if(this.fin){this.sube=(this.sube||0)+dt;this.madre.position.y=205+this.sube**2.4*9}else{this.sube=0;this.madre.position.y=205+Math.sin(t*.3)*3}}

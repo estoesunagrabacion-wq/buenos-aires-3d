@@ -10,7 +10,7 @@ Se puede entrar a la galería del Palacio Barolo (Avenida de Mayo 1370) y cruzar
 
 ## Modos
 
-- **[Zombies](https://estoesunagrabacion-wq.github.io/buenos-aires-3d/?modo=zombies)**: anochece y hay que aguantar. Clic o Espacio para empujar; el subte y las galerías son refugio.
+- **[Zombies](https://estoesunagrabacion-wq.github.io/buenos-aires-3d/?modo=zombies)**: anochece y hay que aguantar. Hay quince armas, casi todas escondidas en edificios reales: el sable en la Catedral, los guantes en el Luna Park, el bandoneón en la Confitería Ideal, la AK-47 en la Aduana. El subte y las galerías son refugio.
 - **[Extraterrestres](https://estoesunagrabacion-wq.github.io/buenos-aires-3d/?modo=marcianos)**: son amistosos y perdieron ocho cristales en edificios famosos.
 
 ## Controles
