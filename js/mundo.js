@@ -8,8 +8,8 @@ export function desnivel(x,y){let i=0;while(i<TB.length-2&&y>TB[i+1][0])i++;cons
 export const json=u=>fetch(u).then(r=>{if(!r.ok)throw Error(u+' '+r.status);return r.json()});
 
 // --- Texturas compartidas entre todos los archivos. En alta hay color y relieve al doble de puntos (texturas_hd).
-/** luz de día que entra por los portales de la galería del Barolo */
-export const GALERIA={value:[new T.Vector4(1e6,1e6,1,0),new T.Vector4(0,1,1,1)]};
+/** cajas de las galerías que se pueden caminar (Barolo y Güemes), dos vectores cada una */
+export const GALERIA={value:[0,1,2,3].map(i=>i%2?new T.Vector4(0,1,1,1):new T.Vector4(1e6,1e6,1,0))};
 /** compensa adentro lo que la cámara abre de noche */
 export const ADENTRO={value:1};
 export const DIA={value:new T.Vector3(1,1,1)};
@@ -67,9 +67,9 @@ const preparaPano=o=>{const m=o.material,u=m.name==='alfa_p'?CERCA.f:CERCA.x;o.g
 const retocar=m=>{if(m.userData.rt)return;m.userData.rt=1;encender(m);const n=m.name;if(SUELO[n]!==undefined){m.onBeforeCompile=suelo(SUELO[n].toFixed(2));m.customProgramCacheKey=()=>'su'+SUELO[n]}else if(n==='hojas'){m.onBeforeCompile=hojas;m.customProgramCacheKey=()=>'ho'}else if(n==='lejos'){m.onBeforeCompile=lejos(HD);m.customProgramCacheKey=()=>'le'+HD}};
 /** los paños viajan en un trozo propio al final del GLB («PANO») */
 const trozo=b=>{const d=new DataView(b);let o=12;while(o+8<=b.byteLength){const n=d.getUint32(o,true);if(d.getUint32(o+4,true)===0x4F4E4150)return b.slice(o+8,o+8+n);o+=8+n}return null};
-// Galería del Barolo: la luz de adentro viene calculada en cada vértice (lámparas y claridad de los portales)
-let AMB=null,LG=null;
-export const lucesGaleria=()=>{if(LG)LG.emissiveIntensity=1.7*ADENTRO.value};
+// Galerías: la luz de adentro viene calculada en cada vértice (lámparas y claridad de los portales)
+let AMB=null;const LG=[];
+export const lucesGaleria=()=>{for(const m of LG)m.emissiveIntensity=1.7*ADENTRO.value};
 export function ambiente(r){const e=new T.Scene(),B=(x,y,z,a,b,c,k)=>{const m=new T.Mesh(new T.BoxGeometry(a,b,c),new T.MeshBasicMaterial({color:new T.Color(...k),side:T.BackSide}));m.position.set(x,y,z);e.add(m)};B(0,3,0,9,12,46,[.34,.25,.16]);
   const L=(x,y,z,s,k)=>{const m=new T.Mesh(new T.SphereGeometry(s,10,8),new T.MeshBasicMaterial({color:new T.Color(...k)}));m.position.set(x,y,z);e.add(m)};for(let i=-3;i<4;i++){L(0,5,i*5,.45,[14,9.5,5.4]);L(-3.4,1.6,i*5+2,.2,[12,8,4.4]);L(3.4,1.6,i*5+2,.2,[12,8,4.4])}for(const s of[-1,1]){const m=new T.Mesh(new T.PlaneGeometry(6,10),new T.MeshBasicMaterial({color:new T.Color(1.6,1.7,1.8),side:T.DoubleSide}));m.position.set(0,3,s*22);e.add(m)}
   const p=new T.PMREMGenerator(r);AMB=p.fromScene(e,.015).texture;p.dispose()}
@@ -79,7 +79,7 @@ const interior=s=>{s.uniforms.uDia=DIA;s.uniforms.uAd=ADENTRO;s.vertexShader='at
  irr*=.35+.65*pow(saturate(dot(normal,nonPerturbedNormal)),6.);
  #endif
  reflectedLight.indirectDiffuse=material.diffuseColor*irr*1.15;reflectedLight.indirectSpecular*=min(1.4,.12+1.1*dot(irr,vec3(.4,.4,.2)));}`)};
-const deGaleria=o=>{const m=o.material,n=m.name;o.castShadow=false;o.receiveShadow=true;if(n==='g_vidrio'){m.envMapIntensity=.9;m.depthWrite=false;o.renderOrder=4;o.receiveShadow=false;return}if(n==='g_luz'){LG=m;m.emissiveIntensity=1.7;return}
+const deGaleria=o=>{const m=o.material,n=m.name;o.castShadow=false;o.receiveShadow=true;if(n==='g_vidrio'){m.envMapIntensity=.9;m.depthWrite=false;o.renderOrder=4;o.receiveShadow=false;return}if(n==='g_luz'){LG.push(m);m.emissiveIntensity=1.7;return}
   o.geometry.setAttribute('luzg',o.geometry.attributes.uv1);o.geometry.deleteAttribute('uv1');m.envMap=AMB;m.envMapIntensity=1;m.onBeforeCompile=interior;m.customProgramCacheKey=()=>'galeria'};
 export const galeria=u=>cargador.loadAsync(u).then(g=>{g.scene.traverse(o=>o.isMesh&&deGaleria(o));return g.scene});
 const LACA={};   // chapa de auto: color con una capa de barniz encima
