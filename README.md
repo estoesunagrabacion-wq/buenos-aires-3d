@@ -12,8 +12,8 @@ También se entra, con F en la puerta, al Salón Azul del Congreso, al Cabildo, 
 
 ## Modos
 
-- **[Zombies](https://estoesunagrabacion-wq.github.io/buenos-aires-3d/?modo=zombies)**: anochece y hay que aguantar. Hay quince armas, casi todas escondidas en edificios reales: el sable en la Catedral, los guantes en el Luna Park, el bandoneón en la Confitería Ideal, la AK-47 en la Aduana. El subte y las galerías son refugio.
-- **[Extraterrestres](https://estoesunagrabacion-wq.github.io/buenos-aires-3d/?modo=marcianos)**: son amistosos y perdieron ocho cristales en edificios famosos. Hay navecitas estacionadas para volar por la ciudad.
+- **[Zombies](https://estoesunagrabacion-wq.github.io/buenos-aires-3d/?modo=zombies)**: una historia de cuatro noches. Hay que defender un refugio por noche y llegar a un remolcador en Puerto Madero. Hay quince armas, casi todas escondidas en edificios reales: el sable en la Catedral, los guantes en el Luna Park, el bandoneón en la Confitería Ideal, la AK-47 en la Aduana. En el subte y en las galerías se recupera la salud. También se puede jugar sin fin.
+- **[Extraterrestres](https://estoesunagrabacion-wq.github.io/buenos-aires-3d/?modo=marcianos)**: son amistosos y perdieron ocho cristales en edificios famosos; cada uno cuenta algo. Hay navecitas para volar por la ciudad y cuatro carreras con aros, récords y fantasma.
 
 ## Controles
 

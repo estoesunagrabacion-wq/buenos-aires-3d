@@ -93,7 +93,7 @@ export class Sonidos{
     if(ma){for(const p of[...gente.g,...gente.fijos||[]]){if(p.sal&&!p.hs&&this.t>(p.hp_||0)){p.hp_=this.t+rz(4,8);this.corto('saludo'+(Math.abs(p.k*977|0)%7),{x:p.x,y:p.y,ref:4,v:.75,r:.8+(p.k*31%1)*.65})}p.hs=p.sal}
       if(modo.cr){let n=0,m=30,q=null;for(const k of modo.cr){if(k.ok)n++;else{const d=Math.hypot(k.x-J.x,k.y-J.y);if(d<m){m=d;q=k}}}if(this.ncr!==undefined&&n>this.ncr){this.corto('cristal',{v:.8});if(n===modo.cr.length)this.corto('triunfo',{v:.9,ret:1})}this.ncr=n;if(q&&toca('bri',1.6,3.2))this.corto('cristal',{x:q.x,y:q.y,ref:4,v:.28,r:1.5})}
       if(modo.luz>0&&!this.lz)this.corto('rayo',{v:.7});this.lz=modo.luz>0}else this.ncr=undefined;
-    if(modo.fin&&!this.ff&&zo)this.corto('derrota',{v:.9});this.ff=modo.fin}
+    if(modo.fin&&!modo.gano&&!this.ff&&zo)this.corto('derrota',{v:.9});this.ff=modo.fin}
   pasos(dt,e,llu){const{J,auto,gente}=e;if(this.ve<=0)return;const pone=(x,y,v,r)=>{const s=J.sub||J.gal||J.mir||J.boca?'piedra':suelo(x,y)==='pasto'?'pasto':'vereda';this.uno(s,6,x===J.x&&y===J.y?{v,r}:{x,y,ref:2.2,v,r});if(llu>.3&&!J.sub&&!J.gal&&!J.mir)this.uno('pasto',6,{v:v*.55*llu,r:1.6})};
     if(!auto&&J.modo==='pie'){const n=Math.floor(J.f/Math.PI+.2);if(n!==this.pie_){this.pie_=n;if(J.paso>.4)pone(J.x,J.y,J.paso>1.2?.50:.32,rz(.9,1.08)*(J.paso>1.2?1.06:1))}}
     if((this.pg=(this.pg||0)-dt)<0){this.pg=.03;let c=0;for(const p of gente.g){const dx=p.x-J.x,dy=p.y-J.y;if(dx*dx+dy*dy>64||p.cae||!p.vel){p.pf=undefined;continue}const n=Math.floor((p.f||0)/Math.PI);if(p.pf!==undefined&&n!==p.pf&&c++<3)pone(p.x,p.y,.26,rz(.85,1.1));p.pf=n}}}
