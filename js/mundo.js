@@ -5,7 +5,7 @@ import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 export const X0=-1310,X1=2130,Y0=-640,Y1=1240,NX=12,NY=6,VER=.15;
 const TB=[[-900,1024,1100,6.0],[-440,1020,1094,6.0],[-280,1019,1091,6.0],[-120,1011,1088,6.0],[-20,1004,1086,6.0],[113,1003,1079,6.0],[150,997,1030,5.2],[240,992,1032,4.6],[290,988,1036,4.6],[360,985,1029,4.6],[480,979,1023,4.6],[640,969,1014,4.6],[900,955,1004,4.6],[1010,945,992,4.6],[1080,905,957,4.6],[1130,868,935,4.6],[1300,826,890,4.6]];   // relieve: [y, empieza a bajar, termina, cuánto baja]; igual que src/terreno.py
 export function desnivel(x,y){let i=0;while(i<TB.length-2&&y>TB[i+1][0])i++;const p=TB[i],q=TB[i+1],t=Math.max(0,Math.min(1,(y-p[0])/(q[0]-p[0]))),a=p[1]+(q[1]-p[1])*t,b=p[2]+(q[2]-p[2])*t,s=Math.max(0,Math.min(1,(x-a)/(b-a)));return-(p[3]+(q[3]-p[3])*t)*(.5*s+.5*s*s*(3-2*s))}
-export const json=u=>fetch(u).then(r=>{if(!r.ok)throw Error(u+' '+r.status);return r.json()});
+export const json=u=>bajar(u).then(b=>JSON.parse(new TextDecoder().decode(b)));
 
 // --- Texturas compartidas entre todos los archivos. En alta hay color y relieve al doble de puntos (texturas_hd).
 /** cajas de las galerías que se pueden caminar (Barolo y Güemes), dos vectores cada una */
@@ -95,7 +95,7 @@ const arreglar=g=>{g.scene.traverse(o=>{if(o.isMesh){if(o.material.name==='chapa
 export async function bajar(u){const q=await fetch(u);if(!q.ok)throw Error(u+' '+q.status);const b=await q.arrayBuffer(),c=new Uint8Array(b,0,2);return c[0]===31&&c[1]===139?new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer():b}
 export const glb=u=>bajar(u).then(b=>cargador.parseAsync(b,'')).then(arreglar);
 /** GLB fijo que trae sus paños (los edificios emblemáticos) */
-export const conPanos=async(u,k,fa)=>{const b=await fetch(u).then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()}),g=muros(arreglar(await cargador.parseAsync(b,''))),p=trozo(b);if(p&&fa)fa.sector(k,p);return g};
+export const conPanos=async(u,k,fa)=>{const b=await bajar(u),g=muros(arreglar(await cargador.parseAsync(b,''))),p=trozo(b);if(p&&fa)fa.sector(k,p);return g};
 
 // --- Sectores
 export class Ciudad{
@@ -106,7 +106,7 @@ export class Ciudad{
   async cerca(x,y,urg=60){const P=[];for(let i=0;i<NX;i++)for(let j=0;j<NY;j++){const k=i.toString(36)+j.toString(36),d=this.dist(k,x,y),q=this.s.get(k);
     if(!q&&d<this.r&&(d<urg||this.cola<2))P.push([d,this.pedir(k)]);else if(q?.g&&d>this.r+90)this.soltar(k)}
     await Promise.all(P.filter(p=>p[0]<urg).map(p=>p[1]))}
-  async pedir(k){const q={};this.s.set(k,q);this.cola++;try{const b=await fetch(`sector_${k}.glb`).then(r=>{if(!r.ok)throw Error(r.status);return r.arrayBuffer()}),g=muros(await arreglar(await cargador.parseAsync(b,''))),pn=this.fa&&trozo(b);if(this.s.get(k)!==q)return;if(pn)this.fa.sector(k,pn);g.traverse(o=>o.castShadow=o.isMesh);q.g=g;this.e.add(g);const l=this.lej.get(k);if(l)l.visible=false;this.cambio=true}catch(e){console.warn(e);this.s.delete(k)}finally{this.cola--}}
+  async pedir(k){const q={};this.s.set(k,q);this.cola++;try{const b=await bajar(`sector_${k}.glb`),g=muros(await arreglar(await cargador.parseAsync(b,''))),pn=this.fa&&trozo(b);if(this.s.get(k)!==q)return;if(pn)this.fa.sector(k,pn);g.traverse(o=>o.castShadow=o.isMesh);q.g=g;this.e.add(g);const l=this.lej.get(k);if(l)l.visible=false;this.cambio=true}catch(e){console.warn(e);this.s.delete(k)}finally{this.cola--}}
   soltar(k){this.fa?.quitar(k);const q=this.s.get(k);this.s.delete(k);this.e.remove(q.g);q.g.traverse(o=>{if(o.isMesh){o.geometry.dispose();for(const t of[o.material.map,o.material.normalMap,o.material.roughnessMap,o.material.metalnessMap])if(t)t.dispose();o.material.dispose()}});const l=this.lej.get(k);if(l)l.visible=true}
 }
 
@@ -115,7 +115,7 @@ let px,PW;
 export async function leerPlano(){const im=await tl.loadAsync('mapa.png').then(t=>t.image),c=document.createElement('canvas');c.width=PW=im.width;c.height=im.height;const k=c.getContext('2d',{willReadFrequently:true});k.drawImage(im,0,0);px=k.getImageData(0,0,c.width,c.height).data;return c}
 export function piso(x,y){const i=x-X0|0,j=Y1-y|0;if(x<X0+2||x>X1-2||y<Y0+2||y>Y1-2)return'fuera';const o=(j*PW+i)*4,r=px[o],b=px[o+2];return r<100&&b<112?'calle':r===176&&b===150||r===90&&b===200?'fuera':'vereda'}
 /** de qué es el piso, para los sonidos: agua, pasto, calle o vereda */
-export function tierra(x,y){const i=x-X0|0,j=Y1-y|0;if(i<0||j<0||i>=PW||x>X1-1||y<Y0+1)return'vereda';const o=(j*PW+i)*4,r=px[o],g=px[o+1],b=px[o+2];return r===90&&b===200?'agua':r===112&&g===158?'pasto':r<100&&b<112?'calle':'vereda'}
+export function tierra(x,y){const i=x-X0|0,j=Y1-y|0;if(i<0||j<0||i>=PW||x>X1-1||y<Y0+1)return'vereda';const o=(j*PW+i)*4,r=px[o],g=px[o+1],b=px[o+2];return r===90&&b===200?'agua':r===110&&b===206?'fuente':r===112&&g===158?'pasto':r<100&&b<112?'calle':'vereda'}
 // Alturas medidas sobre los modelos, cada 25 cm: escalinatas, pórticos, umbrales y barranca. 0 nada, 1 a 254 altura, 255 pared (src/gradas.py)
 let GR=null,GW=0,GB=null;
 export async function leerGradas(){const q=await fetch('gradas.bin');if(!q.ok)throw Error(q.status);let b=await q.arrayBuffer();const c=new Uint8Array(b);if(c[0]===31&&c[1]===139)b=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();const d=new DataView(b);GW=d.getUint32(0,true);const n=d.getUint32(8,true),I=new Uint32Array(b,12,n);GB=new Uint8Array(b,12+n*4);GR=new Int32Array(GW*d.getUint32(4,true)).fill(-1);I.forEach((k,i)=>GR[k]=i)}
@@ -139,10 +139,15 @@ export function quitarPoste(x,y){const L=GP.get(ck(cel(x),cel(y)));if(!L)return;
 /** saca un círculo de radio R de las paredes y postes; devuelve [x,y,tocó] */
 /** un paso a pie: sube escalones, no atraviesa paredes ni se tira de un pórtico; devuelve [x,y] */
 export function andar(x0,y0,x,y,R){if(!GR||pared(x0,y0))return sacar(x,y,R).slice(0,2);const z=alto(x0,y0);for(const[a,b]of[[x,y],[x,y0],[x0,y]]){const[p,q]=sacar(a,b,R,true,true);if(!pared(p,q)&&Math.abs(alto(p,q)-z)<.5)return[p,q]}return[x0,y0]}
+/** lo que sobresalen pilastras, zócalos y vidrieras del borde del lote */
+const RELIEVE=.2;
+/** separa un círculo de las paredes medidas de los edificios emblemáticos; null si no toca ninguna */
+export function despegar(x,y,R){let hay=false;for(let v=0;v<3;v++){let sx=0,sy=0,n=0;for(let i=0;i<16;i++){const c=Math.cos(i*Math.PI/8),s=Math.sin(i*Math.PI/8);for(let r=R;r>.1;r-=.24)if(pared(x+c*r,y+s*r)){const k=R-r+.12;sx-=c*k;sy-=s*k;n++}}if(!n)break;const l=Math.hypot(sx,sy);if(l<1e-4)break;const p=Math.min(.12,l);x+=sx/l*p;y+=sy/l*p;hay=true}return hay?[x,y]:null}
 /** el lugar libre más cercano para pararse */
 export function libreCerca(x,y){if(!pared(x,y))return[x,y];for(let r=.5;r<14;r+=.5)for(let k=0;k<16;k++){const a=x+Math.cos(k*Math.PI/8)*r,b=y+Math.sin(k*Math.PI/8)*r;if(!choca(a,b,.35,true)&&piso(a,b)!=='fuera')return[a,b]}return[x,y]}
 export function sacar(x,y,R,postes=true,pie=false){let t=false;for(let v=0;v<4;v++){let hay=false;
-  for(const h of G.get(ck(cel(x),cel(y)))||[]){if(pie&&h.e)continue;const b=h.b;if(x<b[0]-R||x>b[2]+R||y<b[1]-R||y>b[3]+R)continue;const q=borde(h.p,x,y);if(!q.d&&q.m>=R)continue;let nx=x-q.qx,ny=y-q.qy,l=Math.hypot(nx,ny)||1e-6;if(q.d){nx=-nx;ny=-ny}x=q.qx+nx/l*(R+.005);y=q.qy+ny/l*(R+.005);hay=true}
+  for(const h of G.get(ck(cel(x),cel(y)))||[]){if(pie&&h.e)continue;const b=h.b,S=R+(h.e?0:RELIEVE);if(x<b[0]-S||x>b[2]+S||y<b[1]-S||y>b[3]+S)continue;const q=borde(h.p,x,y);if(!q.d&&q.m>=S)continue;let nx=x-q.qx,ny=y-q.qy,l=Math.hypot(nx,ny)||1e-6;if(q.d){nx=-nx;ny=-ny}x=q.qx+nx/l*(S+.005);y=q.qy+ny/l*(S+.005);hay=true}
+  if(GR&&!pared(x,y)){const q=despegar(x,y,pie?.33:R);if(q){[x,y]=q;hay=true}}
   if(postes){const i=cel(x),j=cel(y);for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)for(const[px,py,r]of GP.get(ck(i+a,j+b))||[]){const dx=x-px,dy=y-py,l=Math.hypot(dx,dy)||1e-6;if(l<R+r){x=px+dx/l*(R+r+.005);y=py+dy/l*(R+r+.005);hay=true}}}
   if(!hay)break;t=true}return[x,y,t]}
 

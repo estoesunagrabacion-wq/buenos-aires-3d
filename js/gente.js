@@ -49,6 +49,7 @@ export class Cuerpos{
       else if(an<.3){gira+=.03*Math.sin(t*.5);cabY=.10*Math.sin(t*.31)}
       if(p.zo){const q=Math.sin(t*1.6+(p.k||1)*40);bal*=2.6;inc+=.16;cabX=-.10+.06*q;cabY=.25*Math.sin(t*.7+p.k*90);gira*=1.8;mI*=.72;if(p.zo<3){bD=1.42+.10*q;cD=.22+.08*q;abD=-.10}if(p.zo<2){bI=1.28-.12*q;cI=.30;abI=-.08}else{bI=.10*s;cI=.25;abI=.14}}
       if(p.baila){const q=t*3.14+(p.k||1)*60,u=Math.sin(q),v=Math.cos(q);mI=.42*u;mD=-.42*u;rI=-.12-.7*Math.max(0,v);rD=-.12-.7*Math.max(0,-v);pI=pD=.1;bD=1.28+.08*v;cD=.75;abD=.42;bI=1.0;cI=1.35;abI=.30;gira=.42*Math.sin(q*.5);bal=.10*u;inc=-.02;cabY=.3*Math.sin(q*.5);cabX=0}
+      if(p.tan){const q=f,u=Math.sin(q)*p.tan,v=Math.cos(q)*p.tan,g=Math.max(0,Math.sin(t*1.17+1));mI=.34*u;mD=-.34*u;rI=-.10-.62*Math.max(0,v)*(1+.5*g);rD=-.10-.62*Math.max(0,-v)*(1+.5*g);pI=pD=.12;bal=.05*u;gira=.10*u;inc=-.03;cabX=.04;cabY=.35*p.tan;if(p.tan>0){bI=1.12;cI=.62;abI=.72;bD=1.02;cD=1.15;abD=-.10}else{bD=1.18;cD=.55;abD=.74;bI=1.42;cI=.78;abI=-.02}}
       if(p.sal){bD=2.62;cD=.35+.38*Math.sin(t*7+p.k*50);abD=.38;cabX=-.04}
       if(p.emp){bI=bD=1.38;cI=cD=.12;abI=abD=.02;inc+=.12}
       if(p.arma){const w=p.arma,ap=(p.ap||0)+inc,g=p.gol??1,r=p.reca?Math.sin(p.reca*Math.PI):0,rt=p.ret||0;
@@ -58,6 +59,8 @@ export class Cuerpos{
         else if(w===6){const u=p.toca?.5+.5*Math.sin(p.toca*3.4):.12;bI=bD=.62;cI=cD=1.08;abI=abD=-.18+.42*u;bal+=p.toca?.05*Math.sin(p.toca*3.1):0;cabX=-.12}
         else if(p.baj){bD=.42;cD=.95;abD=-.05;bI=.72;cI=.95;abI=-.42}
         else if(w===2){bD=1.50+ap+rt*.12-r*.55;cD=.10+r*.5;abD=-.16;bI=1.40+ap+rt*.1-r*.7;cI=.34+r*.6;abI=-.50;gira*=.3}
+        else if(w===8){const u=Math.sin((p.toca||0)*8.4);gira*=.4;bI=.66+.05*Math.sin((p.toca||0)*1.3);cI=1.30+.06*Math.sin((p.toca||0)*2.1);abI=.40;bD=.10;cD=1.45+.12*u;abD=.20;cabX=-.16;cabY=.30;bal+=.02*Math.sin((p.toca||0)*2.1)}
+        else if(w===9){const u=Math.sin((p.toca||0)*2.8);gira=gira*.3+.04*u;bI=1.10;cI=1.22;abI=.16;bD=.98+.16*u;cD=1.30-.42*u;abD=.34;cabX=-.10;cabY=.42;bal+=.03*Math.sin((p.toca||0)*1.4)}
         else if(w===7){bD=.18+ap;cD=1.32;abD=.10;bI=.80+ap;cI=.55;abI=-.27;gira=gira*.3-.2}
         else{bD=.62+ap+rt*.08;cD=.98;abD=.10;bI=1.16+ap-r*.5;cI=.30+r*.6;abI=-.27;gira=gira*.3-.22}}
       if(p.ag===2&&!p.arma)cI*=.45;
@@ -66,6 +69,7 @@ export class Cuerpos{
       const g=p.monta,A=g.moto?.80:.955,pierna=(x,y)=>{const D=Math.min(Math.hypot(x,y),(MU+PI_)*.998),k=Math.acos(Math.max(-1,Math.min(1,(D*D-MU*MU-PI_*PI_)/(2*MU*PI_))));return[Math.atan2(x,-y)+Math.asin(Math.min(1,PI_*Math.sin(k)/D)),-k]};
       const pie=w=>g.moto?[.13-px,.375-A]:g.q&&Math.sin(w)<0?[.10-px,.10-A]:[.115+.168*Math.cos(w)-.055-px,.30+.168*Math.sin(w)+.095-A];[mI,rI]=pierna(...pie(-g.a+Math.PI));[mD,rD]=pierna(...pie(-g.a));pI=-(mI+rI)-.12;pD=-(mD+rD)-.12;
       inc=g.moto?.20:.46;gira=0;bal=0;baja=C-A;cabX=.12;cabY=-(g.dir||0)*.35;const hx_=Math.sin(inc)*(H-C),hy_=A+Math.cos(inc)*(H-C),L2=FA+.065,X=(g.moto?.50:.475)-hx_,Y=(g.moto?1.05:1.035)-hy_,D=Math.min(Math.hypot(X,Y),(Q+L2)*.995),k=Math.acos(Math.max(-1,Math.min(1,(D*D-Q*Q-L2*L2)/(2*Q*L2))));bI=bD=Math.atan2(X,-Y)-Math.asin(Math.min(1,L2*Math.sin(k)/D))+inc;cI=cD=k;abI=abD=g.moto?.26:.17}
+    if(sen&&p.arma===6){const u=.5+.5*Math.sin((p.toca||0)*2.2);bI=bD=.36;cI=cD=1.32;abI=abD=-.22+.44*u;gira=.05*Math.sin((p.toca||0)*1.1);inc=-.13;cabX=-.22;cabY=.12*Math.sin((p.toca||0)*.9)}
     if(p.incl&&sen){bI=bD=.95;cI=cD=.62;abI=abD=-.10;gira=0}
     const par=this.ll>.25&&p.par&&!sen&&!p.arma&&!p.monta;if(par){bD=.34+.03*s*an;cD=1.72;abD=-.10}
     const a=this.a,b=this.b,base=G[1].compose(this.v.set(p.x,z-baja*p.k,-p.y),this.q.setFromAxisAngle(UP,p.h),this.w.set(p.k*(p.anc||1),p.k,p.k*(p.anc||1)));const lm=p.monta||p.incl;if(lm)base.multiply(b.makeRotationZ(lm.pit||0)).multiply(b.makeRotationX(lm.lad||0));if(p.cae)base.multiply(b.makeTranslation(0,.10*p.cae,0)).multiply(b.makeRotationZ(p.cae*1.5));
