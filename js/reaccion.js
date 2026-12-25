@@ -23,11 +23,11 @@ export class Reaccion{
   dibLuces(){const{J}=this.c,L=this.lu,M=new T.Matrix4(),q=new T.Quaternion(),U=new T.Vector3(1,1,1),v=new T.Vector3(),UP=new T.Vector3(0,1,0);let n=0;for(const[x,y,z,h,,ns]of this.S){if(n>=258)break;if(Math.abs(x-J.x)>190||Math.abs(y-J.y)>190)continue;const f=this.fase(ns),c=Math.cos(h),s=Math.sin(h);
       // el círculo mira a +z propio; en la ciudad eso es hacia los que vienen
       for(const[a,b]of[[0,2.6],[3.5,4.75]]){v.set(x+c*a-s*.292,z+b+.17+f*.3,-(y+s*a+c*.292));q.setFromAxisAngle(UP,h+Math.PI);L.setMatrixAt(n,M.compose(v,q,U));L.setColorAt(n++,this.col[f])}}
-    L.count=n;L.visible=n>0&&!J.sub;L.instanceMatrix.needsUpdate=L.instanceColor.needsUpdate=true}
+    L.count=n;L.visible=n>0&&!J.sub&&!J.int;L.instanceMatrix.needsUpdate=L.instanceColor.needsUpdate=true}
 
   // --- Peatones
   dice(p,t,s=2.6){if(p.dq>this.t)return;p.dq=this.t+6;this.dichos=this.dichos.filter(d=>d.p!==p);this.dichos.unshift({p,t,h:this.t+s});this.dichos.length=Math.min(3,this.dichos.length)}
-  voz(n,p,v=.7){const F=this.c.gente.cu.J.f[p.fig],m=p.m;this.c.son.corto(n==='susto'?(m?'susto2':'susto'+(Math.random()*2|0)):'queja'+(m?(Math.random()<.5?0:2):(Math.random()<.5?1:3)),{x:p.x,y:p.y,z:p.z,v,ref:5,r:(F.edad>.65?.9:1)*rz(.92,1.08)})}
+  voz(n,p,v=.7){const F=this.c.gente.cu.J.f[p.fig],m=!p.m;this.c.son.corto(n==='susto'?(m?'susto2':'susto'+(Math.random()*2|0)):'queja'+(m?(Math.random()<.5?0:2):(Math.random()<.5?1:3)),{x:p.x,y:p.y,z:p.z,v,ref:5,r:(F.edad>.65?.9:1)*rz(.92,1.08)})}
   huir(p,h,s,v=4.6){p.re={k:'huye',h,s,v}}
   /** todos los que están cerca salen corriendo de un punto */
   panico(x,y,R,s=3.4){for(const p of this.c.gente.g){const d=hip(p.x-x,p.y-y);if(d<R&&(!p.re||p.re.k==='mira')&&Math.random()<1.15-d/R*.6){this.huir(p,Math.atan2(p.y-y,p.x-x)+rz(-.5,.5),s*rz(.7,1.2),rz(4,5.4));if(Math.random()<.22)this.voz('susto',p,.55)}}}
@@ -100,7 +100,7 @@ export class Reaccion{
     const ba=new T.BoxGeometry(.3,.05,1.16).translate(-.12,1.475,0);this.ba=I(ba,new T.MeshStandardMaterial({color:0x15181d,roughness:.5}));this.ba.castShadow=true;
     const la=new T.BoxGeometry(.24,.085,.5).translate(-.12,1.54,0);this.az=I(la,new T.MeshStandardMaterial({color:0x0c2f9a,roughness:.2,transparent:true,opacity:.92}),20);this.br=I(la.clone().scale(1,1,1),new T.MeshBasicMaterial({color:0xffffff}),20);this.br.setColorAt(0,new T.Color(1,1,1));this.AZ=new T.Color(.35,1.1,5.2);this.ld=new T.Matrix4()}
   dibPoli(){const L=[...this.p,...this.c.tr.a.filter(q=>q.t==='patrullero'),...this.c.mios().filter(q=>q.t==='patrullero')].slice(0,10);let n=0,k=0,b=0;for(const q of L){const M=matrizAuto(q.x,q.y,q.h,q.L);this.fr.setMatrixAt(n,M);this.ba.setMatrixAt(n++,M);for(const z of[-.31,.31]){this.ld.makeTranslation(0,0,z).premultiply(M);const on=q.sirena&&(((this.t*5.2+(z>0?.5:0))%1)<.5)&&((this.t*15.6%1)<.7);if(on){this.br.setMatrixAt(b,this.ld);this.br.setColorAt(b++,this.AZ)}else this.az.setMatrixAt(k++,this.ld)}}
-    for(const[m,c]of[[this.fr,n],[this.ba,n],[this.az,k],[this.br,b]]){m.count=c;m.visible=c>0&&!this.c.J.sub;m.instanceMatrix.needsUpdate=true}this.br.instanceColor.needsUpdate=true}
+    for(const[m,c]of[[this.fr,n],[this.ba,n],[this.az,k],[this.br,b]]){m.count=c;m.visible=c>0&&!this.c.J.sub&&!this.c.J.int;m.instanceMatrix.needsUpdate=true}this.br.instanceColor.needsUpdate=true}
 
   // --- Taxi y colectivo como pasajero
   puedeViajar(q){return q&&!this.c.modo.juega&&(q.t==='taxi'||q.t==='colectivo')&&!q.quieta&&this.c.tr.a.includes(q)&&this.c.par.e?.k!=='taxi'}
@@ -128,7 +128,7 @@ export class Reaccion{
     this.policia(dt);this.viaje(dt);if((this.tl-=dt)<0){this.tl=.12;this.dibLuces()}this.marca()}
   /** los que hay que esquivar en la calle */
   get calle(){return this.p}
-  dibujar(){this.dibPoli();const{cam,J}=this.c,v=V;this.dichos=this.dichos.filter(d=>d.h>this.t);this.D.forEach((e,i)=>{const d=this.dichos[i];if(!d||J.sub){if(!e.hidden)e.hidden=true;return}const p=d.p;v.set(p.x,(p.zs??p.z??0)+(p.cae>.4?.7:1.98*(p.k||1)),-p.y);const w=v.distanceTo(cam.position);v.project(cam);if(v.z>1||w>22||Math.abs(v.x)>1.05||Math.abs(v.y)>1.05){e.hidden=true;return}if(e.textContent!==d.t)e.textContent=d.t;e.hidden=false;e.style.transform=`translate(-50%,-100%) translate(${((v.x+1)/2*innerWidth).toFixed(1)}px,${((1-v.y)/2*innerHeight).toFixed(1)}px)`})}
+  dibujar(){this.dibPoli();const{cam,J}=this.c,v=V;this.dichos=this.dichos.filter(d=>d.h>this.t);this.D.forEach((e,i)=>{const d=this.dichos[i];if(!d||J.sub||J.int){if(!e.hidden)e.hidden=true;return}const p=d.p;v.set(p.x,(p.zs??p.z??0)+(p.cae>.4?.7:1.98*(p.k||1)),-p.y);const w=v.distanceTo(cam.position);v.project(cam);if(v.z>1||w>22||Math.abs(v.x)>1.05||Math.abs(v.y)>1.05){e.hidden=true;return}if(e.textContent!==d.t)e.textContent=d.t;e.hidden=false;e.style.transform=`translate(-50%,-100%) translate(${((v.x+1)/2*innerWidth).toFixed(1)}px,${((1-v.y)/2*innerHeight).toFixed(1)}px)`})}
 }
 const V=new T.Vector3();
 /** esquinas donde lo dejan al salir: lugares conocidos, para no perderse */

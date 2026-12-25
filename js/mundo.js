@@ -16,7 +16,7 @@ export const DIA={value:new T.Vector3(1,1,1)};
 export const NOCHE={value:0},MOJADO={value:0},LLUVIA={value:0},TIEMPO={value:0};
 let HD=false;export const definicion=v=>HD=v;
 const tex=new Map(),tl=new T.TextureLoader();
-function textura(uri){if(!tex.has(uri))tex.set(uri,tl.loadAsync(HD&&!/_r\.jpg|plano_lejos/.test(uri)?uri.replace('texturas/','texturas_hd/'):uri).then(t=>{t.flipY=false;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=HD?16:8;return t}));return tex.get(uri)}
+function textura(uri){if(!tex.has(uri))tex.set(uri,tl.loadAsync(HD&&!/_r\.jpg|plano_lejos|int_arte/.test(uri)?uri.replace('texturas/','texturas_hd/'):uri).then(t=>{t.flipY=false;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=HD?16:8;return t}));return tex.get(uri)}
 const cargador=new GLTFLoader();
 cargador.register(p=>({name:'BA_texturas',loadTexture:i=>textura(p.json.images[p.json.textures[i].source].uri)}));
 export async function descompresor(){

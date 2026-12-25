@@ -8,6 +8,8 @@ Necesita un navegador actual (Chrome, Edge, Firefox o Safari) y, de ser posible,
 
 Se puede entrar a la galería del Palacio Barolo (Avenida de Mayo 1370) y cruzarla hasta Hipólito Yrigoyen. En el mapa figura como «Galería del Barolo».
 
+También se entra, con F en la puerta, al Salón Azul del Congreso, al Cabildo, a la Catedral, al Café Tortoni y a la Librería de Ávila. Los marca un cono amarillo.
+
 ## Modos
 
 - **[Zombies](https://estoesunagrabacion-wq.github.io/buenos-aires-3d/?modo=zombies)**: anochece y hay que aguantar. Hay quince armas, casi todas escondidas en edificios reales: el sable en la Catedral, los guantes en el Luna Park, el bandoneón en la Confitería Ideal, la AK-47 en la Aduana. El subte y las galerías son refugio.
