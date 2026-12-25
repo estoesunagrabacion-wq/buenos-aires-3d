@@ -17,12 +17,14 @@ Se puede entrar a la galería del Palacio Barolo (Avenida de Mayo 1370) y cruzar
 
 - **WASD** o flechas: moverse o manejar. **Mouse**: cámara. **F**: subir o bajar de autos, bicicletas, motos y navecitas, y tomar el subte. **V**: volar.
 - **T**: hora y clima. **M**: mapa. **C**: ver en primera persona. **G**: modos de juego.
+- **N**: cambiar la radio del auto. **H**: bocina o timbre. **B**: silenciar todo. El sonido arranca con el primer clic o tecla.
 
 ## Créditos
 
 - Datos: © colaboradores de [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL) y [Buenos Aires Data](https://data.buenosaires.gob.ar), Gobierno de la Ciudad de Buenos Aires (CC BY 2.5 AR).
 - Texturas: [Poly Haven](https://polyhaven.com) y [ambientCG](https://ambientcg.com) (CC0).
 - Personas: recursos de [MakeHuman](http://www.makehumancommunity.org) (CC0).
+- Música y efectos: propios. Instrumentos de la música: FluidR3 GM, de Frank Wen (MIT), tocados con FluidSynth.
 - Motor gráfico: [three.js](https://threejs.org) (MIT).
 
 Los edificios son una interpretación a partir de datos públicos: no reproducen el frente exacto de cada uno.

@@ -110,6 +110,8 @@ export class Ciudad{
 let px,PW;
 export async function leerPlano(){const im=await tl.loadAsync('mapa.png').then(t=>t.image),c=document.createElement('canvas');c.width=PW=im.width;c.height=im.height;const k=c.getContext('2d',{willReadFrequently:true});k.drawImage(im,0,0);px=k.getImageData(0,0,c.width,c.height).data;return c}
 export function piso(x,y){const i=x-X0|0,j=Y1-y|0;if(x<X0+2||x>X1-2||y<Y0+2||y>Y1-2)return'fuera';const o=(j*PW+i)*4,r=px[o],b=px[o+2];return r<100&&b<112?'calle':r===176&&b===150||r===90&&b===200?'fuera':'vereda'}
+/** de qué es el piso, para los sonidos: agua, pasto, calle o vereda */
+export function tierra(x,y){const i=x-X0|0,j=Y1-y|0;if(i<0||j<0||i>=PW||x>X1-1||y<Y0+1)return'vereda';const o=(j*PW+i)*4,r=px[o],g=px[o+1],b=px[o+2];return r===90&&b===200?'agua':r===112&&g===158?'pasto':r<100&&b<112?'calle':'vereda'}
 // Alturas medidas sobre los modelos, cada 25 cm: escalinatas, pórticos, umbrales y barranca. 0 nada, 1 a 254 altura, 255 pared (src/gradas.py)
 let GR=null,GW=0,GB=null;
 export async function leerGradas(){const q=await fetch('gradas.bin');if(!q.ok)throw Error(q.status);let b=await q.arrayBuffer();const c=new Uint8Array(b);if(c[0]===31&&c[1]===139)b=await new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();const d=new DataView(b);GW=d.getUint32(0,true);const n=d.getUint32(8,true),I=new Uint32Array(b,12,n);GB=new Uint8Array(b,12+n*4);GR=new Int32Array(GW*d.getUint32(4,true)).fill(-1);I.forEach((k,i)=>GR[k]=i)}

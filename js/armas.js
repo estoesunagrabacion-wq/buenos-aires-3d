@@ -28,10 +28,10 @@ const PUERTA={catedral:[768,50],nacion:[884,62]};
 /** qué hay en cada lugar: [lugar, arma o 'botiquin' o 'municion', cantidad, vuelve a aparecer] */
 export const SITIOS=[['lunapark',5],['etnografico',6],['catedral',7],['colon',8],['nacion',3,10,1],['libertador',9,15,1],['sarmiento',10,6,1],['tortoni',11,4,1],['london',11,4,1],['avila',12,12,1],['ideal',13],['aguas',14],['estrella','botiquin',0,1],['justicia','municion',0,1],['aduana','municion',0,1],['aduana',15,60,1,3.2]];
 
-/** sonidos sintetizados: no se baja ningún archivo */
+/** sonidos de las armas, sintetizados al vuelo; salen por la mezcla de sonido.js */
 class Sonido{
-  constructor(on){this.on=on}
-  get x(){if(!this.on)return null;if(!this.a){try{const a=this.a=new AudioContext(),b=a.createBuffer(1,a.sampleRate,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;this.r=b;this.s=a.createDynamicsCompressor();this.v=a.createGain();this.v.gain.value=.5;this.s.connect(this.v);this.v.connect(a.destination)}catch{this.on=false;return null}}if(this.a.state==='suspended')this.a.resume().catch(()=>{});return this.a}
+  constructor(au){this.au=au}
+  get x(){const u=this.au;if(!u?.a||u.ve<=0)return null;this.r=u.blanco;this.s=u.arm;return u.a}
   ruido(v,d,f0,f1,q=.7,tipo='lowpass',ret=0){const a=this.x;if(!a)return;const t=a.currentTime+ret,s=a.createBufferSource(),f=a.createBiquadFilter(),g=a.createGain();s.buffer=this.r;s.loop=true;f.type=tipo;f.Q.value=q;f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(f).connect(g).connect(this.s);s.start(t,Math.random()*.8);s.stop(t+d+.02)}
   tono(v,d,f0,f1,tipo='sine',ret=0){const a=this.x;if(!a)return;const t=a.currentTime+ret,o=a.createOscillator(),g=a.createGain();o.type=tipo;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(this.s);o.start(t);o.stop(t+d+.02)}
   pistola(){this.ruido(.9,.16,5200,500);this.tono(.7,.1,190,55);this.ruido(.16,.7,900,180,.5,'lowpass',.05)}
@@ -48,7 +48,7 @@ class Sonido{
   vidrio(){this.ruido(.7,.35,7600,3200,1.5,'highpass');for(let i=0;i<5;i++)this.tono(.12,.12,rz(2400,5200),rz(1800,3600),'triangle',i*.035)}
   chorro(){this.ruido(.12,.16,2600,1900,.5,'bandpass')}
   /** frase propia en la menor, con aire de tango: bajo marcado y dos voces */
-  tango(){const b=.5,n=k=>440*2**(k/12),B=[-24,-17,-12,-17,-26,-19,-14,-19,-28,-21,-16,-21,-29,-17,-24,-24],M=[[0,.75,0],[.75,.25,2],[1,.5,3],[1.5,.5,7],[2,1.2,8],[3.5,.5,7],[4,.75,5],[4.75,.25,7],[5,.5,8],[5.5,.5,5],[6,1.5,3],[8,.75,3],[8.75,.25,2],[9,.5,0],[9.5,.5,3],[10,1,2],[11,.5,-1],[11.5,.5,2],[12,.5,4],[12.5,.5,2],[13,.5,-1],[13.5,.5,-4],[14,1.4,-12]];
+  tango(){const u=this.au;if(u?.ban&&this.x){const s=u.a.createBufferSource();s.buffer=u.ban;s.connect(u.efe);s.start();return}const b=.5,n=k=>440*2**(k/12),B=[-24,-17,-12,-17,-26,-19,-14,-19,-28,-21,-16,-21,-29,-17,-24,-24],M=[[0,.75,0],[.75,.25,2],[1,.5,3],[1.5,.5,7],[2,1.2,8],[3.5,.5,7],[4,.75,5],[4.75,.25,7],[5,.5,8],[5.5,.5,5],[6,1.5,3],[8,.75,3],[8.75,.25,2],[9,.5,0],[9.5,.5,3],[10,1,2],[11,.5,-1],[11.5,.5,2],[12,.5,4],[12.5,.5,2],[13,.5,-1],[13.5,.5,-4],[14,1.4,-12]];
     B.forEach((k,i)=>this.fuelle(.30,.2,n(k),i*b));M.forEach(([t,d,k])=>{this.fuelle(.22,d*b*1.05,n(k),t*b);this.fuelle(.09,d*b,n(k-(k>3?4:3)),t*b)})}
   fuelle(v,d,f,r){const a=this.x;if(!a)return;const t=a.currentTime+.03+r,g=a.createGain(),l=a.createBiquadFilter();l.type='lowpass';l.frequency.value=Math.min(4200,f*6);g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(v,t+.03);g.gain.linearRampToValueAtTime(v*.7,t+d*.8);g.gain.linearRampToValueAtTime(.001,t+d+.03);l.connect(g).connect(this.s);for(const k of[1,1.006]){const o=a.createOscillator();o.type='sawtooth';o.frequency.value=f*k;o.connect(l);o.start(t);o.stop(t+d+.05)}}
   explosion(k=1){this.ruido(1.4*k,.9,2600,60);this.tono(1.2*k,.5,95,26);this.ruido(.4*k,1.8,500,70,.5,'lowpass',.1)}
@@ -79,7 +79,7 @@ function modelos(){const M=MAT(),G=()=>new T.Group(),caja=(g,m,a,b,c,x,y,z=0,rot
   const t=[null,bate,pist,esc,pet,gua,fac,sab,hac,fus,ben,sif,lib,ban,man,ak];for(const g of t)g?.traverse(o=>{o.frustumCulled=false});return t}
 
 export class Arsenal{
-  constructor(modo){this.o=modo;this.c=modo.c;this.son=new Sonido(this.c.memo('ba3d-son')!=='0');this.mz=new T.Matrix4();this.q=new T.Matrix4();this.e=new T.Euler();this.v=new T.Vector3();this.w=new T.Vector3();this.on=false}
+  constructor(modo){this.o=modo;this.c=modo.c;this.son=new Sonido(this.c.son);this.mz=new T.Matrix4();this.q=new T.Matrix4();this.e=new T.Euler();this.v=new T.Vector3();this.w=new T.Vector3();this.on=false}
   get J(){return this.c.J}
   iniciar(){const g=this.g=new T.Group(),J=this.J;this.o.g.add(g);this.on=true;this.t=0;this.a=2;this.tie=Array(16).fill(0);this.tie[1]=this.tie[2]=this.tie[4]=1;this.en=Array(16).fill(0);this.res=Array(16).fill(0);this.en[2]=10;this.res[2]=20;this.res[4]=2;this.ult=[0,1,2,4,0];this.agua=100;this.ban=0;this.des=0;this.gat=false;this.fue=[];this.tom=[];this.lado=1;this.esp=0;this.rec=0;this.gol=9;this.apu=0;this.mira=false;this.golpeado=0;this.pets=[];this.exp=[];this.cj=[];this.gem=2;J.arma=2;J.gol=1;J.ap=0;J.hA=this.c.gui();
     this.mod=modelos();for(const m of this.mod)if(m){m.matrixAutoUpdate=false;m.visible=false;g.add(m)}
