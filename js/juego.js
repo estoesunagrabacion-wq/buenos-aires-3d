@@ -157,7 +157,7 @@ const ajustar=()=>{r.setSize(innerWidth,innerHeight,false);if(com){com.setPixelR
 let techo=9,t0=0,ant=0,tj=0,cu=0,tcu=0,abajo=false;
 function paso(dt,dib=true){tj+=dt;const p=quieto();
   let a=p?0:(tec.KeyW||tec.ArrowUp?1:0)-(tec.KeyS||tec.ArrowDown?1:0)+palo.y,o=p?0:(tec.KeyD||tec.ArrowRight?1:0)-(tec.KeyA||tec.ArrowLeft?1:0)+palo.x;a=lim(a,-1,1);o=lim(o,-1,1);
-  for(const g of gals)if(g.g)g.g.visible=!J.sub&&!J.mir&&Math.hypot(J.x-g.caja.o[0],J.y-g.caja.o[1])<(g.halls?210:330);J.gal=!J.sub&&!J.mir&&J.z<(J.modo==='volar'?13:4)&&enGal(J.x,J.y);if(auto)manejar(dt,a,o);else if(J.modo==='volar')planear(dt,a,o);else caminar(dt,a,o);
+  for(const g of gals)if(g.g)g.g.visible=!J.sub&&!J.mir&&(J.gal===g||g.eje.some(q=>Math.hypot(J.x-q[0],J.y-q[1])<(g.halls?120:230)));J.gal=!J.sub&&!J.mir&&J.z<(J.modo==='volar'?13:4)&&enGal(J.x,J.y);if(auto)manejar(dt,a,o);else if(J.modo==='volar')planear(dt,a,o);else caminar(dt,a,o);
   est2.length=0;if(auto)est2.push(auto);else if(!J.sub&&J.modo==='pie')est2.push({x:J.x,y:J.y,L:.6});for(const m of mios)if(m!==auto)est2.push(m);
   tr.act(dt,J.x,J.y,est2,250);gente.act(dt,J.x,J.y,tactil?80:120,auto?[auto]:[]);actTrenes(tj);
   if(!dib)return;bordes(dt);const ve=camara(dt);if(!J.sub&&fa.act(cam.position.x,-cam.position.z,gui,Math.atan(Math.tan(cam.fov*Math.PI/360)*cam.aspect)+Math.max(0,Math.abs(cab)-.3)))ciu.cambio=true;tr.dibujar(mios);gente.dibujar(ve&&!auto?J:null,J.sub);man.m.visible=!J.sub;man.dibujar([...tr.a,...mios],ve&&!auto&&!J.boca?[...gente.g,J]:gente.g);if(cosas.act(J.x,J.y))ciu.cambio=true;ciu.cerca(J.x,J.y,-1);
