@@ -3,10 +3,10 @@ import * as T from 'three';
 import {Muestras,alto,altoC,LLUVIA} from './mundo.js';
 import {Cuerpos,ELENCO} from './gente.js';
 const UP=new T.Vector3(0,1,0),M=new T.Matrix4(),Q=new T.Quaternion(),E=new T.Euler(0,0,0,'YZX'),P=new T.Vector3(),U=new T.Vector3(1,1,1),rnd=a=>a[Math.random()*a.length|0];
-export const LARGO={auto:4.38,hatch:3.96,taxi:4.38,camioneta:5.24,furgon:5.52,colectivo:10.9};
+export const LARGO={auto:4.38,patrullero:4.38,hatch:3.96,taxi:4.38,camioneta:5.24,furgon:5.52,colectivo:10.9};
 const PINTURA=['#e9e9e6','#c9ccce','#8d9296','#4b5055','#1b1d20','#f1f1ee','#7a1f22','#21406e','#5b6b58','#b9a98a'].map(c=>new T.Color(c)),BUS=['#b3252a','#1f4c93','#1d7a4a','#e0a31b','#e8e8e4','#5a2d79'].map(c=>new T.Color(c));
 const VERDE=16;
-export const colorAuto=t=>t==='colectivo'?rnd(BUS):rnd(PINTURA);
+const BLANCO=new T.Color('#eef0f2');export const colorAuto=t=>t==='patrullero'?BLANCO:t==='colectivo'?rnd(BUS):rnd(PINTURA);
 export function matrizAuto(x,y,h,L=4.4){const c=Math.cos(h),s=Math.sin(h),d=L*.32,a=altoC(x+c*d,y+s*d),b=altoC(x-c*d,y-s*d);E.set(0,h,Math.atan2(a-b,2*d));return M.compose(P.set(x,(a+b)/2,-y),Q.setFromEuler(E),U)}
 /** mancha de sombra al pie de autos y personas */
 export class Manchas{
@@ -16,21 +16,21 @@ export class Manchas{
 }
 const U2=new T.Vector3();
 export class Transito{
-  constructor(esc,prot,red,max){this.max=max;this.a=[];this.g=red.giros||{};this.no=new Set(red.no||[]);this.n=red.nodos;this.sal=red.nodos.map(()=>[]);this.t=0;this.v={};for(const k in LARGO)for(const l of['','_l'])this.v[k+l]=new Muestras(esc,prot.getObjectByName('v_'+k+l),max+1,{color:true,sombra:!l});
+  constructor(esc,prot,red,max){this.max=max;this.a=[];this.g=red.giros||{};this.no=new Set(red.no||[]);this.n=red.nodos;this.sal=red.nodos.map(()=>[]);this.t=0;this.v={};for(const k in LARGO)for(const l of['','_l'])this.v[k+l]=new Muestras(esc,prot.getObjectByName('v_'+(k==='patrullero'?'auto':k)+l),k==='patrullero'?12:max+1,{color:true,sombra:!l});
     this.e=red.tramos.map((r,i)=>{const p=r.p,L=[0];for(let j=1;j<p.length;j++)L.push(L[j-1]+Math.hypot(p[j][0]-p[j-1][0],p[j][1]-p[j-1][1]));const l=L.at(-1),g=(a,b)=>Math.atan2(b[1]-a[1],b[0]-a[0]),e={i,...r,L,l,ini:l>26?7:0,fin:l>26?l-10:l,hf:g(p.at(-2),p.at(-1)),q:r.c.map(()=>[])};this.sal[r.a].push(e);return e})}
   // punto sobre el carril: x, y, rumbo
   en(e,c,s){const{p,L}=e;let i=1;while(i<L.length-1&&L[i]<s)i++;const t=(s-L[i-1])/(L[i]-L[i-1]||1),[ax,ay]=p[i-1],[bx,by]=p[i],d=Math.hypot(bx-ax,by-ay)||1,ux=(bx-ax)/d,uy=(by-ay)/d,o=e.c[c];return[ax+(bx-ax)*t-uy*o,ay+(by-ay)*t+ux*o,Math.atan2(uy,ux)]}
   rojo(e){if(!this.n[e.b][2]||e.l<26)return false;const ns=Math.abs(Math.sin(e.hf))>.707,f=this.t%(2*VERDE);return ns?f>VERDE-3:f<VERDE||f>2*VERDE-3}
   nacer(x,y,min,max){for(let v=0;v<12;v++){const e=rnd(this.e);if(e.l<30)continue;const c=Math.random()*e.c.length|0,s=e.ini+Math.random()*(e.fin-e.ini-6),[a,b]=this.en(e,c,s),d=Math.hypot(a-x,b-y);if(d<min||d>max||this.a.some(q=>Math.hypot(q.x-a,q.y-b)<14))continue;
-      const u=Math.random(),t=e.bus&&u<.13?'colectivo':u<.36?'taxi':u<.6?'auto':u<.82?'hatch':u<.92?'camioneta':'furgon';const q={t,L:LARGO[t],col:colorAuto(t),e,c,s,v:6,vm:(e.bus?12:8.5)*(.85+Math.random()*.3)*(t==='colectivo'?.8:1),quieto:0,x:a,y:b,h:0};this.sig(q);if(this.abandono){q.quieta=1;q.v=0;q.x=a;q.y=b;q.h=this.en(e,c,s)[2]+(Math.random()-.5)*(Math.random()<.4?1.6:.25)}this.a.push(q);return}}
-  sig(q){const o=this.sal[q.e.b].filter(e=>e.b!==q.e.a||this.sal[q.e.b].length===1);q.f=null;if(!o.length)return;const pes=o.map(e=>{let d=Math.abs(Math.atan2(Math.sin(e.hf-q.e.hf),Math.cos(e.hf-q.e.hf)));return(d<.5?5:d<2?1:.05)*(q.t==='colectivo'&&!e.bus?.1:1)*(this.no.has(q.e.i+','+e.i+','+q.c)?.01:1)});let r=Math.random()*pes.reduce((a,b)=>a+b);let k=0;while((r-=pes[k])>0&&k<o.length-1)k++;q.f=o[k];q.fc=Math.min(o[k].c.length-1,Math.round(q.c/(Math.max(1,q.e.c.length-1))*(o[k].c.length-1)))}
-  act(dt,x,y,est,R){this.px=x;this.py=y;this.t+=dt;const a=this.a;for(let i=a.length-1;i>=0;i--)if(a[i].fuera||Math.hypot(a[i].x-x,a[i].y-y)>R+40)a.splice(i,1);if(a.length<this.max)this.nacer(x,y,70,R);
+      const u=Math.random(),t=!this.abandono&&u<.022?'patrullero':e.bus&&u<.13?'colectivo':u<.36?'taxi':u<.6?'auto':u<.82?'hatch':u<.92?'camioneta':'furgon';const q={t,L:LARGO[t],col:colorAuto(t),e,c,s,v:6,vm:(e.bus?12:8.5)*(.85+Math.random()*.3)*(t==='colectivo'?.8:1),quieto:0,x:a,y:b,h:0};this.sig(q);if(this.abandono){q.quieta=1;q.v=0;q.x=a;q.y=b;q.h=this.en(e,c,s)[2]+(Math.random()-.5)*(Math.random()<.4?1.6:.25)}this.a.push(q);return}}
+  sig(q){if(q.plan?.length){q.f=q.plan.shift();q.fc=Math.min(q.f.c.length-1,Math.round(q.c/(Math.max(1,q.e.c.length-1))*(q.f.c.length-1)));return}const o=this.sal[q.e.b].filter(e=>e.b!==q.e.a||this.sal[q.e.b].length===1);q.f=null;if(!o.length)return;const pes=o.map(e=>{let d=Math.abs(Math.atan2(Math.sin(e.hf-q.e.hf),Math.cos(e.hf-q.e.hf)));return(d<.5?5:d<2?1:.05)*(q.t==='colectivo'&&!e.bus?.1:1)*(this.no.has(q.e.i+','+e.i+','+q.c)?.01:1)});let r=Math.random()*pes.reduce((a,b)=>a+b);let k=0;while((r-=pes[k])>0&&k<o.length-1)k++;q.f=o[k];q.fc=Math.min(o[k].c.length-1,Math.round(q.c/(Math.max(1,q.e.c.length-1))*(o[k].c.length-1)))}
+  act(dt,x,y,est,R){this.px=x;this.py=y;this.t+=dt;const a=this.a;for(let i=a.length-1;i>=0;i--)if((a[i].fuera&&!a[i].pas)||Math.hypot(a[i].x-x,a[i].y-y)>R+40)a.splice(i,1);if(a.length<this.max)this.nacer(x,y,70,R);
     for(const q of a){if(q.quieta)continue; // adelante: auto más cercano dentro del cono, o el jugador
       let g=1e9;const c=Math.cos(q.h),s=Math.sin(q.h),mira=(ox,oy,l,oh)=>{const dx=ox-q.x,dy=oy-q.y,f=dx*c+dy*s;if(f<=0||f>34)return;const lat=Math.abs(-dx*s+dy*c);if(lat<1.75){const cr=oh!==undefined&&Math.cos(oh-q.h)<.3;if(cr&&(f>11||q.quieto>4))return;g=Math.min(g,f-(l+q.L)/2-1.3)}};
       for(const o of a)if(o!==q)mira(o.x,o.y,o.L,o.h);for(const o of est)mira(o.x,o.y,o.L||.6);
-      const e=q.e;if(!q.b){const fr=e.fin-q.s-q.L/2;if(fr>-1.5&&fr<40&&this.rojo(e))g=Math.min(g,fr-.6);if(!q.f)g=Math.min(g,e.l-q.s)}
-      let vm=q.vm;if(q.b)vm=Math.min(vm,q.b.r<9?4.5:7);else if(q.f&&e.fin-q.s<14&&Math.cos(q.f.hf-e.hf)<.6)vm=Math.min(vm,5);
-      const ob=Math.min(vm,Math.sqrt(Math.max(0,g)*2*3.2));q.v+=Math.max(-8*dt,Math.min(2.4*dt,ob-q.v));if(q.v<.05)q.v=0;q.quieto=q.v<.3?q.quieto+dt:0;if(q.quieto>45||(!q.f&&q.s>e.l-8))q.fuera=1;
+      const e=q.e;if(q.pas&&q.quieto>9&&!this.rojo(e))q.libre=3;if(q.libre>0){q.libre-=dt;g=1e9}if(!q.b){if(q.meta&&q.e===q.meta.e)g=Math.min(g,q.meta.s-q.s-.6);const fr=e.fin-q.s-q.L/2;if(fr>-1.5&&fr<40&&this.rojo(e))g=Math.min(g,fr-.6);if(!q.f)g=Math.min(g,e.l-q.s)}
+      let vm=q.vm;if(q.frena||q.pide)vm=Math.max(0,q.v-4.2*dt);if(q.b)vm=Math.min(vm,q.b.r<9?4.5:7);else if(q.f&&e.fin-q.s<14&&Math.cos(q.f.hf-e.hf)<.6)vm=Math.min(vm,5);
+      const ob=Math.min(vm,Math.sqrt(Math.max(0,g)*2*3.2));q.v+=Math.max(-8*dt,Math.min(2.4*dt,ob-q.v));if(q.v<.05)q.v=0;q.quieto=q.v<.3?q.quieto+dt:0;if(q.pas&&(q.frena||q.pide||q.meta?.e===e))q.quieto=0;if(q.quieto>45||(!q.f&&q.s>e.l-8))q.fuera=1;
       const ds=q.v*dt;
       if(q.b){const b=q.b;b.t+=ds/b.l;if(b.t>=1){q.e=q.f;q.c=q.fc;q.s=(q.gi??q.e.ini)+(b.t-1)*b.l;q.b=null;this.sig(q)}else{const t=b.t,w=1-t,B=b.p;q.x=w*w*w*B[0]+3*w*w*t*B[2]+3*w*t*t*B[4]+t*t*t*B[6];q.y=w*w*w*B[1]+3*w*w*t*B[3]+3*w*t*t*B[5]+t*t*t*B[7];const dx=w*w*(B[2]-B[0])+2*w*t*(B[4]-B[2])+t*t*(B[6]-B[4]),dy=w*w*(B[3]-B[1])+2*w*t*(B[5]-B[3])+t*t*(B[7]-B[5]);q.h=Math.atan2(dy,dx);continue}}
       else{q.s+=ds;const G=q.f&&this.g[q.e.i+','+q.f.i+','+q.c]||[q.e.fin,q.f?.ini,.42];if(q.f&&q.s>=G[0]){q.gi=G[1];const A=this.en(q.e,q.c,G[0]),Z=this.en(q.f,q.fc,G[1]),d=Math.max(.5,Math.hypot(Z[0]-A[0],Z[1]-A[1])),k=d*G[2];q.b={t:0,l:d*1.08,r:Math.abs(Math.sin(Z[2]-A[2]))>.5?d*.6:99,p:[A[0],A[1],A[0]+Math.cos(A[2])*k,A[1]+Math.sin(A[2])*k,Z[0]-Math.cos(Z[2])*k,Z[1]-Math.sin(Z[2])*k,Z[0],Z[1]]};q.x=A[0];q.y=A[1];continue}}
@@ -60,8 +60,8 @@ export class Gente{
   act(dt,x,y,R,autos){const g=this.g;this.x=x;this.y=y;this.t=(this.t||0)+dt;for(let i=g.length-1;i>=0;i--)if(g[i].fuera||Math.hypot(g[i].x-x,g[i].y-y)>R+20)g.splice(i,1);
     for(let v=0;v<3&&g.length<this.max;v++){const c=this.r.filter(r=>Math.hypot(r.x-x,r.y-y)<R+70+r.l*.12);if(!c.length)break;const r=rnd(c),s=Math.random()*r.l,[a,b,h]=this.en(r,s),d=Math.hypot(a-x,b-y);if(d>R||d<(this.cerca||0)||(d<22&&this.lleno))continue;g.push({r,s,d:Math.random()<.5?1:-1,v:1+Math.random()*.6,o:(Math.random()-.5)*1.7*r.an,x:a,y:b,h,f:Math.random()*6,ex:0,ey:0,...conSaco(vestir())});this.ajuste?.(g.at(-1))}this.lleno=g.length>=this.max*.8;
     for(const p of g){if(this.mover&&(p.vel=1,this.mover(p,dt))){p.suelto=1;continue}if(p.suelto){const[a,b]=this.en(p.r,p.s);p.suelto=0;p.ex=p.x-a+Math.sin(p.h)*0;p.ey=p.y-b}p.s+=p.d*p.v*dt;let[a,b,h]=this.en(p.r,p.s);a-=Math.sin(h)*p.o;b+=Math.cos(h)*p.o;
-      for(const c of autos){const dx=p.x-c.x,dy=p.y-c.y,l=Math.hypot(dx,dy);if(l<3.4){const f=(3.4-l)*7*dt/(l||1);p.ex+=dx*f;p.ey+=dy*f}} // se corren si un auto sube a la vereda
+      for(const c of autos){const dx=p.x-c.x,dy=p.y-c.y,l=Math.hypot(dx,dy);if(l<3.4&&Math.abs(c.v||0)<(this.mover?2.6:99)){const f=(3.4-l)*7*dt/(l||1);p.ex+=dx*f;p.ey+=dy*f}} // se corren si un auto sube a la vereda
       p.ex*=1-.9*dt;p.ey*=1-.9*dt;a+=p.ex;b+=p.ey;[a,b]=this.esq(a,b);let t=p.d>0?h:h+Math.PI,dd=Math.atan2(Math.sin(t-p.h),Math.cos(t-p.h));p.h+=dd*Math.min(1,6*dt);p.x=a;p.y=b;p.f+=p.v*dt*4.4}}
   nivel(p){const d=Math.hypot(p.x-this.x,p.y-this.y)/this.det;return d<7?0:d<24?1:2}
-  dibujar(yo,sub){const c=this.cu;c.ini();c.ll=sub?0:LLUVIA.value;if(yo){conSaco(yo);c.poner(yo,yo.z,yo.paso,this.t,0)}if(!sub){for(const p of this.g){const a=alto(p.x,p.y);p.zs=p.zs===undefined?a:p.zs+(a-p.zs)*.3;c.poner(p,p.zs-(p.hun||0),p.vel??1,this.t,this.nivel(p))}let n=0;if(!this.sinFijos)for(const p of this.fijos){const dx=p.x-this.x,dy=p.y-this.y;if(dx*dx+dy*dy<4900&&n<44){c.poner(p,p.z,0,this.t,this.nivel(p));n++}}}c.fin()}
+  dibujar(yo,sub){const c=this.cu;c.ini();c.ll=sub?0:LLUVIA.value;if(yo){conSaco(yo);c.poner(yo,yo.z,yo.paso,this.t,0)}if(!sub){for(const p of this.g){const a=alto(p.x,p.y);p.zs=p.zs===undefined?a:p.zs+(a-p.zs)*.3;c.poner(p,p.zs-(p.hun||0),p.vel??1,this.t,this.nivel(p))}let n=0;if(!this.sinFijos)for(const p of this.fijos){const dx=p.x-this.x,dy=p.y-this.y;if(dx*dx+dy*dy<4900&&n<44){c.poner(p,p.z,0,this.t,this.nivel(p));n++}}for(const p of this.extra||[])c.poner(p,p.z,p.vel,this.t,this.nivel(p))}c.fin()}
 }

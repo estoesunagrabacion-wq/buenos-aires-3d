@@ -24,7 +24,7 @@ export class Mando{
     for(const i in TECLA){if(sube(i))c.tec[TECLA[i]]=0;if(menu&&!pausa&&(i==0||i==1||i==12||i==13))continue;const k=TECLA[i];if(baja(i)){c.tec[k]=1;c.tecla(k)}}
     if(tier){this.ga=B(7)-B(6);this.y=0;if(Math.abs(this.ga)<.06)this.ga=0}
     if(vuela){for(const[i,k]of[[7,'KeyE'],[6,'KeyQ']]){const v=b[i]?1:0;if(v||this['t'+k])c.tec[k]=v;this['t'+k]=v}}else for(const k of['KeyE','KeyQ'])if(this['t'+k]){c.tec[k]=0;this['t'+k]=0}
-    if(A.on&&pie){if(baja(7)){A.gat=true;A.usar()}if(sube(7))A.gat=false;if(baja(6))A.mira=true;if(sube(6))A.mira=false;if(baja(2))c.tecla('KeyR');if(baja(5))A.otra();if(baja(4))A.otra(-1)}else{if(an[7]&&A.gat)A.gat=false;if(an[6]&&A.mira)A.mira=false;if(baja(2)&&auto)c.tecla('KeyH');if(auto&&baja(5))c.radio(1);if(auto&&baja(4))c.radio(-1)}
+    if(A.on&&pie){if(baja(7)){A.gat=true;A.usar()}if(sube(7))A.gat=false;if(baja(6))A.mira=true;if(sube(6))A.mira=false;if(baja(2))c.tecla('KeyR');if(baja(5))A.otra();if(baja(4))A.otra(-1)}else{if(an[7]&&A.gat)A.gat=false;if(an[6]&&A.mira)A.mira=false;if(baja(2))c.tecla(auto&&!auto.pas?'KeyH':'KeyE');if(auto&&baja(5))c.radio(1);if(auto&&baja(4))c.radio(-1)}
     if(!menu){if(b[14])c.zoom(1+dt*1.1);if(b[15])c.zoom(1-dt*1.1)}
     this.an=b}
   /** hoja o panel abierto que se maneja con la cruceta */

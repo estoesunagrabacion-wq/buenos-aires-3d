@@ -19,6 +19,7 @@ Se puede entrar a la galería del Palacio Barolo (Avenida de Mayo 1370) y cruzar
 - **T**: hora y clima. **M**: mapa. **C**: ver en primera persona. **G**: modos de juego.
 - **J**: encargos, carreras, libros perdidos y partida guardada.
 - **Joystick**: enchufarlo y tocar un botón. Start abre los encargos y Back el mapa.
+- **E**: la segunda opción del cartel. Con **F** se toma un taxi o un colectivo como pasajero; con **E** se lo maneja.
 - **N**: cambiar la radio del auto. **H**: bocina o timbre. **B**: silenciar todo. El sonido arranca con el primer clic o tecla.
 
 ## Créditos
