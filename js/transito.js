@@ -49,15 +49,16 @@ export const vestir=fijo=>conSaco(vestir0(fijo));
 const conSaco=p=>{if(p.par===undefined)p.par=Math.random()<.68?rnd(PAR):null;return p};
 export class Gente{
   constructor(esc,cu,rondas,max,esquivar,obj){this.max=max;this.esq=esquivar;this.g=[];this.cu=new Cuerpos(esc,cu,max+50);this.det=1;
-    this.r=rondas.map(p=>{const q=[...p,p[0]],L=[0];for(let i=1;i<q.length;i++)L.push(L[i-1]+Math.hypot(q[i][0]-q[i-1][0],q[i][1]-q[i-1][1]));let x=0,y=0;for(const a of p){x+=a[0]/p.length;y+=a[1]/p.length}return{q,L,l:L.at(-1),x,y}});
+    this.r=rondas.map(p=>{const an=p.an??1,q=[...p,p[0]],L=[0];for(let i=1;i<q.length;i++)L.push(L[i-1]+Math.hypot(q[i][0]-q[i-1][0],q[i][1]-q[i-1][1]));let x=0,y=0;for(const a of p){x+=a[0]/p.length;y+=a[1]/p.length}return{q,L,l:L.at(-1),x,y,an}});
     // gente quieta: sentada en los cafés y en las paradas, o esperando el colectivo
     this.fijos=[];let n=7;const az=()=>(n=(n*16807)%2147483647)/2147483647,pon=(o,lx,ly,g,pose,asi)=>{const[x,y,z,a]=o,c=Math.cos(a),s=Math.sin(a);this.fijos.push({x:x+c*lx-s*ly,y:y+s*lx+c*ly,z:z,h:a+g,pose,asi,f:az()*6,...conSaco(vestir(true))})};
     for(const o of obj.mesa||[]){if(az()<.6)pon(o,.60,0,Math.PI,'sentado',.465);if(az()<.5)pon(o,-.60,0,0,'sentado',.465)}
     for(const o of obj.parada||[]){if(az()<.6)pon(o,-.75,.30,-Math.PI/2,'sentado',.47);if(az()<.4)pon(o,.05,.30,-Math.PI/2,'sentado',.47);for(let i=0;i<3;i++)if(az()<.55)pon(o,-1.9-i*.75,-.1+az()*.3,-Math.PI/2+(az()-.5)*1.6,'parado')}
+    for(const[x,y,z,h,pose,asi]of obj.adentro||[])this.fijos.push({x,y,z,h,pose,asi,f:az()*6,...conSaco(vestir(true))});
     for(const o of obj.banco||[])if(az()<.28)pon(o,(az()-.5)*.8,-.02,-Math.PI/2,'sentado',.45)}
   en(r,s){s=(s%r.l+r.l)%r.l;let a=0,b=r.L.length-1;while(b-a>1){const m=a+b>>1;r.L[m]<=s?a=m:b=m}const t=(s-r.L[a])/(r.L[b]-r.L[a]||1),p=r.q[a],q=r.q[b];return[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t,Math.atan2(q[1]-p[1],q[0]-p[0])]}
   act(dt,x,y,R,autos){const g=this.g;this.x=x;this.y=y;this.t=(this.t||0)+dt;for(let i=g.length-1;i>=0;i--)if(Math.hypot(g[i].x-x,g[i].y-y)>R+20)g.splice(i,1);
-    for(let v=0;v<3&&g.length<this.max;v++){const c=this.r.filter(r=>Math.hypot(r.x-x,r.y-y)<R+70);if(!c.length)break;const r=rnd(c),s=Math.random()*r.l,[a,b,h]=this.en(r,s),d=Math.hypot(a-x,b-y);if(d>R||(d<22&&this.lleno))continue;g.push({r,s,d:Math.random()<.5?1:-1,v:1+Math.random()*.6,o:(Math.random()-.5)*1.7,x:a,y:b,h,f:Math.random()*6,ex:0,ey:0,...conSaco(vestir())})}this.lleno=g.length>=this.max*.8;
+    for(let v=0;v<3&&g.length<this.max;v++){const c=this.r.filter(r=>Math.hypot(r.x-x,r.y-y)<R+70);if(!c.length)break;const r=rnd(c),s=Math.random()*r.l,[a,b,h]=this.en(r,s),d=Math.hypot(a-x,b-y);if(d>R||(d<22&&this.lleno))continue;g.push({r,s,d:Math.random()<.5?1:-1,v:1+Math.random()*.6,o:(Math.random()-.5)*1.7*r.an,x:a,y:b,h,f:Math.random()*6,ex:0,ey:0,...conSaco(vestir())})}this.lleno=g.length>=this.max*.8;
     for(const p of g){p.s+=p.d*p.v*dt;let[a,b,h]=this.en(p.r,p.s);a-=Math.sin(h)*p.o;b+=Math.cos(h)*p.o;
       for(const c of autos){const dx=p.x-c.x,dy=p.y-c.y,l=Math.hypot(dx,dy);if(l<3.4){const f=(3.4-l)*7*dt/(l||1);p.ex+=dx*f;p.ey+=dy*f}} // se corren si un auto sube a la vereda
       p.ex*=1-.9*dt;p.ey*=1-.9*dt;a+=p.ex;b+=p.ey;[a,b]=this.esq(a,b);let t=p.d>0?h:h+Math.PI,dd=Math.atan2(Math.sin(t-p.h),Math.cos(t-p.h));p.h+=dd*Math.min(1,6*dt);p.x=a;p.y=b;p.f+=p.v*dt*4.4}}

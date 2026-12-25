@@ -6,6 +6,8 @@ Maqueta jugable del centro de Buenos Aires, de Belgrano a Corrientes. Se recorre
 
 Necesita un navegador actual (Chrome, Edge, Firefox o Safari) y, de ser posible, placa de video. La primera carga baja unos cuantos megas.
 
+Se puede entrar a la galería del Palacio Barolo (Avenida de Mayo 1370) y cruzarla hasta Hipólito Yrigoyen. En el mapa figura como «Galería del Barolo».
+
 ## Controles
 
 - **WASD** o flechas: moverse o manejar. **Mouse**: cámara. **F**: subir o bajar del auto y del subte. **V**: volar.

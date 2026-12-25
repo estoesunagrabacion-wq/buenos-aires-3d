@@ -1,6 +1,6 @@
 // Hora del día y estado del tiempo: sol y luna, cielo, nubes, niebla, lluvia, relámpagos y luces de la calle.
 import * as T from 'three';
-import {NOCHE,MOJADO,LLUVIA,TIEMPO,luces,desnivel} from './mundo.js';
+import {DIA,ADENTRO,lucesGaleria,NOCHE,MOJADO,LLUVIA,TIEMPO,luces,desnivel} from './mundo.js';
 const lim=(v,a,b)=>Math.max(a,Math.min(b,v)),mez=(a,b,t)=>a+(b-a)*t,suave=(a,b,x)=>{x=lim((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 export const ESTADOS={despejado:{n:'Despejado',nub:.12,gris:0,niebla:0,llu:0},nubes:{n:'Algunas nubes',nub:.48,gris:.12,niebla:.05,llu:0},nublado:{n:'Nublado',nub:.93,gris:.78,niebla:.18,llu:0},lluvia:{n:'Lluvia',nub:1,gris:.92,niebla:.45,llu:.65},tormenta:{n:'Tormenta',nub:1,gris:1,niebla:.58,llu:1,rayos:1},niebla:{n:'Niebla',nub:.85,gris:.75,niebla:1,llu:0}};
 // claves por altura del sol, en grados
@@ -47,11 +47,11 @@ export class Clima{
     const cl=suave(-6,14,al),tb=suave(14,1,al)*suave(-7,-1,al);u.nl.value.set(mez(.045,.98,cl)+tb*.35,mez(.045,.98,cl)-tb*.02,mez(.06,1,cl)-tb*.22).multiplyScalar(mez(1,.62,g)*os);u.ns.value.set(mez(.02,.62,cl)+tb*.12,mez(.022,.66,cl),mez(.034,.74,cl)).multiplyScalar(mez(1,.60,g)*os);
     const m=Math.max(cs[0],cs[1],cs[2]),dia=al>-1.5;this.dir.copy(dia?sol:lun);if(dia&&this.dir.y<.05)this.dir.y=.05;this.dir.normalize();this.luz.color.setRGB(...(dia?cs.map(v=>v/(m||1)):[.55,.68,1]));this.fl=dia?m*(1-Math.min(1,g*1.02+a.nub*.12)):.32*(1-g*.8);this.luz.intensity=this.fl;
     const f=this.s.fog,H=u.hor.value,C=u.cen.value;f.color.setRGB(mez(H.x,C.x,.25),mez(H.y,C.y,.25),mez(H.z,C.z,.25));const nb=a.niebla;f.near=mez(260,4,Math.pow(nb,.6));f.far=mez(1750,95,Math.pow(nb,.55));this.exp=clave(EXP,al)*mez(1,1.18,g*(1-nz));this.r.toneMappingExposure=this.exp;this.ei=mez(1.12,1.05,nz);this.s.environmentIntensity=this.ei;
-    luces();
-    const n=NOCHE.value;this.pozo.material.opacity=n*.34;this.haz.material.opacity=n*.42;this.hal.material.opacity=n*(.42+.38*nb);this.hal.material.size=mez(2.6,5.2,Math.max(nb,a.llu*.45));this.pozo.visible=this.haz.visible=this.hal.visible=n>.02&&!this.sub;this.llu.visible=a.llu>.02&&!this.sub;this.llu.material.uniforms.al.value=.10+.34*a.llu;this.llu.geometry.instanceCount=this.nll*Math.min(1,a.llu*1.1)|0;this.llu.material.uniforms.col.value.setRGB(...[H.x,H.y,H.z].map(v=>v*1.15+.05+n*.12));this.llu.material.uniforms.inc.value=.05+.22*a.llu;
+    luces();ADENTRO.value=Math.min(1.1,Math.pow(clave(EXP,45)/this.exp,.85));lucesGaleria();{const q=(dia?m*.34:0)*(1-g*.55)+suave(-6,14,al)*mez(1.15,.62,g);DIA.value.set(.95*q+.10*nz,.97*q+.075*nz,1.0*q+.055*nz)}
+    const n=NOCHE.value;this.pozo.material.opacity=n*.34;this.haz.material.opacity=n*.42;this.hal.material.opacity=n*(.42+.38*nb);this.hal.material.size=mez(2.6,5.2,Math.max(nb,a.llu*.45));this.pozo.visible=this.haz.visible=this.hal.visible=n>.02&&!this.sub;this.llu.visible=a.llu>.02&&!this.sub&&!this.techo;this.llu.material.uniforms.al.value=.10+.34*a.llu;this.llu.geometry.instanceCount=this.nll*Math.min(1,a.llu*1.1)|0;this.llu.material.uniforms.col.value.setRGB(...[H.x,H.y,H.z].map(v=>v*1.15+.05+n*.12));this.llu.material.uniforms.inc.value=.05+.22*a.llu;
     if(env){const v=this.pm.fromScene(this.es,0,.1,5000);this.s.environment=v.texture;this.rt?.dispose();this.rt=v;this.eal=al;this.eg=g+a.nub;this.eh=this.h}}
   /** devuelve si hay que rehacer las sombras */
-  act(dt,J,autos,propio,sub){this.t+=dt;this.u.t.value+=dt;TIEMPO.value=this.u.t.value%600;const o=ESTADOS[this.e],a=this.a;let ch=this.ya||sub!==this.sub;const k=this.ya?1:1-Math.exp(-dt*.55);this.sub=sub;for(const q of['nub','gris','niebla','llu'])if(Math.abs(o[q]-a[q])>.002){a[q]+=(o[q]-a[q])*k;ch=true}else a[q]=o[q];
+  act(dt,J,autos,propio,sub){this.t+=dt;this.u.t.value+=dt;TIEMPO.value=this.u.t.value%600;const o=ESTADOS[this.e],a=this.a;let ch=this.ya||sub!==this.sub||!!J.gal!==!!this.techo;this.techo=!!J.gal;const k=this.ya?1:1-Math.exp(-dt*.55);this.sub=sub;for(const q of['nub','gris','niebla','llu'])if(Math.abs(o[q]-a[q])>.002){a[q]+=(o[q]-a[q])*k;ch=true}else a[q]=o[q];
     const mo=o.llu>0?1:0,m0=a.moj||0;if(Math.abs(mo-m0)>.002){a.moj=this.ya&&mo?1:m0+(mo-m0)*(1-Math.exp(-dt*(mo?.35:.05)));if(this.ya&&!mo)a.moj=0;ch=true}else a.moj=mo;if(this.pasa){this.h=(this.h+dt/45)%24;ch=true}
     if(ch){const al0=this.eal,g=a.gris+a.nub;this.aplicar(false);if(this.ya||Math.abs(this.al-al0)>1.2||Math.abs(g-this.eg)>.06)this.aplicar(true);this.ya=false}
     // relámpagos
