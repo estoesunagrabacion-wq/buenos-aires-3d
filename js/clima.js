@@ -9,7 +9,7 @@ const clave=(K,a)=>{let i=0;while(i<ALT.length-2&&a>ALT[i+1])i++;const t=lim((a-
 /** dirección del sol en Buenos Aires (x este, y arriba, z sur) */
 function solEn(h,dec=-.21){const la=-34.61*Math.PI/180,H=(h-12.9)*Math.PI/12,sa=Math.sin(la)*Math.sin(dec)+Math.cos(la)*Math.cos(dec)*Math.cos(H),e=-Math.cos(dec)*Math.sin(H),n=Math.cos(la)*Math.sin(dec)-Math.sin(la)*Math.cos(dec)*Math.cos(H);return new T.Vector3(e,sa,-n).normalize()}
 const RUIDO=`float h21(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float rn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h21(i),h21(i+vec2(1,0)),f.x),mix(h21(i+vec2(0,1)),h21(i+vec2(1,1)),f.x),f.y);}float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<6;i++){s+=a*rn(p);p=p*2.03+vec2(17.1,9.2);a*=.5;}return s;}`;
-function mallaCielo(u,neutro){return new T.Mesh(new T.SphereGeometry(3500,64,32),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,fog:false,uniforms:{...u,neutro:{value:neutro}},vertexShader:'varying vec3 v;void main(){v=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+function mallaCielo(u,neutro){return new T.Mesh(new T.SphereGeometry(3500,64,32),new T.ShaderMaterial({side:T.BackSide,depthWrite:false,fog:false,uniforms:{...u,neutro:{value:neutro}},vertexShader:'varying vec3 v;void main(){v=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_Position.z=gl_Position.w*.99999;}',
  fragmentShader:RUIDO+`varying vec3 v;uniform vec3 sol,luna,cen,hor,csol,nl,ns;uniform float neutro,nub,t,est,rayo;void main(){vec3 d=normalize(v);float h=max(d.y,0.);vec3 c=mix(hor,cen,pow(h,.36));float s=max(dot(d,sol),0.),lu=max(dot(d,luna),0.);
  c+=csol*(pow(s,6.)*.035+pow(s,40.)*.05)*(1.-nub*.85);float disco=smoothstep(.99985,.99993,s);
  if(est>.01&&d.y>0.){vec3 q=d*260.;vec3 i=floor(q);float r=h21(i.xy+i.z*7.13);float e=smoothstep(.9975,1.,r)*smoothstep(.55,.1,length(fract(q)-.5));c+=vec3(.9,.95,1.)*e*est*(.6+.4*sin(t*3.+r*600.))*smoothstep(.02,.25,d.y);}
@@ -23,7 +23,8 @@ function mallaCielo(u,neutro){return new T.Mesh(new T.SphereGeometry(3500,64,32)
 const halo=()=>{const c=document.createElement('canvas');c.width=c.height=128;const k=c.getContext('2d'),g=k.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(.25,'rgba(255,255,255,.55)');g.addColorStop(.6,'rgba(255,255,255,.14)');g.addColorStop(1,'rgba(255,255,255,0)');k.fillStyle=g;k.fillRect(0,0,128,128);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return t};
 export class Clima{
   constructor(r,s,cam,sr,obj,nl){this.r=r;this.s=s;this.cam=cam;this.h=16.4;this.e='despejado';this.a={...ESTADOS.despejado};this.pasa=false;this.t=0;this.rayo=0;this.prox=4;this.sub=false;
-    const V=()=>({value:new T.Vector3()});this.u={sol:V(),luna:V(),cen:V(),hor:V(),csol:V(),nl:V(),ns:V(),nub:{value:0},t:{value:0},est:{value:0},rayo:{value:0}};this.cie=mallaCielo(this.u,0);this.cie.renderOrder=-10;this.cie.frustumCulled=false;s.add(this.cie);this.es=new T.Scene();this.es.add(mallaCielo({...this.u,rayo:{value:0}},1));this.pm=new T.PMREMGenerator(r);
+    const V=()=>({value:new T.Vector3()});this.u={sol:V(),luna:V(),cen:V(),hor:V(),csol:V(),nl:V(),ns:V(),nub:{value:0},t:{value:0},est:{value:0},rayo:{value:0}};this.cie=mallaCielo(this.u,0);this.cie.renderOrder=50; // al final: sólo se calcula donde no hay edificios
+    this.cie.frustumCulled=false;s.add(this.cie);this.es=new T.Scene();this.es.add(mallaCielo({...this.u,rayo:{value:0}},1));this.pm=new T.PMREMGenerator(r);
     this.luz=new T.DirectionalLight(0xffffff,1);this.luz.castShadow=true;s.add(this.luz,this.luz.target);this.dir=new T.Vector3(0,1,0);s.fog=new T.Fog(0xb3c3d3,260,1700);this.cam0=new T.Vector3();
     // lámparas de la calle: [x,y,z]
     this.L=[];for(const[x,y,z,g]of obj.farol||[])this.L.push([x,y,z+4.9]);for(const[x,y,z,g]of obj.columna||[])this.L.push([x+Math.cos(g)*2.1,y+Math.sin(g)*2.1,z+8.6]);
@@ -39,6 +40,8 @@ export class Clima{
  #include <colorspace_fragment>
  }`}));this.llu.frustumCulled=false;this.llu.renderOrder=8;this.llu.visible=false;s.add(this.llu);
     this.aplicar(true)}
+  /** de día los faroles y los focos salen de la cuenta: aunque estén apagados cuestan lo mismo que prendidos */
+  encender(si){if(this.enc===si)return;this.enc=si;for(const p of this.pl)p.visible=si;this.faro.visible=si}
   poner(h,e){if(h!==undefined)this.h=(h+24)%24;if(e)this.e=e;this.ya=true}
   aplicar(env){const a=this.a,sol=solEn(this.h),al=Math.asin(sol.y)*180/Math.PI,u=this.u,g=a.gris;const cen=clave(CEN,al),hor=clave(HOR,al),cs=clave(SOL,al),lu=c=>c[0]*.3+c[1]*.55+c[2]*.15;
     const nz=1-suave(-9,3,al);this.nz=nz;this.al=al;NOCHE.value=suave(5,-4,al);if(g>.6)NOCHE.value=Math.max(NOCHE.value,(g-.6)*.55*suave(22,6,al));MOJADO.value=a.moj||0;LLUVIA.value=a.llu;
@@ -59,6 +62,6 @@ export class Clima{
     this.cie.position.copy(this.cam.position);this.cam0.copy(this.cam.position);
     if(this.pozo.visible){const M=new T.Matrix4();if(Math.hypot(J.x-(this.px??1e9),J.y-this.py)>6||!this.pozo.count){this.px=J.x;this.py=J.y;const C=[];for(const l of this.L){const d=(l[0]-J.x)**2+(l[1]-J.y)**2;if(d<4e4)C.push([d,l])}C.sort((p,q)=>p[0]-q[0]);let n=0;for(const[,l]of C){if(n>=420)break;const e=l[2]>7?19:13,z=desnivel(l[0],l[1])+.19;M.makeScale(e,1,e).setPosition(l[0],z,-l[1]);this.pozo.setMatrixAt(n++,M)}this.pozo.count=n;this.pozo.instanceMatrix.needsUpdate=true;this.pl.forEach((p,i)=>{const l=C[i]?.[1];if(l)p.position.set(l[0],l[2]-.35,-l[1]);p.userData.a=!!l})}
       let n=0;for(const q of autos){if(n>=160)break;const c=Math.cos(q.h),s=Math.sin(q.h),D=q.L/2+6.2,x=q.x+c*D,y=q.y+s*D;M.set(c*13,0,s*6,x,0,1,0,desnivel(x,y)+.06,-s*13,0,c*6,-y,0,0,0,1);this.haz.setMatrixAt(n++,M)}this.haz.count=n;this.haz.instanceMatrix.needsUpdate=true}
-    const n=NOCHE.value;for(const p of this.pl)p.intensity=p.userData.a&&!sub?n*46:0;if(propio&&!sub){const c=Math.cos(propio.h),s=Math.sin(propio.h),z=desnivel(propio.x,propio.y);this.faro.position.set(propio.x+c*propio.L*.5,z+.95,-(propio.y+s*propio.L*.5));this.faro.target.position.set(propio.x+c*22,z+.1,-(propio.y+s*22));this.faro.target.updateMatrixWorld();this.faro.intensity=n*150}else this.faro.intensity=0;
+    const n=NOCHE.value;this.encender(n>.02);for(const p of this.pl)p.intensity=p.userData.a&&!sub?n*46:0;if(propio&&!sub){const c=Math.cos(propio.h),s=Math.sin(propio.h),z=desnivel(propio.x,propio.y);this.faro.position.set(propio.x+c*propio.L*.5,z+.95,-(propio.y+s*propio.L*.5));this.faro.target.position.set(propio.x+c*22,z+.1,-(propio.y+s*22));this.faro.target.updateMatrixWorld();this.faro.intensity=n*150}else this.faro.intensity=0;
     const ds=this.ds?this.ds.angleTo(this.dir):9;if(ds>.012){this.ds=this.dir.clone();return true}return false}
 }

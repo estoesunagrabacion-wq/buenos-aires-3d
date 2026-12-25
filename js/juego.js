@@ -8,11 +8,12 @@ import {Mando} from './mando.js';
 import {Partida} from './partida.js';
 import {Reaccion} from './reaccion.js';
 import {Interiores} from './interiores.js';
-import {conPanos,galeria,ambiente,GALERIA,definicion,AGUA,Ciudad,Objetos,glb,json,descompresor,leerPlano,agregarHuella,agregarPoste,borde,choca,sacar,alto,desnivel,piso,CERCA,X0,X1,Y0,Y1,VER,leerGradas,andar,pared,altoC,libreCerca,leerTechos,techo as techoEn} from './mundo.js';
+import {SUAVE,conPanos,galeria,ambiente,GALERIA,definicion,AGUA,Ciudad,Objetos,glb,json,descompresor,leerPlano,agregarHuella,agregarPoste,borde,choca,sacar,alto,desnivel,piso,CERCA,X0,X1,Y0,Y1,VER,leerGradas,andar,pared,altoC,libreCerca,leerTechos,techo as techoEn} from './mundo.js';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
 import {OutputPass} from 'three/addons/postprocessing/OutputPass.js';
+import {FXAAPass} from 'three/addons/postprocessing/FXAAPass.js';
 import {leerGente} from './gente.js';
 import {Clima,ESTADOS} from './clima.js';
 import {preparar,Fachadas} from './fachadas.js';
@@ -24,13 +25,19 @@ const tactil=matchMedia('(pointer:coarse)').matches,memo=(k,v)=>{try{return v===
 const CAL=['auto','maxima','liviana'].includes(memo('ba3d-def'))?memo('ba3d-def'):'auto',dpr=devicePixelRatio||1;
 const K=tactil?{sec:70,obj:.7,autos:24,gente:28,som:2048,fa:36,fino:13,capa:512}:{sec:170,obj:1,autos:60,gente:80,som:4096,fa:75,fino:32,capa:1024};
 if(CAL==='maxima')Object.assign(K,{sec:tactil?170:420,obj:tactil?1:1.4,fa:tactil?60:130,fino:tactil?25:55,capa:1024,ini:Math.max(2,Math.min(dpr*1.5,3)),min:2,max:3});else if(CAL==='liviana')Object.assign(K,{sec:60,obj:.6,autos:24,gente:28,som:2048,fa:26,fino:9,capa:512,ini:1,min:.7,max:1});else Object.assign(K,{ini:tactil?Math.min(dpr,1.6):Math.max(1,Math.min(dpr,2)),min:tactil?.95:1,max:tactil?Math.min(dpr,2):Math.max(2,Math.min(dpr,2.5))});
+// Placa integrada en el procesador: arranca más liviano, en vez de esperar a que se trabe
+const PLACA=(()=>{try{const g=document.createElement('canvas').getContext('webgl2',{powerPreference:'high-performance'}),e=g?.getExtension('WEBGL_debug_renderer_info'),n=e?g.getParameter(e.UNMASKED_RENDERER_WEBGL):'';g?.getExtension('WEBGL_lose_context')?.loseContext();return n}catch{return''}})();
+const INTEG=!tactil&&CAL!=='maxima'&&(/placa=integrada/.test(location.search)||(/Radeon(\(TM\))? (Graphics|(RX )?Vega \d+ )|Radeon(\(TM\))? \d{3}M\b|Intel.*(HD|UHD|Iris|Arc\(TM\) Graphics)|Microsoft Basic/i.test(PLACA)));
+if(INTEG&&CAL==='auto')Object.assign(K,{sec:120,autos:45,gente:60,som:2048,fa:48,fino:20,ini:1,min:.8,max:Math.min(Math.max(1,dpr),1.25),lam:3});
+if(INTEG){const k='shadowmap_pars_fragment',s=T.ShaderChunk[k],i=s.indexOf('shadow = (\n\t\t\t\t\ttexture( shadowMap, vec3( shadowCoord.xy + vogelDiskSample( 0, 5'),j=s.indexOf(') * 0.2;',i);if(i>0&&j>i)T.ShaderChunk[k]=s.slice(0,i)+'shadow=(texture(shadowMap,vec3(shadowCoord.xy+vogelDiskSample(0,2,phi)*radius,shadowCoord.z))+texture(shadowMap,vec3(shadowCoord.xy+vogelDiskSample(1,2,phi)*radius,shadowCoord.z)))*.5;'+s.slice(j+8)}
+if(INTEG&&CAL==='auto')SUAVE.v=false;
 definicion(CAL==='maxima'||(CAL==='auto'&&!tactil));
 const falla=m=>{$('carga').hidden=false;$('msj').textContent=m;$('barra').style.display='none'};
 // Lugares: dónde se para uno y hacia dónde mira
 const VISTAS={congreso:[-905,-104,-1015,-124,20],molino:[-944,-33,-975,-20,22],inmobiliaria:[-398,-66,-470,-104,18],barolo:[-344,-79,-400,-90,22],obelisco:[-2,455,-2,553,28],prensa:[664,4,658,40,14],municipal:[752,28,700,54,14],cabildo:[768,-16,726,-12,7],catedral:[768,50,766,135,10],piramide:[888,26,865,32,8],nacion:[884,62,924,166,20],rosada:[934,44,1039,58,9]};
 try{
 // --- Escena
-const r=new T.WebGLRenderer({canvas:$('lienzo'),antialias:true,powerPreference:'high-performance'});
+const r=new T.WebGLRenderer({canvas:$('lienzo'),antialias:tactil||CAL==='liviana',powerPreference:'high-performance'});
 let pr=K.ini;r.setPixelRatio(pr);r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=.92;r.shadowMap.enabled=true;r.shadowMap.type=T.PCFShadowMap;r.shadowMap.autoUpdate=false;
 const s=new T.Scene(),negro=new T.Color(0x0c0d10),pardo=new T.Color(0x5b5041),SR=tactil?90:130;
 const cam=new T.PerspectiveCamera(66,1,.12,5000);cam.rotation.order='YXZ';
@@ -58,7 +65,7 @@ ambiente(r);['galeria.glb','guemes.glb'].forEach((u,i)=>galeria(u).then(g=>s.add
 glb('fondo.glb').then(g=>s.add(g)).catch(()=>{});   // la ciudad que sigue fuera de la zona
 const restoEmb=(async()=>{const L=EM.slice(nE);await Promise.all([0,1,2].map(async()=>{while(L.length){const k=L.shift();await ponerEmb(k).then(()=>ciu.cambio=true).catch(e=>console.warn(k,e))}}))})();
 $('msj').textContent='Encendiendo la tarde';
-const cli=new Clima(r,s,cam,!tactil,obj.objetos,tactil||CAL==='liviana'?0:CAL==='maxima'?12:8),luz=cli.luz;Object.assign(luz.shadow.camera,{left:-SR,right:SR,top:SR,bottom:-SR,near:10,far:900});luz.shadow.mapSize.set(K.som,K.som);luz.shadow.bias=-.0004;luz.shadow.normalBias=.12;luz.shadow.camera.updateProjectionMatrix();
+const cli=new Clima(r,s,cam,!tactil,obj.objetos,tactil||CAL==='liviana'?0:CAL==='maxima'?12:K.lam||8),luz=cli.luz;Object.assign(luz.shadow.camera,{left:-SR,right:SR,top:SR,bottom:-SR,near:10,far:900});luz.shadow.mapSize.set(K.som,K.som);luz.shadow.bias=-.0004;luz.shadow.normalBias=.12;luz.shadow.camera.updateProjectionMatrix();
 const envInt=(()=>{const e=new T.Scene();e.add(new T.Mesh(new T.SphereGeometry(50,16,8),new T.MeshBasicMaterial({color:0xc9b08a,side:T.BackSide})));const l=new T.Mesh(new T.SphereGeometry(14,12,8),new T.MeshBasicMaterial({color:new T.Color(5,3.9,2.6)}));l.position.set(6,34,-4);e.add(l);const p=new T.Mesh(new T.CircleGeometry(49,24).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:0x5a4836}));p.position.y=-6;e.add(p);return new T.PMREMGenerator(r).fromScene(e,.02).texture})();
 const envSub=(()=>{const e=new T.Scene();e.add(new T.Mesh(new T.SphereGeometry(50,16,8),new T.MeshBasicMaterial({color:0xb8b4a8,side:T.BackSide})));return new T.PMREMGenerator(r).fromScene(e).texture})();
 {const[h,e]=(memo('ba3d-clima')||'').split('|');if(e in ESTADOS&&isFinite(+h))cli.poner(+h,e)}
@@ -218,8 +225,11 @@ function carModos(){const L=$('lmod'),g=modo.noc.guardada();L.textContent='';con
 $('bmodo').onclick=verModos;$('cmod').onclick=()=>{$('modos').hidden=true;botones()};$('otra').onclick=()=>elegir(modo.m,modo.op==='libre'?'libre':undefined);$('nada').onclick=()=>elegir('normal');
 // --- Bucle
 // Resplandor de faroles, faros y carteles: solo donde la placa lo aguanta
-let com=null,flor=null,ocl=null;if(!tactil&&CAL!=='liviana'){try{const rt=new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,samples:4,depthTexture:new T.DepthTexture(4,4,T.UnsignedIntType)});com=new EffectComposer(r,rt);com.addPass(new RenderPass(s,cam));ocl=new Oclusion(cam);com.addPass(ocl);flor=new UnrealBloomPass(new T.Vector2(4,4),.1,.55,1);com.addPass(flor);com.addPass(new OutputPass())}catch(e){console.warn(e);com=null}}
-const ajustar=()=>{r.setSize(innerWidth,innerHeight,false);if(com){com.setPixelRatio(pr);com.setSize(innerWidth,innerHeight)}cam.aspect=innerWidth/innerHeight;cam.fov=cam.aspect<1?78:66;cam.updateProjectionMatrix()};addEventListener('resize',ajustar);ajustar();
+let com=null,flor=null,ocl=null,fxa=null,liv=false;
+/** cambia el suavizado por cuatro muestras por uno en una pasada, y hace el resplandor a la mitad: casi igual a la vista y mucho más barato */
+const aligerar=()=>{if(!com||liv)return false;liv=true;SUAVE.v=false;s.traverse(o=>{for(const m of[].concat(o.material||[]))if(m.alphaToCoverage){m.alphaToCoverage=false;m.needsUpdate=true}});for(const q of[com.renderTarget1,com.renderTarget2]){q.samples=0;q.dispose()}fxa.enabled=true;ocl.enabled=false;const f=flor.setSize.bind(flor);flor.setSize=(w,h)=>f(w/2,h/2);ajustar();return true};
+if(!tactil&&CAL!=='liviana'){try{const rt=new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,samples:4,depthTexture:new T.DepthTexture(4,4,T.UnsignedIntType)});com=new EffectComposer(r,rt);com.addPass(new RenderPass(s,cam));ocl=new Oclusion(cam);com.addPass(ocl);flor=new UnrealBloomPass(new T.Vector2(4,4),.1,.55,1);com.addPass(flor);com.addPass(new OutputPass());fxa=new FXAAPass();fxa.enabled=false;com.addPass(fxa)}catch(e){console.warn(e);com=null}}
+const ajustar=()=>{r.setSize(innerWidth,innerHeight,false);if(com){com.setPixelRatio(pr);com.setSize(innerWidth,innerHeight)}cam.aspect=innerWidth/innerHeight;cam.fov=cam.aspect<1?78:66;cam.updateProjectionMatrix()};addEventListener('resize',ajustar);if(INTEG)aligerar();ajustar();
 const pve=[0,0];let tve=-1,techo=9,t0=0,ant=0,tj=0,cu=0,tcu=0,abajo=false;
 function paso(dt,dib=true){const dts=dt;mando.leer(dts);if((modo.juega||par.e)&&quieto())dt=0;tj+=dt;AGUA.value=tj;const p=quieto();
   let a=p?0:(tec.KeyW||tec.ArrowUp?1:0)-(tec.KeyS||tec.ArrowDown?1:0)+palo.y,o=p?0:(tec.KeyD||tec.ArrowRight?1:0)-(tec.KeyA||tec.ArrowLeft?1:0)+palo.x;if(!p){a+=mando.y+mando.ga;o+=mando.x}a=lim(a,-1,1);o=lim(o,-1,1);if(par.traba){a=o=0;if(auto)auto.v=0}
@@ -231,7 +241,9 @@ function paso(dt,dib=true){const dts=dt;mando.leer(dts);if((modo.juega||par.e)&&
   if(tj-tve>.4||Math.hypot(cam.position.x-pve[0],cam.position.z-pve[1])>25){tve=tj;pve[0]=cam.position.x;pve[1]=cam.position.z;if(!J.int)verEmb()}if(!ab)sombra();dibMini();cartel(tj);if(com){flor.strength=ab?.10:.06+.24*cli.nz;com.render(dt)}else r.render(s,cam)}
 const don=don0;memo('ba3d-donde','null');if(don&&isFinite(don[0]+don[1]+don[2])&&piso(don[0],don[1])!=='fuera')await ir(don[0],don[1],don[0]+Math.cos(don[2])*40,don[1]+Math.sin(don[2])*40,3);else await ir(...V0);{const q=new URLSearchParams(location.search).get('modo');if(FICHA[q]&&q!=='normal')await elegir(q)}let g0=performance.now();ant=g0;
 const bucle=t=>{const dt=Math.min(.05,Math.max(0,(t-ant)/1000));ant=t;paso(dt);
-  cu++;if(t-tcu>2500){const f=cu*1000/(t-tcu);if(tcu&&!document.hidden){if(CAL!=='maxima'){let n=pr;const piso_=f<13?Math.min(K.min,.75):K.min;if(f<27)n=Math.max(piso_,pr*.85),techo=pr*.97;else if(f>54)n=Math.min(K.max,techo,pr*1.12);if(Math.abs(n-pr)>.03)r.setPixelRatio(pr=n),ajustar();else if(f<24&&ocl?.enabled)ocl.enabled=false;else if(f<24&&fa.R>22){fa.R*=.75;fa.RF*=.75;fa.sucio=true}}}cu=0;tcu=t}window.listo=1};
+  cu++;if(t-tcu>2500){const f=cu*1000/(t-tcu);if(tcu&&!document.hidden){if(CAL!=='maxima'){let n=pr;const piso_=f<13?Math.min(K.min,.75):K.min;if(f<34&&aligerar());else if(f<27)n=Math.max(piso_,pr*.85),techo=pr*.97;else if(f>54)n=Math.min(K.max,techo,pr*1.12);if(Math.abs(n-pr)>.03)r.setPixelRatio(pr=n),ajustar();else if(f<24&&ocl?.enabled)ocl.enabled=false;else if(f<24&&fa.R>22){fa.R*=.75;fa.RF*=.75;fa.sucio=true}}}cu=0;tcu=t}window.listo=1};
 r.setAnimationLoop(bucle);
-window.prueba={inte,pasar,par,reac,segunda,mando,darAuto,darDos,enCalle,enGal,gals,enBoca,VISTAS,get lejos(){return lejos},son,techo:techoEn,ve:ve_,obj,cosas,modo,elegir,restoEmb,verEmb,emb,get ocl(){return ocl},ajustar,get com(){return com},fa,cam,luz,s,K,cli,CAL,get pr(){return pr},J,tr,gente,ciu,r,paso,ir,mios,sub,tec,accion,parar:()=>r.setAnimationLoop(null),get auto(){return auto},ver:(g,c)=>{gui=g;cab=c},get est(){return est},trenes,zona,trenListo,get gui(){return gui}};
+// deja lista la otra versión de los materiales (con o sin faroles), para que no se trabe al anochecer
+setTimeout(()=>{try{const e=cli.enc;cli.encender(!e);r.compile(s,cam);cli.encender(e)}catch(e){console.warn(e)}},4000);
+window.prueba={PLACA,INTEG,aligerar,get liv(){return liv},inte,pasar,par,reac,segunda,mando,darAuto,darDos,enCalle,enGal,gals,enBoca,VISTAS,get lejos(){return lejos},son,techo:techoEn,ve:ve_,obj,cosas,modo,elegir,restoEmb,verEmb,emb,get ocl(){return ocl},ajustar,get com(){return com},fa,cam,luz,s,K,cli,CAL,get pr(){return pr},J,tr,gente,ciu,r,paso,ir,mios,sub,tec,accion,parar:()=>r.setAnimationLoop(null),get auto(){return auto},ver:(g,c)=>{gui=g;cab=c},get est(){return est},trenes,zona,trenListo,get gui(){return gui}};
 }catch(e){console.error(e);falla('No se pudo mostrar la ciudad. Recargá la página o probá con otro navegador.')}
