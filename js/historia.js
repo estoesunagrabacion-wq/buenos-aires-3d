@@ -95,7 +95,7 @@ export class Historia{
   /** aparece quien haga falta cuando el jugador está cerca */
   presentes(){const{J,gente}=this.c,p=this.p,k=p.q;if(p.sala){if(J.int?.k===p.sala){if(!this.per[k]){const s=J.int;this.ubicar(k,s,...p.en);if(p.id==='final')for(const[q,a,l]of[['beba',29.8,1.5],['cacho',30.2,-1.2],['delfina',30.2,2.8],['toro',30.6,-2.5]])this.ubicar(q,s,a,l)}}else if(this.per[k])this.sacar();return}
     if(p.id==='anden'||p.id==='subte'){const e=this.c.est();if(!J.sub||!e||e.l!=='D'){if(gente.hist.length)this.sacar();return}if(p.id==='anden'&&!e.n.startsWith('Tribunales'))return;if(this.enE===e&&this.per.ulises)return;this.sacar();this.enE=e;const c=Math.cos(e.ang),n=Math.sin(e.ang),sg=this.lado(e);let x,y;if(p.id==='anden'){[x,y]=this.c.subt.anden(e,sg,4)}else{x=J.x+c*1.1+n*.5*sg;y=J.y+n*1.1-c*.5*sg}this.per.ulises=this.persona('ulises',x,y,J.z,e.ang+Math.PI);gente.hist.push(this.per.ulises);return}
-    if(p.id==='mirador'){const g=this.c.gue;if(!J.mir){if(this.per.ulises)this.sacar();return}if(!this.per.ulises){const a=.95;this.per.ulises=this.persona('ulises',g.c[0]+3.35*Math.cos(a),g.c[1]+3.35*Math.sin(a),g.z,a);gente.hist.push(this.per.ulises)}}}
+    if(p.id==='mirador'){const g=this.c.gue;if(J.mir!==g){if(this.per.ulises)this.sacar();return}if(!this.per.ulises){const a=.95;this.per.ulises=this.persona('ulises',g.c[0]+3.35*Math.cos(a),g.c[1]+3.35*Math.sin(a),g.z,a);gente.hist.push(this.per.ulises)}}}
   /** de qué lado se toma el tren hacia Catedral */
   lado(e){for(const sg of[1,-1]){const v=this.c.vecina(e,sg);if(v&&hip(v.x-this.est('Catedral').x,v.y-this.est('Catedral').y)<hip(e.x-this.est('Catedral').x,e.y-this.est('Catedral').y))return sg}return 1}
   // --- Hablar

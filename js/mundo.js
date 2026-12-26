@@ -2,7 +2,7 @@
 // Coordenadas del modelo: x este, y norte, z arriba (metros). En three: (x, z, -y).
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-export const X0=-1460,X1=2430,Y0=-1450,Y1=1960,NX=13,NY=11,VER=.15;
+export const X0=-1460,X1=3880,Y0=-1450,Y1=1960,NX=18,NY=11,VER=.15;
 const TB=[[-1450,1060,1200,6.0],[-1200,1030,1150,6.0],[-1000,1022,1112,6.0],[-900,1024,1100,6.0],[-440,1020,1094,6.0],[-280,1019,1091,6.0],[-120,1011,1088,6.0],[-20,1004,1086,6.0],[113,1003,1079,6.0],[150,997,1030,5.2],[240,992,1032,4.6],[290,988,1036,4.6],[360,985,1029,4.6],[480,979,1023,4.6],[640,969,1014,4.6],[900,955,1004,4.6],[1010,945,992,4.6],[1080,905,957,4.6],[1130,868,935,4.6],[1300,805,890,4.8],[1450,720,835,5.4],[1550,600,770,6.2],[1650,505,700,6.4],[1730,400,610,6.2],[1800,290,490,6.0],[1870,180,385,5.8],[1960,60,290,5.6]];   // relieve: [y, empieza a bajar, termina, cuánto baja]; igual que src/terreno.py
 export function desnivel(x,y){let i=0;while(i<TB.length-2&&y>TB[i+1][0])i++;const p=TB[i],q=TB[i+1],t=Math.max(0,Math.min(1,(y-p[0])/(q[0]-p[0]))),a=p[1]+(q[1]-p[1])*t,b=p[2]+(q[2]-p[2])*t,s=Math.max(0,Math.min(1,(x-a)/(b-a)));return-(p[3]+(q[3]-p[3])*t)*(.5*s+.5*s*s*(3-2*s))}
 export const json=u=>bajar(u).then(b=>JSON.parse(new TextDecoder().decode(b)));
@@ -45,7 +45,7 @@ const suelo=ch=>s=>{Object.assign(s.uniforms,{mojado:MOJADO,llu:LLUVIA,tie:TIEMP
  if(mojado>0.){chr=smoothstep(${ch},${ch}+.10,rs(w*.23+3.)*.55+rs(w*.71+9.)*.35+b*.10)*mojado;diffuseColor.rgb*=1.-mojado*.42-chr*.22;
   float lj=length(fwidth(w));if(llu>.02&&lj<.16){for(int k=0;k<2;k++){vec2 q=w*(k==0?2.1:3.3)+float(k)*5.3,i=floor(q),f=fract(q)-.5;float h=hs(i+floor(tie*1.25+hs(i))*.37),t=fract(tie*1.25+hs(i));if(h<llu*.85){vec2 d=f-(vec2(hs(i+1.7),hs(i+4.1))-.5)*.5;float l=length(d),o=l-t*.42;gota+=d/(l+1e-4)*sin(o*70.)*smoothstep(.07,0.,abs(o))*(1.-t);}}gota*=smoothstep(.16,.03,lj);}}}`).replace('#include <roughnessmap_fragment>','#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,mix(.40,.06,chr),mojado);').replace('#include <aomap_fragment>','#include <aomap_fragment>\nreflectedLight.indirectSpecular*=1.-mojado*mix(.30,.48,chr);').replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
  if(mojado>0.){vec3 up=normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz),ex=normalize((viewMatrix*vec4(1.,0.,0.,0.)).xyz),ez=normalize((viewMatrix*vec4(0.,0.,1.,0.)).xyz);normal=normalize(mix(normal,up,chr*.94+mojado*.18)+(ex*gota.x+ez*gota.y)*mix(.10,.42,chr));}`)};
-const SUELO={asfalto:.50,vereda:.55,vereda_mayo:.54,techo:.60,techo_baldosa:.70,pasto:.80,piedra:.75};
+const SUELO={asfalto:.50,vereda:.55,vereda_mayo:.54,techo:.60,techo_baldosa:.70,pasto:.80,piedra:.75,sendero:.52};
 // Hojas: brisa y luz que atraviesa
 const hojas=s=>{s.uniforms.tie=TIEMPO;s.uniforms.llu=LLUVIA;s.vertexShader='uniform float tie,llu;\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
  {vec3 q=(modelMatrix*vec4(transformed,1.)).xyz;
@@ -128,7 +128,7 @@ export class Ciudad{
 
 // --- Suelo: el plano de 1 m por píxel dice qué se pisa
 let px,PW;
-export async function leerPlano(){const im=await tl.loadAsync('mapa.png').then(t=>t.image),c=document.createElement('canvas');c.width=PW=im.width;c.height=im.height;const k=c.getContext('2d',{willReadFrequently:true});k.drawImage(im,0,0);px=k.getImageData(0,0,c.width,c.height).data;return c}
+export async function leerPlano(){const im=await tl.loadAsync('mapa.png').then(t=>t.image),c=document.createElement('canvas'),H=im.height,B=512;PW=c.width=im.width;c.height=B;px=new Uint8ClampedArray(PW*H*4);const k=c.getContext('2d',{willReadFrequently:true});for(let y=0;y<H;y+=B){const h=Math.min(B,H-y);k.drawImage(im,0,y,PW,h,0,0,PW,h);px.set(k.getImageData(0,0,PW,h).data,y*PW*4)}return im}   // de a franjas: en los teléfonos un lienzo de 18 millones de puntos sale vacío
 export function piso(x,y){const i=x-X0|0,j=Y1-y|0;if(x<X0+2||x>X1-2||y<Y0+2||y>Y1-2)return'fuera';const o=(j*PW+i)*4,r=px[o],b=px[o+2];return r<100&&b<112?'calle':r===176&&b===150||r===90&&b===200?'fuera':'vereda'}
 /** de qué es el piso, para los sonidos: agua, pasto, calle o vereda */
 export function tierra(x,y){const i=x-X0|0,j=Y1-y|0;if(i<0||j<0||i>=PW||x>X1-1||y<Y0+1)return'vereda';const o=(j*PW+i)*4,r=px[o],g=px[o+1],b=px[o+2];return r===90&&b===200?'agua':r===110&&b===206?'fuente':r===112&&g===158?'pasto':r<100&&b<112?'calle':'vereda'}
