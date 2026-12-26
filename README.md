@@ -14,7 +14,7 @@ Tiene más de 120 edificios notables y unos 8.500 negocios con su nombre o su ru
 
 En la calle hay vendedores, parrillas en la Costanera Sur, músicos, gente en skate, perros y palomas, Metrobus en el Bajo y en la 9 de Julio, y la cantidad de gente cambia según la hora y el día.
 
-Hay veintisiete locales a los que se entra caminando, sin tocar nada. Librerías: Hernández, Losada, Edipo, Dickens, Sudeste, Aquilea, Guadalquivir, De la Mancha, Casares y Los Siete Pilares. Bares: Celta, Florida Garden, La Giralda, Los 36 Billares, La Academia, La Ópera, Los Galgos y el Bár-Baro. Pizzerías: La Continental y El Cuartito. Y también la heladería Cadore, el Centro Cultural Rojas, el Instituto Goethe, el Banco Provincia, el hall del Metropolitan y los cines Cacodelphia y Cosmos. Lo de adentro es una interpretación.
+Hay veintisiete locales a los que se entra caminando, sin tocar nada. Librerías: Hernández, Losada, Edipo, Dickens, Sudeste, Aquilea, Guadalquivir, De la Mancha, Casares, Lucas y Los Siete Pilares, más La Revistería Comics. Bares: Celta, Florida Garden, La Giralda, Los 36 Billares, La Academia, La Ópera, Los Galgos y el Bár-Baro. Pizzerías: La Continental y El Cuartito. Y también la heladería Cadore, el Centro Cultural Rojas, el Instituto Goethe, el Banco Provincia, el hall del Metropolitan y los cines Cacodelphia y Cosmos. Lo de adentro es una interpretación.
 
 Al este está entera la **Reserva Ecológica**, con sus lagunas, senderos, pasarelas, plantas nativas y animales. En Puerto Madero se sube a la Fragata Sarmiento por la planchada, y en Retiro, al balcón de la Torre de los Ingleses.
 
