@@ -34,7 +34,7 @@ export const CERCA={x:{value:new T.Vector3(0,0,0)},f:{value:new T.Vector3(0,0,0)
 const MJ=[];
 /** faros, luces de freno, globos y carteles según qué tan de noche es */
 export const luces=()=>{const n=NOCHE.value;for(const[m,a,b]of MJ)m.emissiveIntensity=a+(b-a)*n};
-const LUZ={luz:[.35,4.2],freno:[.5,3.2],carteles:[0,1.1],carteles_calles:[0,.35]};
+const LUZ={luz:[.35,4.2],freno:[.5,3.2],carteles:[0,.5],carteles_calles:[0,.35]};
 const claveN=n=>n.startsWith('carteles_')&&/\d/.test(n)?'carteles':n;
 function encender(m){const q=LUZ[claveN(m.name)];if(!q||m.userData.lz)return;m.userData.lz=1;if(m.name.startsWith('carteles')){m.emissive.set(0xffffff);m.emissiveMap=m.map}MJ.push([m,...q]);m.emissiveIntensity=q[0]+(q[1]-q[0])*NOCHE.value;m.addEventListener('dispose',()=>{const i=MJ.findIndex(e=>e[0]===m);if(i>=0)MJ.splice(i,1)})}
 // Suelos: manchas grandes para que no se note la repetición, y agua: piso oscuro, brillo, charcos y gotas
