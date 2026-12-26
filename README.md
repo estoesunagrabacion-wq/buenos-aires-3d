@@ -10,6 +10,8 @@ Se puede entrar a la galería del Palacio Barolo (Avenida de Mayo 1370) y cruzar
 
 También se entra, con F en la puerta, al Salón Azul del Congreso, al Cabildo, a la Catedral, al Café Tortoni y a la Librería de Ávila. Los marca un cono amarillo.
 
+En la calle hay vendedores, músicos, perros y palomas, y la cantidad de gente cambia según la hora y el día.
+
 ## Modos
 
 - **[Zombies](https://estoesunagrabacion-wq.github.io/buenos-aires-3d/?modo=zombies)**: una historia de cuatro noches. Hay que defender un refugio por noche y llegar a un remolcador en Puerto Madero. Hay quince armas, casi todas escondidas en edificios reales: el sable en la Catedral, los guantes en el Luna Park, el bandoneón en la Confitería Ideal, la AK-47 en la Aduana. En el subte y en las galerías se recupera la salud. También se puede jugar sin fin.
@@ -18,7 +20,7 @@ También se entra, con F en la puerta, al Salón Azul del Congreso, al Cabildo, 
 ## Controles
 
 - **WASD** o flechas: moverse o manejar. **Mouse**: cámara. **F**: subir o bajar de autos, bicicletas, motos y navecitas, y tomar el subte. **V**: volar.
-- **T**: hora y clima. **M**: mapa. **C**: ver en primera persona. **G**: modos de juego.
+- **T**: hora, día y clima. **M**: mapa. **C**: ver en primera persona. **G**: modos de juego.
 - **J**: encargos, carreras, libros perdidos y partida guardada.
 - **Joystick**: enchufarlo y tocar un botón. Start abre los encargos y Back el mapa.
 - **E**: la segunda opción del cartel. Con **F** se toma un taxi o un colectivo como pasajero; con **E** se lo maneja.

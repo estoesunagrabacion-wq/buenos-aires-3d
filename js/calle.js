@@ -213,7 +213,7 @@ else if(aX.y>2.5)transformed.xy=gira(transformed.xy,vec2(.19,.43),-iA.z);`)};
     if(this.fue){this.fue=0;this.salto=1;this.lla=0}G.calle=this.per;this.g.visible=!ad;const v=hip(J.x-this.u[0],J.y-this.u[1])/Math.max(dt,.001);if(v*dt>25){for(const q of this.q)q.ya=0;this.lla=0;this.ban=[]}if(v<60)this.vj+=((J.modo==='pie'?v:0)-this.vj)*Math.min(1,10*dt);this.u=[J.x,J.y];for(const k of['mani','cafe','flor'])if(J[k]>0)J[k]-=dt;this.ruido=Math.max(0,(this.ruido||0)-dt);
     this.hora(dt);if(ad){this.per.length=0;this.som=[];return}
     this.puestos(dt);this.aves(dt);this.perros(dt);
-    if((this.tl-=dt)<0){this.tl=.25;this.teatros();const L=[];for(const q of this.q)if(q.ab&&q.dj<72)for(const p of q.per)L.push([p,hip(p.x-J.x,p.y-J.y)-(p.publico?0:20)]);for(const q of this.tea)if(q.L)for(const p of q.L)if(p.u<this.f.t){const d=hip(p.x-J.x,p.y-J.y);if(d<72)L.push([p,d])}for(const p of this.per)p.dib=0;L.sort((a,b)=>a[1]-b[1]);this.per.length=0;for(const[p]of L.slice(0,this.c.integ?34:48)){p.dib=1;this.per.push(p)}
+    if((this.tl-=dt)<0){this.tl=.25;this.teatros();const L=[];for(const q of this.q)if(q.ab&&q.dj<72)for(const p of q.per)L.push([p,hip(p.x-J.x,p.y-J.y)-(p.publico?0:20)]);for(const q of this.tea)if(q.L)for(const p of q.L)if(p.u<this.f.t){const d=hip(p.x-J.x,p.y-J.y);if(d<72)L.push([p,d])}for(const p of this.per)p.dib=0;L.sort((a,b)=>a[1]-b[1]);this.per.length=0;for(const[p]of L.slice(0,this.c.integ?26:48)){p.dib=1;this.per.push(p)}
       if(J.flor>0&&!auto()&&Math.random()<.10){const p=G.g.find(p=>!p.re&&hip(p.x-J.x,p.y-J.y)<4);if(p)this.c.reac.dice(p,rnd(FLOR))}}
   }
   dibujar(){if(!this.c.modo.juega&&this.g.visible)this.instrumentos()}

@@ -55,6 +55,13 @@ const hojas=s=>{s.uniforms.tie=TIEMPO;s.uniforms.llu=LLUVIA;s.vertexShader='unif
  reflectedLight.directDiffuse+=directionalLights[0].color*diffuseColor.rgb*vec3(.95,1.05,.45)*.16*max(0.,dot(normalize(-vViewPosition),directionalLights[0].direction)*.6+.4);
  #endif`)};
 // Ciudad lejana: ventanas encendidas
+// El plano de lejos es de 1 m por píxel: si toca verlo de cerca, lleva grano de asfalto o juntas de baldosa
+const planoLejos=s=>{s.vertexShader='varying vec3 vPl;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvPl=(modelMatrix*vec4(transformed,1.)).xyz;');
+  s.fragmentShader='varying vec3 vPl;float hp(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}float rp(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hp(i),hp(i+vec2(1,0)),f.x),mix(hp(i+vec2(0,1)),hp(i+vec2(1,1)),f.x),f.y);}\n'+s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+ {float dl=length(vViewPosition),k=1.-smoothstep(25.,110.,dl);if(k>0.){vec3 q=diffuseColor.rgb;float l=dot(q,vec3(.33)),verde=step(max(q.r,q.b)*1.12,q.g),cl=smoothstep(.16,.34,l)*(1.-verde);
+  float gr=(rp(vPl.xz*38.)-.5)*.30*(1.-smoothstep(6.,26.,dl))+(rp(vPl.xz*3.1)-.5)*.14+(rp(vPl.xz*.45)-.5)*.12;
+  vec2 w=vPl.xz/.4,fw=max(fwidth(w),vec2(.02)),b=abs(fract(w-.5)-.5);float j=max(1.-smoothstep(0.,1.5*fw.x,b.x),1.-smoothstep(0.,1.5*fw.y,b.y))*clamp(.12/max(fw.x,fw.y),0.,1.);
+  diffuseColor.rgb*=1.+k*(gr*(1.+verde*.6)-cl*(j*.22-(hp(floor(w/2.))-.5)*.10));}}`)};
 const lejos=x4=>s=>{s.uniforms.noche=NOCHE;s.vertexShader='varying vec3 vMu;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvMu=(modelMatrix*vec4(transformed,1.)).xyz;');s.fragmentShader='uniform float noche;varying vec3 vMu;\n'+s.fragmentShader.replace('#include <emissivemap_fragment>',`if(noche>0.){vec2 w=vMapUv*${x4?'4.':'1.'},i=floor(w),f=fract(w);float v=step(.30,f.x)*step(f.x,.70)*step(.24,f.y)*step(f.y,.81);float h=fract(sin(dot(i+floor(vMu.xz/23.),vec2(12.9898,78.233)))*43758.5453);totalEmissiveRadiance+=noche*v*step(h,.38)*mix(vec3(1.,.72,.42),vec3(.8,.9,1.),step(h,.07))*.42;}`)};
 
 // Suciedad de los frentes según el lugar: manchas, chorreaduras y salpicadura al pie. Vale igual para el paño plano y para lo suelto
@@ -66,7 +73,7 @@ const mascara=s=>{s.uniforms.noche=NOCHE;s.vertexShader='varying vec3 vMu;\n'+s.
 const conPano=(m,u,sombra)=>{m.onBeforeCompile=s=>{if(m.name==='fachadas_p')mascara(s);s.uniforms.uCer=u;if(sombra)s.uniforms.uTr={value:m.userData.tr};s.vertexShader='attribute vec2 pano;uniform vec3 uCer;'+(sombra?'uniform mat3 uTr;':'')+'\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
  {vec2 q=(${sombra?'uTr':'mapTransform'}*vec3(pano,1.)).xy*vec2(${X1-X0}.,${Y1-Y0}.)+vec2(${X0}.,${Y0}.);if(distance(q,uCer.xy)<uCer.z)transformed=vec3(0.,-1e4,0.);}`)};m.customProgramCacheKey=()=>'pano'+(sombra?1:m.name)};
 const preparaPano=o=>{const m=o.material,u=m.name==='alfa_p'?CERCA.f:CERCA.x;o.geometry.setAttribute('pano',o.geometry.attributes.uv1);conPano(m,u);m.map.updateMatrix();const d=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide,map:m.alphaTest?m.map:null,alphaTest:m.alphaTest});d.userData.tr=m.map.matrix.clone();conPano(d,u,true);o.customDepthMaterial=d};
-const retocar=m=>{if(m.userData.rt)return;m.userData.rt=1;encender(m);const n=m.name;if(SUELO[n]!==undefined){m.onBeforeCompile=suelo(SUELO[n].toFixed(2));m.customProgramCacheKey=()=>'su'+SUELO[n]}else if(n==='hojas'){m.onBeforeCompile=hojas;m.customProgramCacheKey=()=>'ho'}else if(n==='lejos'){m.onBeforeCompile=lejos(HD);m.customProgramCacheKey=()=>'le'+HD}};
+const retocar=m=>{if(m.userData.rt)return;m.userData.rt=1;encender(m);const n=m.name;if(SUELO[n]!==undefined){m.onBeforeCompile=suelo(SUELO[n].toFixed(2));m.customProgramCacheKey=()=>'su'+SUELO[n]}else if(n==='hojas'){m.onBeforeCompile=hojas;m.customProgramCacheKey=()=>'ho'}else if(n==='plano_lejos'){m.onBeforeCompile=planoLejos;m.customProgramCacheKey=()=>'pl'}else if(n==='lejos'){m.onBeforeCompile=lejos(HD);m.customProgramCacheKey=()=>'le'+HD}};
 /** los paños viajan en un trozo propio al final del GLB («PANO») */
 const trozo=b=>{const d=new DataView(b);let o=12;while(o+8<=b.byteLength){const n=d.getUint32(o,true);if(d.getUint32(o+4,true)===0x4F4E4150)return b.slice(o+8,o+8+n);o+=8+n}return null};
 // Galerías: la luz de adentro viene calculada en cada vértice (lámparas y claridad de los portales)
@@ -99,14 +106,16 @@ export const conPanos=async(u,k,fa)=>{const b=await bajar(u),g=muros(arreglar(aw
 
 // --- Sectores
 export class Ciudad{
-  constructor(esc,radio){this.e=esc;this.r=radio;this.s=new Map();this.lej=new Map();this.cola=0}
+  constructor(esc,radio){this.e=esc;this.r=radio;this.s=new Map();this.lej=new Map();this.cola=0;this.falla=new Map()}
   async base(){const g=await glb('lejos.glb');this.e.add(g);g.updateMatrixWorld(true);g.traverse(o=>{if(o.name.startsWith('lejos_'))this.lej.set(o.name.slice(6),o)})}
   dist(k,x,y){const w=(X1-X0)/NX,h=(Y1-Y0)/NY,a=X0+w*parseInt(k[0],36),b=Y0+h*parseInt(k[1],36);return Math.hypot(Math.max(a-x,0,x-a-w),Math.max(b-y,0,y-b-h))}
   // pide lo que falta cerca de (x,y); devuelve promesas de lo inmediato
-  async cerca(x,y,urg=60){const P=[];for(let i=0;i<NX;i++)for(let j=0;j<NY;j++){const k=i.toString(36)+j.toString(36),d=this.dist(k,x,y),q=this.s.get(k);
-    if(!q&&d<this.r&&(d<urg||this.cola<2))P.push([d,this.pedir(k)]);else if(q?.g&&d>this.r+90)this.soltar(k)}
+  // de lo más cercano a lo más lejano, contando hacia dónde se va (vx,vy en m/s); lo que está encima no espera turno
+  async cerca(x,y,urg=60,vx=0,vy=0){const F=[],P=[],t=performance.now();for(let i=0;i<NX;i++)for(let j=0;j<NY;j++){const k=i.toString(36)+j.toString(36),d=this.dist(k,x,y),q=this.s.get(k);
+    if(q){if(q.g&&d>this.r+130)this.soltar(k);continue}const e=vx||vy?Math.min(d,this.dist(k,x+vx*3,y+vy*3)+15,this.dist(k,x+vx*6,y+vy*6)+40):d;if(e<this.r&&!(this.falla.get(k)?.t>t))F.push([e,k])}
+    F.sort((a,b)=>a[0]-b[0]);for(const[e,k]of F)if(e<Math.max(urg,45)?this.cola<6||e<urg:this.cola<2)P.push([e,this.pedir(k)]);
     await Promise.all(P.filter(p=>p[0]<urg).map(p=>p[1]))}
-  async pedir(k){const q={};this.s.set(k,q);this.cola++;try{const b=await bajar(`sector_${k}.glb`),g=muros(await arreglar(await cargador.parseAsync(b,''))),pn=this.fa&&trozo(b);if(this.s.get(k)!==q)return;if(pn)this.fa.sector(k,pn);g.traverse(o=>o.castShadow=o.isMesh);q.g=g;this.e.add(g);const l=this.lej.get(k);if(l)l.visible=false;this.cambio=true}catch(e){console.warn(e);this.s.delete(k)}finally{this.cola--}}
+  async pedir(k){const q={};this.s.set(k,q);this.cola++;try{const b=await bajar(`sector_${k}.glb`),g=muros(await arreglar(await cargador.parseAsync(b,''))),pn=this.fa&&trozo(b);if(this.s.get(k)!==q)return;if(pn)this.fa.sector(k,pn);g.traverse(o=>o.castShadow=o.isMesh);q.g=g;this.e.add(g);const l=this.lej.get(k);if(l)l.visible=false;this.cambio=true;this.falla.delete(k)}catch(e){console.warn(e);this.s.delete(k);const n=(this.falla.get(k)?.n||0)+1;this.falla.set(k,{n,t:performance.now()+Math.min(20000,700*2**n)});if(n===3)this.alFallar?.()}finally{this.cola--}}
   soltar(k){this.fa?.quitar(k);const q=this.s.get(k);this.s.delete(k);this.e.remove(q.g);q.g.traverse(o=>{if(o.isMesh){o.geometry.dispose();for(const t of[o.material.map,o.material.normalMap,o.material.roughnessMap,o.material.metalnessMap])if(t)t.dispose();o.material.dispose()}});const l=this.lej.get(k);if(l)l.visible=true}
 }
 
