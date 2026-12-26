@@ -2,8 +2,8 @@
 // Coordenadas del modelo: x este, y norte, z arriba (metros). En three: (x, z, -y).
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-export const X0=-1310,X1=2130,Y0=-640,Y1=1240,NX=12,NY=6,VER=.15;
-const TB=[[-900,1024,1100,6.0],[-440,1020,1094,6.0],[-280,1019,1091,6.0],[-120,1011,1088,6.0],[-20,1004,1086,6.0],[113,1003,1079,6.0],[150,997,1030,5.2],[240,992,1032,4.6],[290,988,1036,4.6],[360,985,1029,4.6],[480,979,1023,4.6],[640,969,1014,4.6],[900,955,1004,4.6],[1010,945,992,4.6],[1080,905,957,4.6],[1130,868,935,4.6],[1300,826,890,4.6]];   // relieve: [y, empieza a bajar, termina, cuánto baja]; igual que src/terreno.py
+export const X0=-1310,X1=2430,Y0=-1450,Y1=1960,NX=13,NY=11,VER=.15;
+const TB=[[-1450,1060,1200,6.0],[-1200,1030,1150,6.0],[-1000,1022,1112,6.0],[-900,1024,1100,6.0],[-440,1020,1094,6.0],[-280,1019,1091,6.0],[-120,1011,1088,6.0],[-20,1004,1086,6.0],[113,1003,1079,6.0],[150,997,1030,5.2],[240,992,1032,4.6],[290,988,1036,4.6],[360,985,1029,4.6],[480,979,1023,4.6],[640,969,1014,4.6],[900,955,1004,4.6],[1010,945,992,4.6],[1080,905,957,4.6],[1130,868,935,4.6],[1300,805,890,4.8],[1450,720,835,5.4],[1550,600,770,6.2],[1650,505,700,6.4],[1730,400,610,6.2],[1800,290,490,6.0],[1870,180,385,5.8],[1960,60,290,5.6]];   // relieve: [y, empieza a bajar, termina, cuánto baja]; igual que src/terreno.py
 export function desnivel(x,y){let i=0;while(i<TB.length-2&&y>TB[i+1][0])i++;const p=TB[i],q=TB[i+1],t=Math.max(0,Math.min(1,(y-p[0])/(q[0]-p[0]))),a=p[1]+(q[1]-p[1])*t,b=p[2]+(q[2]-p[2])*t,s=Math.max(0,Math.min(1,(x-a)/(b-a)));return-(p[3]+(q[3]-p[3])*t)*(.5*s+.5*s*s*(3-2*s))}
 export const json=u=>bajar(u).then(b=>JSON.parse(new TextDecoder().decode(b)));
 
@@ -56,8 +56,8 @@ const hojas=s=>{s.uniforms.tie=TIEMPO;s.uniforms.llu=LLUVIA;s.vertexShader='unif
  #endif`)};
 // Ciudad lejana: ventanas encendidas
 // El plano de lejos es de 1 m por píxel: si toca verlo de cerca, lleva grano de asfalto o juntas de baldosa
-const CARGA=new T.DataTexture(new Uint8Array(12*6*4),12,6);CARGA.needsUpdate=true;   // qué tramos ya tienen el suelo detallado: ahí el plano de lejos no se dibuja
-const marcar=(k,v)=>{CARGA.image.data[(parseInt(k[1],36)*12+parseInt(k[0],36))*4]=v?255:0;CARGA.needsUpdate=true};
+const CARGA=new T.DataTexture(new Uint8Array(NX*NY*4),NX,NY);CARGA.needsUpdate=true;   // qué tramos ya tienen el suelo detallado: ahí el plano de lejos no se dibuja
+const marcar=(k,v)=>{CARGA.image.data[(parseInt(k[1],36)*NX+parseInt(k[0],36))*4]=v?255:0;CARGA.needsUpdate=true};
 const planoLejos=s=>{s.uniforms.carga={value:CARGA};s.vertexShader='varying vec3 vPl;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvPl=(modelMatrix*vec4(transformed,1.)).xyz;');
   s.fragmentShader='varying vec3 vPl;uniform sampler2D carga;float hp(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}float rp(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hp(i),hp(i+vec2(1,0)),f.x),mix(hp(i+vec2(0,1)),hp(i+vec2(1,1)),f.x),f.y);}\n'+s.fragmentShader.replace('#include <map_fragment>',`{vec2 cg=vec2((vPl.x-(${X0}.))/${X1-X0}.,(-vPl.z-(${Y0}.))/${Y1-Y0}.);if(cg.x>0.&&cg.y>0.&&cg.x<1.&&cg.y<1.&&texture2D(carga,cg).r>.5)discard;}
 #include <map_fragment>

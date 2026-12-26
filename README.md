@@ -1,6 +1,6 @@
-# Buenos Aires en 3D: el centro y Puerto Madero
+# Buenos Aires en 3D: el centro, Retiro, San Telmo y Puerto Madero
 
-Maqueta jugable del centro de Buenos Aires, de Riobamba a la Costanera y de Belgrano a Córdoba, con Puerto Madero. Se recorre a pie, en auto, volando o en subte, a cualquier hora y con distintos climas.
+Maqueta jugable del centro de Buenos Aires, de Riobamba a la Costanera y de San Telmo a Retiro, con Puerto Madero. Se recorre a pie, en auto, volando o en subte, a cualquier hora y con distintos climas.
 
 **Verla:** https://estoesunagrabacion-wq.github.io/buenos-aires-3d/
 
@@ -8,7 +8,9 @@ Necesita un navegador actual (Chrome, Edge, Firefox o Safari) y, de ser posible,
 
 Se puede entrar a la galería del Palacio Barolo (Avenida de Mayo 1370) y cruzarla hasta Hipólito Yrigoyen. En el mapa figura como «Galería del Barolo».
 
-También se entra, con F en la puerta, al Salón Azul del Congreso, al Cabildo, a la Catedral, al Café Tortoni, a la Librería de Ávila, al Teatro Colón, al Cervantes, a la Casa Rosada, a Güerrín, al CCK y al Luna Park. Los marca un cono amarillo. En los teatros se puede ocupar una butaca libre.
+También se entra, con F en la puerta, al Salón Azul del Congreso, al Cabildo, a la Catedral, al Café Tortoni, a la Librería de Ávila, al Teatro Colón, al Cervantes, a la Casa Rosada, a Güerrín, al CCK, al Luna Park y a El Ateneo Grand Splendid. Los marca un cono amarillo. En los teatros se puede ocupar una butaca libre.
+
+Tiene más de 120 edificios notables y unos 8.500 negocios con su nombre o su rubro, según OpenStreetMap y los relevamientos de la Ciudad.
 
 En la calle hay vendedores, parrillas en la Costanera Sur, músicos, gente en skate, perros y palomas, Metrobus en el Bajo y en la 9 de Julio, y la cantidad de gente cambia según la hora y el día.
 

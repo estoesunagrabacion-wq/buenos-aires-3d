@@ -1,9 +1,9 @@
-// Interiores con puerta: Salón Azul, Cabildo, Catedral, Tortoni, Librería de Ávila, Colón, Cervantes, Casa Rosada, Güerrín, CCK y Luna Park. Cada sala se muestra debajo de la ciudad, que mientras tanto se apaga.
+// Interiores con puerta: Salón Azul, Cabildo, Catedral, Tortoni, Librería de Ávila, Colón, Cervantes, Casa Rosada, Güerrín, CCK, Luna Park y El Ateneo. Cada sala se muestra debajo de la ciudad, que mientras tanto se apaga.
 import * as T from 'three';
 import {Publico,Uniforme} from './publico.js';
 import {galeria,json,borde,choca,piso,alto} from './mundo.js';
 export const ZI=-60;
-const hip=Math.hypot,ENTRAR={congreso:'Entrar al Salón Azul',cabildo:'Entrar al Cabildo',catedral:'Entrar a la Catedral',tortoni:'Entrar al Tortoni',avila:'Entrar a la librería',colon:'Entrar al Teatro Colón',cervantes:'Entrar al Cervantes',rosada:'Entrar a la Casa Rosada',guerrin:'Entrar a Güerrín',cck:'Entrar al CCK',lunapark:'Entrar al Luna Park'};
+const hip=Math.hypot,ENTRAR={congreso:'Entrar al Salón Azul',cabildo:'Entrar al Cabildo',catedral:'Entrar a la Catedral',tortoni:'Entrar al Tortoni',avila:'Entrar a la librería',colon:'Entrar al Teatro Colón',cervantes:'Entrar al Cervantes',rosada:'Entrar a la Casa Rosada',guerrin:'Entrar a Güerrín',cck:'Entrar al CCK',lunapark:'Entrar al Luna Park',ateneo:'Entrar al Ateneo'};
 // música de cada sala: pieza, lugar (hacia adentro, a la derecha), volumen y distancia a la que suena entera
 const SUENA={tortoni:['calle_bandoneon',29,1,.55,6],colon:['sala_canto',34,0,.95,14],cck:['sala_orquesta',40,0,.95,14],cervantes:['calle_guitarra',29,0,.35,8]};
 const ROL={granadero:['#1b2c66','#23356e'],guardia:['#23262c','#1c1e22'],mozo:['#f0eee8','#17181b'],librero:['#6b3a2a','#3a3d44'],musico:['#17181b','#141518'],cantante:['#7a1022','#5a0c1a'],acomodador:['#6a1a1e','#1c1d21'],pizzero:['#f4f2ec','#e6e4dc'],rojo:['#b01c1c','#b01c1c'],azul:['#1c3a9a','#1c3a9a'],arbitro:['#e8ecf2','#15161a']};
