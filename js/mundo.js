@@ -16,7 +16,11 @@ export const DIA={value:new T.Vector3(1,1,1)};
 export const NOCHE={value:0},MOJADO={value:0},LLUVIA={value:0},TIEMPO={value:0};
 let HD=false;export const definicion=v=>HD=v;
 const tex=new Map(),tl=new T.TextureLoader();
-function textura(uri){if(!tex.has(uri))tex.set(uri,tl.loadAsync(HD&&!/_r\.jpg|plano_lejos|int_arte/.test(uri)?uri.replace('texturas/','texturas_hd/'):uri).then(t=>{t.flipY=false;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=HD?16:8;return t}));return tex.get(uri)}
+// En la versión de Claude los archivos chicos viajan juntos, porque entran 512 como mucho (src/paquetes.py). paquetes.json dice en cuál está cada uno; en la web suelta va cada archivo por su lado
+let IXP=null;const PQ=new Map(),indice=()=>IXP??=window.PAQ?fetch('paquetes.json').then(r=>r.json()):Promise.resolve({});
+async function crudo(u){const i=(await indice())[u],tr=async v=>{const q=await fetch(v);if(!q.ok)throw Error(v+' '+q.status);return q.arrayBuffer()};if(!i)return tr(u);let p=PQ.get(i[0]);if(!p){p=tr(i[0]);p.catch(()=>PQ.delete(i[0]));while(PQ.size>9)PQ.delete(PQ.keys().next().value)}else PQ.delete(i[0]);PQ.set(i[0],p);return(await p).slice(i[1],i[1]+i[2])}
+async function imagen(u){if(!(await indice())[u])return tl.loadAsync(u);const t=new T.Texture(await createImageBitmap(new Blob([await crudo(u)],{type:'image/jpeg'}),{premultiplyAlpha:'none',colorSpaceConversion:'none'}));t.needsUpdate=true;return t}
+function textura(uri){if(!tex.has(uri))tex.set(uri,imagen(HD&&!/_r\.jpg|plano_lejos|int_arte/.test(uri)?uri.replace('texturas/','texturas_hd/'):uri).then(t=>{t.flipY=false;t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=HD?16:8;return t}));return tex.get(uri)}
 const cargador=new GLTFLoader();
 cargador.register(p=>({name:'BA_texturas',loadTexture:i=>textura(p.json.images[p.json.textures[i].source].uri)}));
 export async function descompresor(){
@@ -102,7 +106,7 @@ const agua=m=>{if(m.userData.ag)return;m.userData.ag=1;m.color.set(0x2b3a30);m.r
 const laca=m=>LACA[m.name]??=(q=>{q.name=m.name;return q})(new T.MeshPhysicalMaterial({color:m.color,vertexColors:true,roughness:.42,metalness:.22,clearcoat:1,clearcoatRoughness:.05,envMapIntensity:1.15}));
 const arreglar=g=>{g.scene.traverse(o=>{if(o.isMesh){if(o.material.name==='chapa'||o.material.name==='laca')o.material=laca(o.material);retocar(o.material);if(o.material.name==='agua')agua(o.material);if(o.material.name==='fachadas'&&!o.material.userData.mk){o.material.userData.mk=1;o.material.onBeforeCompile=mascara;o.material.customProgramCacheKey=()=>'mk'}if(o.material.name.endsWith('_p')&&o.geometry.attributes.uv1)preparaPano(o);o.receiveShadow=true;const m=o.material;if(m.alphaTest>0)m.alphaToCoverage=SUAVE.v;if(m.name==='pintura'){m.polygonOffset=true;m.polygonOffsetFactor=m.polygonOffsetUnits=-2}if(HD&&m.name==='lejos'&&!m.userData.x4){m.userData.x4=1;m.map.repeat.multiplyScalar(.25);m.map.offset.multiplyScalar(.25)}}});return g.scene};
 /** baja un archivo y, si viene comprimido con gzip, lo abre */
-export async function bajar(u){const q=await fetch(u);if(!q.ok)throw Error(u+' '+q.status);const b=await q.arrayBuffer(),c=new Uint8Array(b,0,2);return c[0]===31&&c[1]===139?new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer():b}
+export async function bajar(u){const b=await crudo(u),c=new Uint8Array(b,0,2);return c[0]===31&&c[1]===139?new Response(new Blob([b]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer():b}
 export const glb=u=>bajar(u).then(b=>cargador.parseAsync(b,'')).then(arreglar);
 /** GLB fijo que trae sus paños (los edificios emblemáticos) */
 export const conPanos=async(u,k,fa)=>{const b=await bajar(u),g=muros(arreglar(await cargador.parseAsync(b,''))),p=trozo(b);if(p&&fa)fa.sector(k,p);return g};
