@@ -50,7 +50,7 @@ export class Reaccion{
   bocinazo(a){if(this.c.modo.juega||!a||this.tb>this.t)return;this.tb=this.t+1;let n=0;for(const p of this.c.gente.g){const dx=p.x-a.x,dy=p.y-a.y,d=hip(dx,dy);if(d>13||p.re||(dx*Math.cos(a.h)+dy*Math.sin(a.h))<-1)continue;if(d<7&&Math.random()<.4)this.huir(p,Math.atan2(dy,dx),rz(.7,1.2),4);else if(Math.random()<.5){p.re={k:'mira',s:rz(1.4,2.4),br:Math.random()<.5};if(n++<1){this.dice(p,rnd(BOCINA));this.voz('queja',p,.6)}}}}
 
   // --- Policía
-  get hay(){return this.act_&&!this.c.modo.juega}
+  get hay(){return this.act_&&!this.c.modo.juega&&!this.c.par.e?.libre}
   /** n: gravedad; grave: cuenta aunque no haya ningún patrullero cerca */
   delito(n,grave){if(!this.hay)return;const{J}=this.c,ve=this.nivel>0||this.c.tr.a.some(q=>q.t==='patrullero'&&hip(q.x-J.x,q.y-J.y)<60);if(!ve&&!grave)n*=.25;this.calor=Math.min(3.4,this.calor+n);const N=Math.min(3,Math.floor(this.calor+.001));if(N>this.nivel){const de0=!this.nivel;this.nivel=N;this.perd=0;this.c.son.corto('silbato',{v:.6});this.c.vibrar(.4,.6,300);if(de0)this.vio=0;if(de0)this.c.par.nota('Te busca la policía','Perdela de vista un rato, metete en el subte o frená y pagá la multa.',7);this.tn=de0?1.5:0}}
   /** quedarse con un auto ajeno */

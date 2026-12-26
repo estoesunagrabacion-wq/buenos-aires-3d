@@ -12,6 +12,8 @@ También se entra, con F en la puerta, al Salón Azul del Congreso, al Cabildo, 
 
 En la calle hay vendedores, parrillas en la Costanera Sur, músicos, gente en skate, perros y palomas, Metrobus en el Bajo y en la 9 de Julio, y la cantidad de gente cambia según la hora y el día.
 
+Adentro hay cosas para hacer: pelear en el Luna Park, tocar el piano del Colón y pedir una porción en Güerrín. Y hay una historia, **«El vals que faltaba»**, que se empieza con la tecla J: ocho capítulos por los teatros, el subte, un mirador y una corrida en auto.
+
 ## Modos
 
 - **[Zombies](https://estoesunagrabacion-wq.github.io/buenos-aires-3d/?modo=zombies)**: una historia de cuatro noches. Hay que defender un refugio por noche y llegar a un remolcador en Puerto Madero. Hay quince armas, casi todas escondidas en edificios reales: el sable en la Catedral, los guantes en el Luna Park, el bandoneón en la Confitería Ideal, la AK-47 en la Aduana. En el subte y en las galerías se recupera la salud. También se puede jugar sin fin.

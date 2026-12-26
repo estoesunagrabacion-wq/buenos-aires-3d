@@ -115,7 +115,7 @@ export class Ciudad{
   // pide lo que falta cerca de (x,y); devuelve promesas de lo inmediato
   // de lo más cercano a lo más lejano, contando hacia dónde se va (vx,vy en m/s); lo que está encima no espera turno
   async cerca(x,y,urg=60,vx=0,vy=0){const F=[],P=[],t=performance.now();for(let i=0;i<NX;i++)for(let j=0;j<NY;j++){const k=i.toString(36)+j.toString(36),d=this.dist(k,x,y),q=this.s.get(k);
-    if(q){if(q.g&&d>this.r+130)this.soltar(k);continue}const e=vx||vy?Math.min(d,this.dist(k,x+vx*3,y+vy*3)+15,this.dist(k,x+vx*6,y+vy*6)+40):d;if(e<this.r&&!(this.falla.get(k)?.t>t))F.push([e,k])}
+    if(q){if(q.g&&d>this.r+(this.hol??130))this.soltar(k);continue}const e=vx||vy?Math.min(d,this.dist(k,x+vx*3,y+vy*3)+15,this.dist(k,x+vx*6,y+vy*6)+40):d;if(e<this.r&&!(this.falla.get(k)?.t>t))F.push([e,k])}
     F.sort((a,b)=>a[0]-b[0]);for(const[e,k]of F)if(e<Math.max(urg,45)?this.cola<6||e<urg:this.cola<2)P.push([e,this.pedir(k)]);
     await Promise.all(P.filter(p=>p[0]<urg).map(p=>p[1]))}
   async pedir(k){const q={};this.s.set(k,q);this.cola++;try{const b=await bajar(`sector_${k}.glb`),g=muros(await arreglar(await cargador.parseAsync(b,''))),pn=this.fa&&trozo(b);if(this.s.get(k)!==q)return;if(pn)this.fa.sector(k,pn);g.traverse(o=>o.castShadow=o.isMesh);q.g=g;this.e.add(g);const l=this.lej.get(k);if(l)l.visible=false;this.cambio=true;marcar(k,1);this.falla.delete(k)}catch(e){console.warn(e);this.s.delete(k);const n=(this.falla.get(k)?.n||0)+1;this.falla.set(k,{n,t:performance.now()+Math.min(20000,700*2**n)});if(n===3)this.alFallar?.()}finally{this.cola--}}
