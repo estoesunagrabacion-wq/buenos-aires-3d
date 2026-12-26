@@ -8,9 +8,9 @@ Necesita un navegador actual (Chrome, Edge, Firefox o Safari) y, de ser posible,
 
 Se puede entrar a la galería del Palacio Barolo (Avenida de Mayo 1370) y cruzarla hasta Hipólito Yrigoyen. En el mapa figura como «Galería del Barolo».
 
-También se entra, con F en la puerta, al Salón Azul del Congreso, al Cabildo, a la Catedral, al Café Tortoni y a la Librería de Ávila. Los marca un cono amarillo.
+También se entra, con F en la puerta, al Salón Azul del Congreso, al Cabildo, a la Catedral, al Café Tortoni, a la Librería de Ávila, al Teatro Colón, al Cervantes, a la Casa Rosada, a Güerrín, al CCK y al Luna Park. Los marca un cono amarillo. En los teatros se puede ocupar una butaca libre.
 
-En la calle hay vendedores, músicos, perros y palomas, y la cantidad de gente cambia según la hora y el día.
+En la calle hay vendedores, parrillas en la Costanera Sur, músicos, gente en skate, perros y palomas, Metrobus en el Bajo y en la 9 de Julio, y la cantidad de gente cambia según la hora y el día.
 
 ## Modos
 

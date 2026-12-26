@@ -50,6 +50,7 @@ export class Cuerpos{
       if(p.zo){const q=Math.sin(t*1.6+(p.k||1)*40);bal*=2.6;inc+=.16;cabX=-.10+.06*q;cabY=.25*Math.sin(t*.7+p.k*90);gira*=1.8;mI*=.72;if(p.zo<3){bD=1.42+.10*q;cD=.22+.08*q;abD=-.10}if(p.zo<2){bI=1.28-.12*q;cI=.30;abI=-.08}else{bI=.10*s;cI=.25;abI=.14}}
       if(p.baila){const q=t*3.14+(p.k||1)*60,u=Math.sin(q),v=Math.cos(q);mI=.42*u;mD=-.42*u;rI=-.12-.7*Math.max(0,v);rD=-.12-.7*Math.max(0,-v);pI=pD=.1;bD=1.28+.08*v;cD=.75;abD=.42;bI=1.0;cI=1.35;abI=.30;gira=.42*Math.sin(q*.5);bal=.10*u;inc=-.02;cabY=.3*Math.sin(q*.5);cabX=0}
       if(p.tan){const q=f,u=Math.sin(q)*p.tan,v=Math.cos(q)*p.tan,g=Math.max(0,Math.sin(t*1.17+1));mI=.34*u;mD=-.34*u;rI=-.10-.62*Math.max(0,v)*(1+.5*g);rD=-.10-.62*Math.max(0,-v)*(1+.5*g);pI=pD=.12;bal=.05*u;gira=.10*u;inc=-.03;cabX=.04;cabY=.35*p.tan;if(p.tan>0){bI=1.12;cI=.62;abI=.72;bD=1.02;cD=1.15;abD=-.10}else{bD=1.18;cD=.55;abD=.74;bI=1.42;cI=.78;abI=-.02}}
+      if(p.sk){const q=(t*.23+(p.k||1)*31)%1,u=q<.22?Math.sin(q/.22*Math.PI*2):0,e=q<.22?1:0,w=Math.sin(t*1.3+f);mI=.30;rI=-.52;pI=.22;mD=e?-.10+.55*u:-.22;rD=e?-.25-.3*Math.max(0,u):-.50;pD=e?.1:.72;inc=.13+.10*e;gira=.12*w;bal=.05*w;bI=.55+.18*w;cI=.45;abI=.62;bD=-.45+.15*w;cD=.55;abD=.70;cabY=.95;cabX=-.05}
       if(p.sal){bD=2.62;cD=.35+.38*Math.sin(t*7+p.k*50);abD=.38;cabX=-.04}
       if(p.emp){bI=bD=1.38;cI=cD=.12;abI=abD=.02;inc+=.12}
       if(p.arma){const w=p.arma,ap=(p.ap||0)+inc,g=p.gol??1,r=p.reca?Math.sin(p.reca*Math.PI):0,rt=p.ret||0;
@@ -72,7 +73,7 @@ export class Cuerpos{
     if(sen&&p.arma===6){const u=.5+.5*Math.sin((p.toca||0)*2.2);bI=bD=.36;cI=cD=1.32;abI=abD=-.22+.44*u;gira=.05*Math.sin((p.toca||0)*1.1);inc=-.13;cabX=-.22;cabY=.12*Math.sin((p.toca||0)*.9)}
     if(p.incl&&sen){bI=bD=.95;cI=cD=.62;abI=abD=-.10;gira=0}
     const par=this.ll>.25&&p.par&&!sen&&!p.arma&&!p.monta;if(par){bD=.34+.03*s*an;cD=1.72;abD=-.10}
-    const a=this.a,b=this.b,base=G[1].compose(this.v.set(p.x,z-baja*p.k,-p.y),this.q.setFromAxisAngle(UP,p.h),this.w.set(p.k*(p.anc||1),p.k,p.k*(p.anc||1)));const lm=p.monta||p.incl;if(lm)base.multiply(b.makeRotationZ(lm.pit||0)).multiply(b.makeRotationX(lm.lad||0));if(p.cae)base.multiply(b.makeTranslation(0,.10*p.cae,0)).multiply(b.makeRotationZ(p.cae*1.5));
+    const a=this.a,b=this.b,base=G[1].compose(this.v.set(p.x,z-baja*p.k,-p.y),this.q.setFromAxisAngle(UP,p.sk?p.h-1.05:p.h),this.w.set(p.k*(p.anc||1),p.k,p.k*(p.anc||1)));const lm=p.monta||p.incl;if(lm)base.multiply(b.makeRotationZ(lm.pit||0)).multiply(b.makeRotationX(lm.lad||0));if(p.cae)base.multiply(b.makeTranslation(0,.10*p.cae,0)).multiply(b.makeRotationZ(p.cae*1.5));
     a.makeTranslation(0,C,0).multiply(b.makeRotationX(bal)).multiply(b.makeRotationY(-gira*.7)).multiply(b.makeTranslation(0,-C,0));G[0].copy(base).multiply(a);
     a.makeTranslation(0,C,0).multiply(b.makeRotationY(gira)).multiply(b.makeRotationZ(-inc)).multiply(b.makeRotationX(-bal*.6)).multiply(b.makeTranslation(0,-C,0));G[1].multiply(a);
     a.makeTranslation(nx,ny,0).multiply(b.makeRotationY(-gira*.8+cabY)).multiply(b.makeRotationZ(cabX+inc*.7));if(p.cab)a.multiply(b.makeScale(...p.cab));if(p.cab&&lod<2){this.ra.setMatrixAt(this.nr,b.multiplyMatrices(G[1],a));this.ra.setColorAt(this.nr++,p.piel)}a.multiply(b.makeTranslation(-nx,-ny,0));G[2].copy(G[1]).multiply(a);

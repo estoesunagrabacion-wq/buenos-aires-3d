@@ -49,15 +49,18 @@ const hojas=s=>{s.uniforms.tie=TIEMPO;s.uniforms.llu=LLUVIA;s.vertexShader='unif
  q=(modelMatrix*instanceMatrix*vec4(transformed,1.)).xyz;
  #endif
  float f=.035+.07*llu;transformed+=vec3(sin(tie*1.5+q.x*.55+q.y*.8),sin(tie*2.1+q.z*.7)*.5,cos(tie*1.3+q.z*.6+q.y*.7))*f*smoothstep(1.5,6.,transformed.y)+vec3(sin(tie*5.3+q.x*4.+q.y*3.),0.,cos(tie*4.7+q.z*4.))*f*.35;}`);
- s.fragmentShader=s.fragmentShader.replace('#include <alphatest_fragment>',`{vec3 gn=normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition)));diffuseColor.a*=smoothstep(.10,.38,abs(dot(gn,normalize(vViewPosition))));}
+ s.fragmentShader=s.fragmentShader.replace('#include <color_fragment>','#include <color_fragment>\n if(vColor.b>vColor.g*2.5){float l=dot(sampledDiffuseColor.rgb,vec3(.33));diffuseColor.rgb=vec3(.40,.25,.80)*(.30+2.6*l)*(.35+.65*vColor.b);}').replace('#include <alphatest_fragment>',`{vec3 gn=normalize(cross(dFdx(vViewPosition),dFdy(vViewPosition)));diffuseColor.a*=smoothstep(.10,.38,abs(dot(gn,normalize(vViewPosition))));}
 #include <alphatest_fragment>`).replace('#include <lights_fragment_end>',`#include <lights_fragment_end>
  #if NUM_DIR_LIGHTS>0
  reflectedLight.directDiffuse+=directionalLights[0].color*diffuseColor.rgb*vec3(.95,1.05,.45)*.16*max(0.,dot(normalize(-vViewPosition),directionalLights[0].direction)*.6+.4);
  #endif`)};
 // Ciudad lejana: ventanas encendidas
 // El plano de lejos es de 1 m por píxel: si toca verlo de cerca, lleva grano de asfalto o juntas de baldosa
-const planoLejos=s=>{s.vertexShader='varying vec3 vPl;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvPl=(modelMatrix*vec4(transformed,1.)).xyz;');
-  s.fragmentShader='varying vec3 vPl;float hp(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}float rp(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hp(i),hp(i+vec2(1,0)),f.x),mix(hp(i+vec2(0,1)),hp(i+vec2(1,1)),f.x),f.y);}\n'+s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+const CARGA=new T.DataTexture(new Uint8Array(12*6*4),12,6);CARGA.needsUpdate=true;   // qué tramos ya tienen el suelo detallado: ahí el plano de lejos no se dibuja
+const marcar=(k,v)=>{CARGA.image.data[(parseInt(k[1],36)*12+parseInt(k[0],36))*4]=v?255:0;CARGA.needsUpdate=true};
+const planoLejos=s=>{s.uniforms.carga={value:CARGA};s.vertexShader='varying vec3 vPl;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvPl=(modelMatrix*vec4(transformed,1.)).xyz;');
+  s.fragmentShader='varying vec3 vPl;uniform sampler2D carga;float hp(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}float rp(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hp(i),hp(i+vec2(1,0)),f.x),mix(hp(i+vec2(0,1)),hp(i+vec2(1,1)),f.x),f.y);}\n'+s.fragmentShader.replace('#include <map_fragment>',`{vec2 cg=vec2((vPl.x-(${X0}.))/${X1-X0}.,(-vPl.z-(${Y0}.))/${Y1-Y0}.);if(cg.x>0.&&cg.y>0.&&cg.x<1.&&cg.y<1.&&texture2D(carga,cg).r>.5)discard;}
+#include <map_fragment>
  {float dl=length(vViewPosition),k=1.-smoothstep(25.,110.,dl);if(k>0.){vec3 q=diffuseColor.rgb;float l=dot(q,vec3(.33)),verde=step(max(q.r,q.b)*1.12,q.g),cl=smoothstep(.16,.34,l)*(1.-verde);
   float gr=(rp(vPl.xz*38.)-.5)*.30*(1.-smoothstep(6.,26.,dl))+(rp(vPl.xz*3.1)-.5)*.14+(rp(vPl.xz*.45)-.5)*.12;
   vec2 w=vPl.xz/.4,fw=max(fwidth(w),vec2(.02)),b=abs(fract(w-.5)-.5);float j=max(1.-smoothstep(0.,1.5*fw.x,b.x),1.-smoothstep(0.,1.5*fw.y,b.y))*clamp(.12/max(fw.x,fw.y),0.,1.);
@@ -115,8 +118,8 @@ export class Ciudad{
     if(q){if(q.g&&d>this.r+130)this.soltar(k);continue}const e=vx||vy?Math.min(d,this.dist(k,x+vx*3,y+vy*3)+15,this.dist(k,x+vx*6,y+vy*6)+40):d;if(e<this.r&&!(this.falla.get(k)?.t>t))F.push([e,k])}
     F.sort((a,b)=>a[0]-b[0]);for(const[e,k]of F)if(e<Math.max(urg,45)?this.cola<6||e<urg:this.cola<2)P.push([e,this.pedir(k)]);
     await Promise.all(P.filter(p=>p[0]<urg).map(p=>p[1]))}
-  async pedir(k){const q={};this.s.set(k,q);this.cola++;try{const b=await bajar(`sector_${k}.glb`),g=muros(await arreglar(await cargador.parseAsync(b,''))),pn=this.fa&&trozo(b);if(this.s.get(k)!==q)return;if(pn)this.fa.sector(k,pn);g.traverse(o=>o.castShadow=o.isMesh);q.g=g;this.e.add(g);const l=this.lej.get(k);if(l)l.visible=false;this.cambio=true;this.falla.delete(k)}catch(e){console.warn(e);this.s.delete(k);const n=(this.falla.get(k)?.n||0)+1;this.falla.set(k,{n,t:performance.now()+Math.min(20000,700*2**n)});if(n===3)this.alFallar?.()}finally{this.cola--}}
-  soltar(k){this.fa?.quitar(k);const q=this.s.get(k);this.s.delete(k);this.e.remove(q.g);q.g.traverse(o=>{if(o.isMesh){o.geometry.dispose();for(const t of[o.material.map,o.material.normalMap,o.material.roughnessMap,o.material.metalnessMap])if(t)t.dispose();o.material.dispose()}});const l=this.lej.get(k);if(l)l.visible=true}
+  async pedir(k){const q={};this.s.set(k,q);this.cola++;try{const b=await bajar(`sector_${k}.glb`),g=muros(await arreglar(await cargador.parseAsync(b,''))),pn=this.fa&&trozo(b);if(this.s.get(k)!==q)return;if(pn)this.fa.sector(k,pn);g.traverse(o=>o.castShadow=o.isMesh);q.g=g;this.e.add(g);const l=this.lej.get(k);if(l)l.visible=false;this.cambio=true;marcar(k,1);this.falla.delete(k)}catch(e){console.warn(e);this.s.delete(k);const n=(this.falla.get(k)?.n||0)+1;this.falla.set(k,{n,t:performance.now()+Math.min(20000,700*2**n)});if(n===3)this.alFallar?.()}finally{this.cola--}}
+  soltar(k){marcar(k,0);this.fa?.quitar(k);const q=this.s.get(k);this.s.delete(k);this.e.remove(q.g);q.g.traverse(o=>{if(o.isMesh){o.geometry.dispose();for(const t of[o.material.map,o.material.normalMap,o.material.roughnessMap,o.material.metalnessMap])if(t)t.dispose();o.material.dispose()}});const l=this.lej.get(k);if(l)l.visible=true}
 }
 
 // --- Suelo: el plano de 1 m por píxel dice qué se pisa

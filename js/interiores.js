@@ -1,9 +1,11 @@
-// Interiores con puerta: Salón Azul, Cabildo, Catedral, Tortoni y Librería de Ávila. Cada sala se muestra debajo de la ciudad, que mientras tanto se apaga.
+// Interiores con puerta: Salón Azul, Cabildo, Catedral, Tortoni, Librería de Ávila, Colón, Cervantes, Casa Rosada, Güerrín, CCK y Luna Park. Cada sala se muestra debajo de la ciudad, que mientras tanto se apaga.
 import * as T from 'three';
 import {galeria,json,borde,choca,piso,alto} from './mundo.js';
 export const ZI=-60;
-const hip=Math.hypot,ENTRAR={congreso:'Entrar al Salón Azul',cabildo:'Entrar al Cabildo',catedral:'Entrar a la Catedral',tortoni:'Entrar al Tortoni',avila:'Entrar a la librería'};
-const ROL={granadero:['#1d2f63','#1d2f63'],guardia:['#23262c','#1c1e22'],mozo:['#f0eee8','#17181b'],librero:['#6b3a2a','#3a3d44']};
+const hip=Math.hypot,ENTRAR={congreso:'Entrar al Salón Azul',cabildo:'Entrar al Cabildo',catedral:'Entrar a la Catedral',tortoni:'Entrar al Tortoni',avila:'Entrar a la librería',colon:'Entrar al Teatro Colón',cervantes:'Entrar al Cervantes',rosada:'Entrar a la Casa Rosada',guerrin:'Entrar a Güerrín',cck:'Entrar al CCK',lunapark:'Entrar al Luna Park'};
+// música de cada sala: pieza, lugar (hacia adentro, a la derecha), volumen y distancia a la que suena entera
+const SUENA={tortoni:['calle_bandoneon',29,1,.55,6],colon:['sala_canto',34,0,.95,14],cck:['sala_orquesta',40,0,.95,14],cervantes:['calle_guitarra',29,0,.35,8]};
+const ROL={granadero:['#1d2f63','#1d2f63'],guardia:['#23262c','#1c1e22'],mozo:['#f0eee8','#17181b'],librero:['#6b3a2a','#3a3d44'],musico:['#17181b','#141518'],cantante:['#7a1022','#5a0c1a'],acomodador:['#6a1a1e','#1c1d21'],pizzero:['#f4f2ec','#e6e4dc'],rojo:['#b01c1c','#b01c1c'],azul:['#1c3a9a','#1c3a9a'],arbitro:['#e8ecf2','#15161a']};
 export class Interiores{
   /** c: escena, J, gente, vestir, luz, guardar(lista de objetos que siguen a la vista) */
   constructor(c){this.c=c;this.S={};this.g={};this.t=0;json('interiores.json').then(j=>{for(const k in j)this.S[k]=this.preparar(k,j[k])}).catch(e=>console.warn('sin interiores',e));
@@ -15,7 +17,9 @@ export class Interiores{
     // de la puerta hacia afuera, el primer lugar donde se puede estar parado
     s.q=[...s.p];for(let d=.4;d<16;d+=.3){let ok=null;for(const l of[0,.8,-.8,1.8,-1.8,3,-3]){const x=s.p[0]-c*d-n*l,y=s.p[1]-n*d+c*l;if(!choca(x,y,.4,true)&&piso(x,y)==='vereda'){ok=[x,y];break}}if(ok){s.q=ok;break}}
     {const m=new T.Mesh(this.cg,this.cm);m.position.set(s.q[0],alto(s.q[0],s.q[1])+2.7,-s.q[1]);m.userData.y=m.position.y;m.matrixAutoUpdate=true;this.co.add(m)}s.ad=[s.p[0]+c*1.5,s.p[1]+n*1.5];
-    s.per=s.gente.map(([x,y,z,h,pose,asi,rol],i)=>{const p={...this.c.vestir(true),x,y,z:s.z+z,h,pose,asi,f:(i*2.399)%6,vel:0};if(ROL[rol]){const C=v=>new T.Color(v).multiplyScalar(2);p.fig=this.c.lisa();p.m=0;p.ropa=C(ROL[rol][0]);p.pant=new T.Color(ROL[rol][1]).multiplyScalar(1.6);p.ag=9;if(rol==='granadero'||rol==='guardia')p.f=2.2;p.par=null}if(pose==='parado')s.postes.push([x,y,.3]);return p});return s}
+    s.per=s.gente.map(([x,y,z,h,pose,asi,rol],i)=>{const p={...this.c.vestir(true),x,y,z:s.z+z,h,pose,asi,f:(i*2.399)%6,vel:0};p.rol=rol;if(ROL[rol]){const C=v=>new T.Color(v).multiplyScalar(2);p.fig=this.c.lisa();p.m=0;p.ropa=C(ROL[rol][0]);p.pant=new T.Color(ROL[rol][1]).multiplyScalar(1.6);p.ag=9;p.par=null;if(rol==='rojo'||rol==='azul'){p.box=rol==='rojo'?1:-1;p.arma=5;p.gol=1;p.pose='box'}else p.f=2.2}if(pose==='parado')s.postes.push([x,y,.3]);return p});return s}
+  /** música que se oye adentro, desde el lugar donde se toca */
+  suena(){const s=this.c.J.int,m=s&&SUENA[s.k];if(!m)return null;const c=Math.cos(s.h),n=Math.sin(s.h),x=s.p[0]+c*m[1]+n*m[2],y=s.p[1]+n*m[1]-c*m[2],d=hip(x-this.c.J.x,y-this.c.J.y);return{n:m[0],x,y,v:m[3]*m[4]/(m[4]+Math.max(0,d-m[4]))}}
   get aqui(){return this.c.J.int}
   /** puerta de calle al alcance */
   puerta(){const{J}=this.c;if(J.int||J.z>4)return null;for(const k in this.S){const q=this.S[k].q;if(hip(J.x-q[0],J.y-q[1])<2.3)return this.S[k]}return null}
@@ -32,5 +36,10 @@ export class Interiores{
   vale(x,y){const s=this.c.J.int;return s.piso.some(p=>borde(p.f,x,y).d&&!p.h.some(h=>borde(h,x,y).d))}
   /** para la cámara: adentro de las paredes y fuera de columnas */
   libre(x,y,R=.22){const s=this.c.J.int;let d=false;for(const m of s.muros){const e=borde(m,x,y);if(e.d&&e.m>=R)d=true}if(!d)return false;for(const a of s.altos){const e=borde(a,x,y);if(e.d||e.m<.12)return false}return true}
-  act(dt){this.t+=dt;const{J,gente}=this.c,s=J.int;if(!s){this.co.visible=!J.sub&&this.c.abierto();if(this.co.visible)for(const m of this.co.children){m.visible=hip(m.position.x-J.x,-m.position.z-J.y)<90;m.rotation.y=this.t*1.6;m.position.y=m.userData.y+.09*Math.sin(this.t*2.4)}}gente.sala=s?s.per:null;if(!s)return;gente.x=J.x;gente.y=J.y;gente.t=(gente.t||0)+dt;const M=new T.Matrix4(),q=new T.Quaternion(),e=new T.Vector3(),v=new T.Vector3();let n=0;for(const p of[J,...s.per]){if(n>=60)break;const l=p.pose==='sentado'?1.15:.85;this.som.setMatrixAt(n++,M.compose(v.set(p.x,(p===J?s.z:p.z)+.02,-p.y),q,e.set(l,1,l)))}this.som.count=n;this.som.instanceMatrix.needsUpdate=true}
+  /** los dos boxeadores giran por el ring y se cruzan golpes por turno */
+  pelea(s,dt){const B=s.box??=s.per.filter(p=>p.box);if(B.length<2)return;const c=s.rc??=[(B[0].x+B[1].x)/2,(B[0].y+B[1].y)/2],t=this.t,a=t*.32+.7*Math.sin(t*.41),r=.50+.16*Math.sin(t*.9)+.10*Math.sin(t*2.3),ox=.9*Math.sin(t*.13),oy=.9*Math.cos(t*.17);
+    for(const p of B){const k=a+(p.box>0?0:Math.PI);p.x=c[0]+ox+r*Math.cos(k);p.y=c[1]+oy+r*Math.sin(k)+.02*Math.sin(t*6+p.box);p.h=k+Math.PI+.08*Math.sin(t*1.7*p.box);p.vel=.25;p.f+=dt*4;if(p.gol<1)p.gol=Math.min(1,p.gol+dt*3.4);p.esp=(p.esp??1+Math.random())-dt;if(p.esp<0){p.gol=0;p.lado=Math.random()<.5?1:-1;this.c.son?.()?.corto('golpecuerpo',{x:p.x,y:p.y,ref:5,v:.55,r:.9+.4*Math.random(),ret:.12});p.esp=Math.random()<.35?.32:.7+Math.random()*1.6}}
+    if((s.camp=(s.camp??4)-dt)<0){s.camp=38+Math.random()*20;for(const q of[0,.45,.9])this.c.son?.()?.corto('campana',{x:c[0],y:c[1],ref:9,v:.55,r:2.6,ret:q})}
+    const j=s.arb??=s.per.find(p=>p.rol==='arbitro');if(j){const k=a*.6+1.6;j.x=c[0]+ox*.7+1.75*Math.cos(k);j.y=c[1]+oy*.7+1.75*Math.sin(k);j.h=k+Math.PI;j.vel=.5;j.f+=dt*2.6}}
+  act(dt){this.t+=dt;const{J,gente}=this.c,s=J.int;if(!s){this.co.visible=!J.sub&&this.c.abierto();if(this.co.visible)for(const m of this.co.children){m.visible=hip(m.position.x-J.x,-m.position.z-J.y)<90;m.rotation.y=this.t*1.6;m.position.y=m.userData.y+.09*Math.sin(this.t*2.4)}}gente.sala=s?s.per:null;if(!s)return;if(s.k==='lunapark')this.pelea(s,dt);gente.x=J.x;gente.y=J.y;gente.t=(gente.t||0)+dt;const M=new T.Matrix4(),q=new T.Quaternion(),e=new T.Vector3(),v=new T.Vector3();let n=0;for(const p of[J,...s.per]){if(n>=60)break;const l=p.pose==='sentado'?1.15:.85;this.som.setMatrixAt(n++,M.compose(v.set(p.x,(p===J?s.z:p.z)+.02,-p.y),q,e.set(l,1,l)))}this.som.count=n;this.som.instanceMatrix.needsUpdate=true}
 }
