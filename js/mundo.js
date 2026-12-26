@@ -2,7 +2,7 @@
 // Coordenadas del modelo: x este, y norte, z arriba (metros). En three: (x, z, -y).
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
-export const X0=-1310,X1=2430,Y0=-1450,Y1=1960,NX=13,NY=11,VER=.15;
+export const X0=-1460,X1=2430,Y0=-1450,Y1=1960,NX=13,NY=11,VER=.15;
 const TB=[[-1450,1060,1200,6.0],[-1200,1030,1150,6.0],[-1000,1022,1112,6.0],[-900,1024,1100,6.0],[-440,1020,1094,6.0],[-280,1019,1091,6.0],[-120,1011,1088,6.0],[-20,1004,1086,6.0],[113,1003,1079,6.0],[150,997,1030,5.2],[240,992,1032,4.6],[290,988,1036,4.6],[360,985,1029,4.6],[480,979,1023,4.6],[640,969,1014,4.6],[900,955,1004,4.6],[1010,945,992,4.6],[1080,905,957,4.6],[1130,868,935,4.6],[1300,805,890,4.8],[1450,720,835,5.4],[1550,600,770,6.2],[1650,505,700,6.4],[1730,400,610,6.2],[1800,290,490,6.0],[1870,180,385,5.8],[1960,60,290,5.6]];   // relieve: [y, empieza a bajar, termina, cuánto baja]; igual que src/terreno.py
 export function desnivel(x,y){let i=0;while(i<TB.length-2&&y>TB[i+1][0])i++;const p=TB[i],q=TB[i+1],t=Math.max(0,Math.min(1,(y-p[0])/(q[0]-p[0]))),a=p[1]+(q[1]-p[1])*t,b=p[2]+(q[2]-p[2])*t,s=Math.max(0,Math.min(1,(x-a)/(b-a)));return-(p[3]+(q[3]-p[3])*t)*(.5*s+.5*s*s*(3-2*s))}
 export const json=u=>bajar(u).then(b=>JSON.parse(new TextDecoder().decode(b)));
@@ -34,9 +34,9 @@ export const CERCA={x:{value:new T.Vector3(0,0,0)},f:{value:new T.Vector3(0,0,0)
 const MJ=[];
 /** faros, luces de freno, globos y carteles según qué tan de noche es */
 export const luces=()=>{const n=NOCHE.value;for(const[m,a,b]of MJ)m.emissiveIntensity=a+(b-a)*n};
-const LUZ={luz:[.35,4.2],freno:[.5,3.2],carteles:[0,.5],carteles_calles:[0,.35]};
+const LUZ={local:[.20,.46],luz:[.35,4.2],freno:[.5,3.2],carteles:[0,.5],carteles_calles:[0,.35]};
 const claveN=n=>n.startsWith('carteles_')&&/\d/.test(n)?'carteles':n;
-function encender(m){const q=LUZ[claveN(m.name)];if(!q||m.userData.lz)return;m.userData.lz=1;if(m.name.startsWith('carteles')){m.emissive.set(0xffffff);m.emissiveMap=m.map}MJ.push([m,...q]);m.emissiveIntensity=q[0]+(q[1]-q[0])*NOCHE.value;m.addEventListener('dispose',()=>{const i=MJ.findIndex(e=>e[0]===m);if(i>=0)MJ.splice(i,1)})}
+function encender(m){const q=LUZ[claveN(m.name)];if(!q||m.userData.lz)return;m.userData.lz=1;if(m.name.startsWith('carteles')){m.emissive.set(0xffffff);m.emissiveMap=m.map}if(m.name==='local')m.emissive.set(0xffffff);MJ.push([m,...q]);m.emissiveIntensity=q[0]+(q[1]-q[0])*NOCHE.value;m.addEventListener('dispose',()=>{const i=MJ.findIndex(e=>e[0]===m);if(i>=0)MJ.splice(i,1)})}
 // Suelos: manchas grandes para que no se note la repetición, y agua: piso oscuro, brillo, charcos y gotas
 const RU='float hs(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}float rs(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hs(i),hs(i+vec2(1,0)),f.x),mix(hs(i+vec2(0,1)),hs(i+vec2(1,1)),f.x),f.y);}\n';
 const suelo=ch=>s=>{Object.assign(s.uniforms,{mojado:MOJADO,llu:LLUVIA,tie:TIEMPO});s.vertexShader='varying vec3 vMu;\n'+s.vertexShader.replace('#include <project_vertex>','#include <project_vertex>\nvMu=(modelMatrix*vec4(transformed,1.)).xyz;');
@@ -80,7 +80,7 @@ const mascara=s=>{s.uniforms.noche=NOCHE;s.vertexShader='varying vec3 vMu;\n'+s.
 const conPano=(m,u,sombra)=>{m.onBeforeCompile=s=>{if(m.name==='fachadas_p')mascara(s);s.uniforms.uCer=u;if(sombra)s.uniforms.uTr={value:m.userData.tr};s.vertexShader='attribute vec2 pano;uniform vec3 uCer;'+(sombra?'uniform mat3 uTr;':'')+'\n'+s.vertexShader.replace('#include <begin_vertex>',`#include <begin_vertex>
  {vec2 q=(${sombra?'uTr':'mapTransform'}*vec3(pano,1.)).xy*vec2(${X1-X0}.,${Y1-Y0}.)+vec2(${X0}.,${Y0}.);if(distance(q,uCer.xy)<uCer.z)transformed=vec3(0.,-1e4,0.);}`)};m.customProgramCacheKey=()=>'pano'+(sombra?1:m.name)};
 const preparaPano=o=>{const m=o.material,u=m.name==='alfa_p'?CERCA.f:CERCA.x;o.geometry.setAttribute('pano',o.geometry.attributes.uv1);conPano(m,u);m.map.updateMatrix();const d=new T.MeshDepthMaterial({depthPacking:T.RGBADepthPacking,side:T.DoubleSide,map:m.alphaTest?m.map:null,alphaTest:m.alphaTest});d.userData.tr=m.map.matrix.clone();conPano(d,u,true);o.customDepthMaterial=d};
-const retocar=m=>{if(m.userData.rt)return;m.userData.rt=1;encender(m);const n=m.name;if(SUELO[n]!==undefined){m.onBeforeCompile=suelo(SUELO[n].toFixed(2));m.customProgramCacheKey=()=>'su'+SUELO[n]}else if(n==='hojas'){m.onBeforeCompile=hojas;m.customProgramCacheKey=()=>'ho'}else if(n==='plano_lejos'){m.onBeforeCompile=planoLejos;m.customProgramCacheKey=()=>'pl'}else if(n==='lejos'){m.onBeforeCompile=lejos(HD);m.customProgramCacheKey=()=>'le'+HD}};
+const retocar=m=>{if(m.userData.rt)return;m.userData.rt=1;encender(m);const n=m.name;if(SUELO[n]!==undefined){m.onBeforeCompile=suelo(SUELO[n].toFixed(2));m.customProgramCacheKey=()=>'su'+SUELO[n]}else if(n==='local'){m.envMapIntensity=.16;m.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','totalEmissiveRadiance*=vColor.rgb;')};m.customProgramCacheKey=()=>'local'}else if(n==='cristal'){m.transparent=true;m.depthWrite=false;m.envMapIntensity=1.25}else if(n==='hojas'){m.onBeforeCompile=hojas;m.customProgramCacheKey=()=>'ho'}else if(n==='plano_lejos'){m.onBeforeCompile=planoLejos;m.customProgramCacheKey=()=>'pl'}else if(n==='lejos'){m.onBeforeCompile=lejos(HD);m.customProgramCacheKey=()=>'le'+HD}};
 /** los paños viajan en un trozo propio al final del GLB («PANO») */
 const trozo=b=>{const d=new DataView(b);let o=12;while(o+8<=b.byteLength){const n=d.getUint32(o,true);if(d.getUint32(o+4,true)===0x4F4E4150)return b.slice(o+8,o+8+n);o+=8+n}return null};
 // Galerías: la luz de adentro viene calculada en cada vértice (lámparas y claridad de los portales)

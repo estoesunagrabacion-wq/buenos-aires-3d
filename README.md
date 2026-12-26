@@ -14,6 +14,8 @@ Tiene más de 120 edificios notables y unos 8.500 negocios con su nombre o su ru
 
 En la calle hay vendedores, parrillas en la Costanera Sur, músicos, gente en skate, perros y palomas, Metrobus en el Bajo y en la 9 de Julio, y la cantidad de gente cambia según la hora y el día.
 
+Hay dieciocho locales a los que se entra caminando, sin tocar nada. Librerías: Hernández, Losada, Edipo, Dickens, Sudeste, Aquilea y Los Siete Pilares. Bares: Celta, Florida Garden, La Giralda, Los 36 Billares, La Academia, La Ópera y Los Galgos. Y también la heladería Cadore, el Centro Cultural Rojas y los cines Cacodelphia y Cosmos. Lo de adentro es una interpretación.
+
 Abajo está la red de subte: 28 estaciones de las líneas A, B, C, D y E, con sus combinaciones a pie. Se baja por cualquiera de las 100 bocas, se sube caminando al tren y se viaja adentro.
 
 Adentro de los edificios hay cosas para hacer: pelear en el Luna Park, tocar el piano del Colón y pedir una porción en Güerrín. Y hay una historia, **«El vals que faltaba»**, que se empieza con la tecla J: ocho capítulos por los teatros, el subte, un mirador y una corrida en auto.
