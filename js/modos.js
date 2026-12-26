@@ -3,6 +3,7 @@ import * as T from 'three';
 import {desnivel,andar,pared,sacar,choca,piso,alto} from './mundo.js';
 const TAU=Math.PI*2,rz=(a,b)=>a+Math.random()*(b-a),lim=(v,a,b)=>Math.max(a,Math.min(b,v)),col=(r,g,b)=>new T.Color().setRGB(r,g,b),gir=a=>Math.atan2(Math.sin(a),Math.cos(a)),reloj=s=>`${Math.floor(s/60)}:${String(Math.floor(s%60)).padStart(2,'0')}`;
 import {ELENCO} from './gente.js';
+import {zombificar,andarz,tranco,caida} from './zombies.js';
 import {Arsenal} from './armas.js';
 import {Noches} from './noches.js';
 import {Visita,FINAL} from './visita.js';
@@ -26,18 +27,18 @@ export class Modos{
   // --- Zombies
   /** linterna del jugador: apunta adonde mira la cámara */
   linterna(){const l=this.lin=new T.SpotLight(0xfff0d8,26,60,.46,.7,.9);this.g.add(l,l.target)}
-  zombi(p){const v=rz(.62,.92),r=Math.random();p.piel=col(.66*v,.88*v,.62*v);if(oscura(p))p.piel.multiplyScalar(2.4);const s=k=>k.clone().multiplyScalar(rz(.42,.72)).lerp(col(.20,.17,.13),.35);p.ropa=s(p.ropa);p.pant=s(p.pant);p.calz=s(p.calz);p.cp=p.cp.clone().multiplyScalar(.6);p.par=null;p.zo=r<.5?1:r<.8?2:3;p.v=rz(.45,.85);p.vc=Math.random()<.22?rz(3.2,4.1):rz(1.5,2.4);p.cae=0;p.gran=0;p.anc=1;p.k_=Math.random()*6|0;p.hp=3+(this.noc.niv?.hp||0);p.tam=p.hun=p.que=p.moj=0;p.baila=0;p.ag=9;p.te=0;p.caza=this.t>3&&Math.random()<.4?1:0}
+  zombi(p){zombificar(p,oscura(p));p.cae=0;p.gran=0;p.k_=Math.random()*6|0;p.hp=3+(this.noc.niv?.hp||0);p.tam=p.hun=p.que=p.moj=0;p.baila=0;p.te=0;p.caza=this.t>3&&Math.random()<.4?1:0}
   cazar(p,dt){const{J,gente:G}=this.c,ad=this.c.auto(),a=ad&&!ad.dos?ad:null,cb=this.arm.cebo(p),bl=cb||p.cae?null:this.noc.blanco(p),ce=cb||bl,dx=(ce||J).x-p.x,dy=(ce||J).y-p.y,d=Math.hypot(dx,dy)||1e-6;
     if(p.gran&&!p.cae)return this.noc.gran(p,dt);
-    const noc=this.noc,va=(x,y)=>{[x,y]=andar(p.x,p.y,x,y,.3);[x,y]=noc.valla(p.x,p.y,x,y);if(piso(x,y)!=='fuera'){p.x=x;p.y=y}};if(noc.cine&&!p.cae){p.vel=0;return true}p.baila=0;if(p.cae>0){p.tc-=dt;if(p.tc>0||p.muere)p.cae=Math.min(1,p.cae+dt*3.2);else if((p.cae-=dt*1.1)<=.02){p.cae=0;p.caza=1}p.vel=0;if(p.muere&&p.tc<1.2)p.hun=(1.2-p.tc)*.35;if(p.emx||p.emy){va(p.x+p.emx*dt,p.y+p.emy*dt);p.emx*=1-3*dt;p.emy*=1-3*dt}if(p.tc<0&&p.muere)p.fuera=1;return true}
+    const noc=this.noc,va=(x,y)=>{[x,y]=andar(p.x,p.y,x,y,.3);[x,y]=noc.valla(p.x,p.y,x,y);if(piso(x,y)!=='fuera'){p.x=x;p.y=y}};if(noc.cine&&!p.cae){p.vel=0;return true}p.baila=0;if(p.ata>0)p.ata=Math.max(0,p.ata-dt*1.5);if(p.cae>0){p.tc-=dt;if(p.tc>0||p.muere)p.cae=Math.min(1,p.cae+dt*(1.3+3*p.cae));else if((p.cae-=dt*.95)<=.02){p.cae=0;p.caza=1;if(p.zo!==6&&!p.gran&&Math.random()<.2)andarz(p,6)}p.vel=0;if(p.muere&&p.tc<1.2)p.hun=(1.2-p.tc)*.35;if(p.emx||p.emy){va(p.x+p.emx*dt,p.y+p.emy*dt);p.emx*=1-3*dt;p.emy*=1-3*dt}if(p.tc<0&&p.muere)p.fuera=1;return true}
     if(p.tam>0){p.tam-=dt;p.vel=0;va(p.x+p.emx*dt,p.y+p.emy*dt);p.emx*=1-4*dt;p.emy*=1-4*dt;return true}
     if(this.arm.baile(p)){p.baila=1;p.vel=0;p.caza=1;p.h+=Math.sin(this.t*1.3+p.k*50)*dt*1.4;return true}
     if(a&&!ce&&Math.abs(a.v)>3&&d<6){const c=Math.cos(a.h),s=Math.sin(a.h),f=-dx*c-dy*s,l=dx*s-dy*c;if(Math.abs(f)<a.L/2+.4&&Math.abs(l)<1.3){this.tumbar(p,c*a.v*.45-s*Math.sign(l)*2,s*a.v*.45+c*Math.sign(l)*2,true);this.arm.son.golpe(1);a.v*=.93;return true}}
-    const visible=!this.fin&&J.modo!=='volar'&&!J.sub&&!J.boca&&!this.c.adentro(),noche=this.c.cli.nz>.4,oye=(noche?52:20)+(a&&Math.abs(a.v)>4?12:0);if(ce||(visible&&d<oye))p.caza=1;else if(!visible||d>90)p.caza=0;if(!p.caza)return false;if(bl&&noc.pegar(p,bl,d,dt)){p.vel=0;return true}
-    const vc=p.vc*(noche?noc.niv?.v||1:.72);p.vel=lim(vc/1.35,.6,1.5);let vx=dx/d,vy=dy/d;for(const q of G.g){if(q===p||q.cae)continue;const ex=p.x-q.x,ey=p.y-q.y,l=ex*ex+ey*ey;if(l<.8&&l>1e-6){vx+=ex/l*.25;vy+=ey/l*.25}}
+    const visible=!this.fin&&J.modo!=='volar'&&!J.sub&&!J.boca&&!this.c.adentro(),noche=this.c.cli.nz>.4,oye=(noche?52:20)+(a&&Math.abs(a.v)>4?12:0);if(ce||(visible&&d<oye))p.caza=1;else if(!visible||d>90)p.caza=0;p.cer=p.caza?Math.max(0,Math.min(1,(3.4-d)/1.9)):0;if(!p.caza)return false;if(bl&&noc.pegar(p,bl,d,dt)){p.vel=0;if(!p.ata)p.ata=1;return true}
+    const vc=p.vc*(noche?noc.niv?.v||1:.72);p.vel=1;let vx=dx/d,vy=dy/d;for(const q of G.g){if(q===p||q.cae)continue;const ex=p.x-q.x,ey=p.y-q.y,l=ex*ex+ey*ey;if(l<.8&&l>1e-6){vx+=ex/l*.25;vy+=ey/l*.25}}
     const l=Math.hypot(vx,vy)||1,borde=cb?1.3:bl?.1:a?2.1:.85;p.h+=gir(Math.atan2(dy,dx)-p.h)*Math.min(1,5*dt);
-    if(d>borde){let x=p.x+vx/l*vc*dt,y=p.y+vy/l*vc*dt;[x,y]=andar(p.x,p.y,x,y,.3);[x,y]=G.esq(x,y);[x,y]=noc.valla(p.x,p.y,x,y);if(!(pared(x,y)&&!pared(p.x,p.y))&&piso(x,y)!=='fuera'){p.x=x;p.y=y}p.f+=vc*dt*3.6}else{p.vel=0;p.te-=dt;if(!ce&&p.te<0&&this.t>(this.gol||0)){p.te=1;this.gol=this.t+.45;this.herir(a?2:5)}}return true}
-  tumbar(p,x,y,muere){if(p.cae||(p.gran&&!muere))return;if(p.gran)this.noc.cayo(p);p.cae=.01;p.muere=muere;p.tc=muere?6:rz(2.4,3.8);p.emx=x;p.emy=y;if(muere){this.n++;this.panel(true)}}
+    if(d>borde){const av=vc*tranco(p,vc,dt)*dt;let x=p.x+vx/l*av,y=p.y+vy/l*av;[x,y]=andar(p.x,p.y,x,y,.3);[x,y]=G.esq(x,y);[x,y]=noc.valla(p.x,p.y,x,y);if(!(pared(x,y)&&!pared(p.x,p.y))&&piso(x,y)!=='fuera'){p.x=x;p.y=y}}else{p.vel=0;p.te-=dt;if(!ce&&p.te<0&&this.t>(this.gol||0)){p.te=1;this.gol=this.t+.45;p.ata=1;this.herir(a?2:5)}}return true}
+  tumbar(p,x,y,muere){if(p.cae||(p.gran&&!muere))return;if(p.gran)this.noc.cayo(p);p.cae=.01;p.ata=0;caida(p);p.muere=muere;p.tc=muere?6:rz(2.4,3.8);p.emx=x;p.emy=y;if(muere){this.n++;this.panel(true)}}
   decir(t){this.aviso=t;this.hasta=this.t+2.6;this.panel(true)}
   herir(k){if(this.fin||this.noc.esp)return;this.vida-=k;this.dano=1;if(this.vida<=0){this.vida=0;this.terminar(false)}}
   /** empujón: tira al piso lo que hay adelante, a menos de 2,5 m; después se levantan */

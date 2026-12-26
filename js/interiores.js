@@ -1,9 +1,9 @@
-// Interiores con puerta: Salón Azul, Cabildo, Catedral, Tortoni, Librería de Ávila, Colón, Cervantes, Casa Rosada, Güerrín, CCK, Luna Park y El Ateneo. Cada sala se muestra debajo de la ciudad, que mientras tanto se apaga.
+// Interiores con puerta: Salón Azul, Cabildo, Catedral, Tortoni, Librería de Ávila, Colón, Cervantes, Casa Rosada, Güerrín, CCK, Luna Park, El Ateneo y la Manzana de las Luces con sus túneles. Cada sala se muestra debajo de la ciudad, que mientras tanto se apaga.
 import * as T from 'three';
 import {Publico,Uniforme} from './publico.js';
 import {galeria,json,borde,choca,piso,alto} from './mundo.js';
 export const ZI=-60;
-const hip=Math.hypot,ENTRAR={congreso:'Entrar al Salón Azul',cabildo:'Entrar al Cabildo',catedral:'Entrar a la Catedral',tortoni:'Entrar al Tortoni',avila:'Entrar a la librería',colon:'Entrar al Teatro Colón',cervantes:'Entrar al Cervantes',rosada:'Entrar a la Casa Rosada',guerrin:'Entrar a Güerrín',cck:'Entrar al CCK',lunapark:'Entrar al Luna Park',ateneo:'Entrar al Ateneo'};
+const hip=Math.hypot,ENTRAR={congreso:'Entrar al Salón Azul',cabildo:'Entrar al Cabildo',catedral:'Entrar a la Catedral',tortoni:'Entrar al Tortoni',avila:'Entrar a la librería',colon:'Entrar al Teatro Colón',cervantes:'Entrar al Cervantes',rosada:'Entrar a la Casa Rosada',guerrin:'Entrar a Güerrín',cck:'Entrar al CCK',lunapark:'Entrar al Luna Park',ateneo:'Entrar al Ateneo',luces:'Entrar a la Manzana de las Luces'};
 // música de cada sala: pieza, lugar (hacia adentro, a la derecha), volumen y distancia a la que suena entera
 const SUENA={tortoni:['calle_bandoneon',29,1,.55,6],colon:['sala_canto',34,0,.95,14],cck:['sala_orquesta',40,0,.95,14],cervantes:['calle_guitarra',29,0,.35,8]};
 const ROL={granadero:['#1b2c66','#23356e'],guardia:['#23262c','#1c1e22'],mozo:['#f0eee8','#17181b'],librero:['#6b3a2a','#3a3d44'],musico:['#17181b','#141518'],cantante:['#7a1022','#5a0c1a'],acomodador:['#6a1a1e','#1c1d21'],pizzero:['#f4f2ec','#e6e4dc'],rojo:['#b01c1c','#b01c1c'],azul:['#1c3a9a','#1c3a9a'],arbitro:['#e8ecf2','#15161a']};
@@ -42,6 +42,10 @@ export class Interiores{
       for(const p of s.piso){const e=borde(p.f,x,y);if(!e.d&&s.piso.length>1)continue;if(!e.d||e.m<R){const l=e.m||1e-6,k=e.d?1:-1;x=e.qx+(x-e.qx)/l*k*(R+.001);y=e.qy+(y-e.qy)/l*k*(R+.001);hay=true}for(const h of p.h){const u=borde(h,x,y);if(u.d||u.m<R){const l=u.m||1e-6,k=u.d?-1:1;x=u.qx+(x-u.qx)/l*k*(R+.001);y=u.qy+(y-u.qy)/l*k*(R+.001);hay=true}}}if(!hay)return[x,y]}return null};
     for(const[a,b]of[[x,y],[x,y0],[x0,y]]){const q=sacar(a,b);if(q&&this.vale(...q))return q}return[x0,y0]}
   vale(x,y){const s=this.c.J.int;return s.piso.some(p=>borde(p.f,x,y).d&&!p.h.some(h=>borde(h,x,y).d))}
+  /** desnivel del piso en ese lugar y alto libre: [z, techo]. Sólo lo tienen las salas con escalera, como los túneles */
+  nivel(x,y){for(const q of this.c.J.int.nivel||[])if(borde(q.f,x,y).d){if(!q.o)return[q.z[0],q.t];const t=Math.max(0,Math.min(1,((x-q.o[0])*q.d[0]+(y-q.o[1])*q.d[1])/q.l));return[q.z[0]+(q.z[1]-q.z[0])*t,q.t]}return[0,99]}
+  /** cuánta luz general le llega a la gente: abajo, en los túneles, bastante menos */
+  luz(){const{J}=this.c,s=J.int;return s.nivel?s.luz*(1-.40*Math.min(1,Math.max(0,s.z-J.z)/3)):s.luz}
   /** para la cámara: adentro de las paredes y fuera de columnas */
   libre(x,y,R=.22){const s=this.c.J.int;let d=false;for(const m of s.muros){const e=borde(m,x,y);if(e.d&&e.m>=R)d=true}if(!d)return false;for(const a of s.altos){const e=borde(a,x,y);if(e.d||e.m<.12)return false}return true}
   /** los dos boxeadores giran por el ring y se cruzan golpes por turno */

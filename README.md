@@ -8,7 +8,7 @@ Necesita un navegador actual (Chrome, Edge, Firefox o Safari) y, de ser posible,
 
 Se puede entrar a la galería del Palacio Barolo (Avenida de Mayo 1370) y cruzarla hasta Hipólito Yrigoyen. En el mapa figura como «Galería del Barolo».
 
-También se entra, con F en la puerta, al Salón Azul del Congreso, al Cabildo, a la Catedral, al Café Tortoni, a la Librería de Ávila, al Teatro Colón, al Cervantes, a la Casa Rosada, a Güerrín, al CCK, al Luna Park y a El Ateneo Grand Splendid. Los marca un cono amarillo. En los teatros se puede ocupar una butaca libre.
+También se entra, con F en la puerta, al Salón Azul del Congreso, al Cabildo, a la Catedral, al Café Tortoni, a la Librería de Ávila, al Teatro Colón, al Cervantes, a la Casa Rosada, a Güerrín, al CCK, al Luna Park, a El Ateneo Grand Splendid y a la Manzana de las Luces, donde se baja a los túneles. Los marca un cono amarillo. En los teatros se puede ocupar una butaca libre.
 
 Tiene más de 120 edificios notables y unos 8.500 negocios con su nombre o su rubro, según OpenStreetMap y los relevamientos de la Ciudad.
 
@@ -22,7 +22,7 @@ Adentro de los edificios hay cosas para hacer: pelear en el Luna Park, tocar el 
 
 ## Modos
 
-- **[Zombies](https://estoesunagrabacion-wq.github.io/buenos-aires-3d/?modo=zombies)**: una historia de cuatro noches. Hay que defender un refugio por noche y llegar a un remolcador en Puerto Madero. Hay quince armas, casi todas escondidas en edificios reales: el sable en la Catedral, los guantes en el Luna Park, el bandoneón en la Confitería Ideal, la AK-47 en la Aduana. En el subte y en las galerías se recupera la salud. También se puede jugar sin fin.
+- **[Zombies](https://estoesunagrabacion-wq.github.io/buenos-aires-3d/?modo=zombies)**: una historia de cuatro noches. Hay que defender un refugio por noche y llegar a un remolcador en Puerto Madero. Hay quince armas, casi todas escondidas en edificios reales: el sable en la Catedral, los guantes en el Luna Park, el bandoneón en la Confitería Ideal, la AK-47 en la Aduana. En el subte y en las galerías se recupera la salud. También se puede jugar sin fin, y sacarles la sangre desde la ventana de modos.
 - **[Extraterrestres](https://estoesunagrabacion-wq.github.io/buenos-aires-3d/?modo=marcianos)**: son amistosos y perdieron ocho cristales en edificios famosos; cada uno cuenta algo. Hay navecitas para volar por la ciudad y cuatro carreras con aros, récords y fantasma.
 
 ## Controles

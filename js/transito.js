@@ -1,4 +1,5 @@
 // Tránsito por carriles y semáforos, y peatones por las veredas.
+import {tranco} from './zombies.js';
 import * as T from 'three';
 import {Muestras,alto,altoC,LLUVIA} from './mundo.js';
 import {Cuerpos,ELENCO} from './gente.js';
@@ -62,9 +63,9 @@ export class Gente{
   en(r,s){s=(s%r.l+r.l)%r.l;let a=0,b=r.L.length-1;while(b-a>1){const m=a+b>>1;r.L[m]<=s?a=m:b=m}const t=(s-r.L[a])/(r.L[b]-r.L[a]||1),p=r.q[a],q=r.q[b];return[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t,Math.atan2(q[1]-p[1],q[0]-p[0])]}
   act(dt,x,y,R,autos){const g=this.g;this.x=x;this.y=y;this.t=(this.t||0)+dt;for(let i=g.length-1;i>=0;i--)if(g[i].fuera||Math.hypot(g[i].x-x,g[i].y-y)>R+20)g.splice(i,1);
     for(let v=0;v<3&&g.length<this.max;v++){const c=this.r.filter(r=>Math.hypot(r.x-x,r.y-y)<R+70+r.l*.12);if(!c.length)break;const r=rnd(c),s=Math.random()*r.l,[a,b,h]=this.en(r,s),d=Math.hypot(a-x,b-y);if(d>R||d<(this.cerca||0)||(d<22&&this.lleno))continue;g.push({r,s,d:Math.random()<.5?1:-1,v:1+Math.random()*.6,o:(Math.random()-.5)*1.7*r.an,x:a,y:b,h,f:Math.random()*6,ex:0,ey:0,...(this.viste?.(a,b)||vestir())});this.ajuste?.(g.at(-1));this.sk&&this.sk(g.at(-1))}this.lleno=g.length>=this.max*.8;
-    for(const p of g){if(this.mover&&(p.vel=1,this.mover(p,dt))){p.suelto=1;continue}if(p.suelto){const[a,b]=this.en(p.r,p.s);p.suelto=0;p.ex=p.x-a+Math.sin(p.h)*0;p.ey=p.y-b}p.s+=p.d*p.v*dt;let[a,b,h]=this.en(p.r,p.s);a-=Math.sin(h)*p.o;b+=Math.cos(h)*p.o;
+    for(const p of g){if(this.mover&&(p.vel=1,this.mover(p,dt))){p.suelto=1;continue}if(p.suelto){const[a,b]=this.en(p.r,p.s);p.suelto=0;p.ex=p.x-a+Math.sin(p.h)*0;p.ey=p.y-b}p.s+=p.d*p.v*dt*(p.zo?tranco(p,p.v,dt):1);let[a,b,h]=this.en(p.r,p.s);a-=Math.sin(h)*p.o;b+=Math.cos(h)*p.o;
       for(const c of autos){const dx=p.x-c.x,dy=p.y-c.y,l=Math.hypot(dx,dy);if(l<3.4&&Math.abs(c.v||0)<(this.mover?2.6:99)){const f=(3.4-l)*7*dt/(l||1);p.ex+=dx*f;p.ey+=dy*f}} // se corren si un auto sube a la vereda
-      p.ex*=1-.9*dt;p.ey*=1-.9*dt;a+=p.ex;b+=p.ey;[a,b]=this.esq(a,b);let t=p.d>0?h:h+Math.PI,dd=Math.atan2(Math.sin(t-p.h),Math.cos(t-p.h));p.h+=dd*Math.min(1,6*dt);p.x=a;p.y=b;p.f+=p.v*dt*4.4}}
+      p.ex*=1-.9*dt;p.ey*=1-.9*dt;a+=p.ex;b+=p.ey;[a,b]=this.esq(a,b);let t=p.d>0?h:h+Math.PI,dd=Math.atan2(Math.sin(t-p.h),Math.cos(t-p.h));p.h+=dd*Math.min(1,6*dt);p.x=a;p.y=b;if(!p.zo)p.f+=p.v*dt*4.4}}
   nivel(p){const d=Math.hypot(p.x-this.x,p.y-this.y)/this.det;return d<7?0:d<24?1:2}
   dibujar(yo,sub){const c=this.cu;c.ini();c.ll=sub?0:LLUVIA.value;if(yo){conSaco(yo);c.poner(yo,yo.z,yo.paso,this.t,0)}if(!sub){for(const p of this.g){const a=alto(p.x,p.y);p.zs=p.zs===undefined?a:p.zs+(a-p.zs)*.3;c.poner(p,p.zs-(p.hun||0)+(p.sk?.112:0),p.sk?0:p.vel??1,this.t,this.nivel(p))}let n=0;if(!this.sinFijos)for(const p of this.fijos){const dx=p.x-this.x,dy=p.y-this.y;if(dx*dx+dy*dy<4900&&n<44&&(p.k*977)%1<(this.asis??1)){c.poner(p,p.z,0,this.t,this.nivel(p));n++}}for(const p of this.extra||[])c.poner(p,p.z,p.vel,this.t,this.nivel(p));for(const p of this.calle||[])c.poner(p,p.z,p.vel,this.t,this.nivel(p))}for(const p of this.subte||[])if(Math.hypot(p.x-this.x,p.y-this.y)<62)c.poner(p,p.z,p.vel||0,this.t,this.nivel(p));for(const p of this.sala||[])if(!p.oculto)c.poner(p,p.z,p.vel||0,this.t,this.nivel(p));for(const p of this.hist||[])if(Math.hypot(p.x-this.x,p.y-this.y)<70&&!p.oculto)c.poner(p,p.z,p.vel||0,this.t,this.nivel(p));if(!sub)for(const p of this.mas||[]){const dx=p.x-this.x,dy=p.y-this.y;if(dx*dx+dy*dy<14400)c.poner(p,p.z,p.vel||0,this.t,this.nivel(p))}c.fin()}
 }
