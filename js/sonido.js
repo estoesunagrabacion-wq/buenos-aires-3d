@@ -63,7 +63,7 @@ export class Sonidos{
   bocina(q){if(!q||this.t<(this.tb||0))return;this.tb=this.t+.35;if(q.t==='bici')this.corto('timbre',{v:.6});else if(q.alas)this.corto('saludo5',{v:.6,r:1.5});else this.corto(q.t==='colectivo'?'bocina3':q.t==='moto'?'bocina2':'bocina0',{v:.75,r:q.t==='moto'?1.12:1})}
 
   // --- Cada cuadro
-  act(dt,e){this.t+=dt;if(!this.a||!this.ix)return;const{J,auto,modo,cli,tr,gente,trenes,ve}=e;this.ox=J.x;this.oy=J.y;this.oz=J.z;this.og=e.gui;const zo=modo.m==='zombies',ma=modo.m==='marcianos',den=J.sub||!!J.gal||!!J.mir,llu=cli.a.llu||0;
+  act(dt,e){this.t+=dt;if(!this.a||!this.ix)return;const{J,auto,modo,cli,tr,gente,subt,ve}=e;this.ox=J.x;this.oy=J.y;this.oz=J.z;this.og=e.gui;const zo=modo.m==='zombies',ma=modo.m==='marcianos',den=J.sub||!!J.gal||!!J.mir,llu=cli.a.llu||0;
     this.pasos(dt,e,llu);this.propio(dt,e);if(zo&&!this.bq){this.bq=1;this.traer('bandoneon').then(b=>{this.ban=b})}
     if(cli.rayo>.9)this.refu=1;
     if((this.lento+=dt)<.1)return;const D=this.lento;this.lento=0;this.musica(e);if(this.ve<=0){if(!this.mudo){this.mudo=1;for(const k in this.bu)if(this.bu[k].s)this.amb(k,0);this.voces([],0)}return}this.mudo=0;
@@ -81,7 +81,7 @@ export class Sonidos{
       if(!zo&&q.quieto>3.5&&this.t>(q.bo||0)&&Math.hypot(q.x-J.x,q.y-J.y)<14&&((J.x-q.x)*Math.cos(q.h)+(J.y-q.y)*Math.sin(q.h))>0&&Math.abs((J.y-q.y)*Math.cos(q.h)-(J.x-q.x)*Math.sin(q.h))<2.4){q.bo=this.t+rz(3,8);this.corto(b?'bocina3':'bocina'+(Math.random()*3|0),{x:q.x,y:q.y,ref:7,v:.8,r:q.tim})}}
     if(ma&&!J.sub){for(const n of ve.vol)L.push({id:n,n:'nave',x:n.x,y:n.y,z:n.z,ref:9,v:.42,r:.85+(n.f*7%5)*.07+Math.hypot(n.vx,n.vy)/70});for(const n of modo.nv||[])L.push({id:n,n:'nave',x:n.x,y:n.y,z:n.z,ref:11,v:.55,r:.55+(n.f%.3)});if(modo.madre)L.push({id:modo.madre,n:'nave',x:-2,y:553,z:120,ref:60,v:.8,r:.28})}
     this.voces(L,this.tac?4:7);
-    let tv=0,tl=1;if(J.sub)trenes.forEach((g,i)=>{const u=g.userData,f=u?.f;if(f===undefined||!g.visible){this['f'+i]=null;return}const v=f<7?1-f/7:f>21&&f<28?(f-21)/7:0,d=Math.hypot(g.position.x-J.x,g.position.z+J.y),k=1/(1+d/26);if(v*k>tv){tv=v*k;tl=.5+.65*v}const a=this['f'+i];if(a!=null&&a<f){const en=(t,n,o)=>{if(a<t&&f>=t)this.corto(n,{x:J.x+(g.position.x-J.x)*.2,y:J.y+(-g.position.z-J.y)*.2,ref:9,eco:1,...o})};en(6.8,'soplido',{v:.8});en(7.5,'puertas',{v:.8});en(18.4,'chicharra',{v:.7});en(19.7,'puertas',{v:.8})}this['f'+i]=f});this.amb('tren',Math.min(.75,tv*.95),tl,this.sec,.15);
+    let tv=0,tl=1;if(J.sub)subt.via.forEach(g=>{const den=J.tren?.tr===g,c=g.co.reduce((m,c)=>Math.hypot(c.x-J.x,c.y-J.y)<Math.hypot(m.x-J.x,m.y-J.y)?c:m),d=Math.hypot(c.x-J.x,c.y-J.y),v=g.v/14,k=den?.8:1/(1+(d/20)**2)*(Math.abs(c.sz-J.sz)>2?.3:1);if(v*k>tv){tv=v*k;tl=.5+.65*v}const u=g.so||={},en=(q,n,o)=>{if(q&&!u[n+o.i]&&u.l&&d<70)this.corto(n,{x:J.x+(c.x-J.x)*.3,y:J.y+(c.y-J.y)*.3,ref:9,eco:1,v:o.v*(Math.abs(c.sz-J.sz)>2?.3:1)});u[n+o.i]=q};en(g.q>=0,'soplido',{v:.8,i:0});en(g.ab>.05,'puertas',{v:.8,i:0});en(g.q>=0&&g.rt<4.4,'chicharra',{v:.7,i:0});en(g.q>=0&&g.rt<2.4,'puertas',{v:.8,i:1});u.l=1});this.amb('tren',Math.min(.75,tv*.95),tl,this.sec,.15);
     this.sueltos(D,e,{dia,zo,ma,den,llu,car,lej,pm})}
   /** pájaros, bocinas lejanas, campanas, truenos, saludos */
   sueltos(D,e,o){const{J,cli,modo,gente,lugares}=e,{dia,zo,ma,den,llu}=o,T=this.tm,rl=(r)=>{const w=rz(0,TAU);return{x:J.x+Math.cos(w)*r,y:J.y+Math.sin(w)*r}},toca=(k,a,b)=>{if((T[k]-=D)<0){T[k]=rz(a,b);return true}return false};
