@@ -135,5 +135,5 @@ const V=new T.Vector3();
 const SALIDAS=[[-344,-79,-300,-79],[752,28,865,32],[888,26,865,32],[-905,-104,-1015,-124],[-2,455,-2,553]];
 /** ropa azul para los agentes: figuras de prendas lisas */
 const AZUL=new T.Color('#1a2748').multiplyScalar(2),NEG=new T.Color('#5a5e6a');
-let FIG=null;const UNIFORME=r=>{const F=r.c.gente.cu.J.f;FIG||=F.map((f,i)=>[f,i]).filter(([f])=>f.top==='gris'&&!/m[56]/.test(f.n)&&!(f.edad>.6)).map(q=>q[1]);const i=FIG.length?rnd(FIG):0;return{fig:i,m:F[i].m,ropa:AZUL,pant:NEG,ag:9,f:0,par:null}};
+let FIG=null;const UNIFORME=r=>{const F=r.c.gente.cu.J.f;FIG||=F.map((f,i)=>[f,i]).filter(([f])=>f.lisa&&!/m2/.test(f.n)).map(q=>q[1]);const i=FIG.length?rnd(FIG):0;return{fig:i,m:F[i].m,ropa:AZUL,pant:NEG,ag:9,f:0,par:null}};
 const densa=p=>{const o=[p[0]];for(let i=1;i<p.length;i++){const d=hip(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]),n=Math.max(1,Math.ceil(d/3));for(let j=1;j<=n;j++)o.push([p[i-1][0]+(p[i][0]-p[i-1][0])*j/n,p[i-1][1]+(p[i][1]-p[i-1][1])*j/n])}return o};

@@ -12,6 +12,10 @@ También se entra, con F en la puerta, al Salón Azul del Congreso, al Cabildo, 
 
 Tiene más de 120 edificios notables y unos 8.500 negocios con su nombre o su rubro, según OpenStreetMap y los relevamientos de la Ciudad.
 
+Cada edificio común tiene la época, la altura y la cantidad de pisos que le corresponden, según el relevamiento de patrimonio y el de usos del suelo de la Ciudad. Los de antes de 1942 son academicistas, art déco o de los años treinta; los posteriores, racionalistas, de oficinas o de vidrio.
+
+Hay treinta peatones distintos, que miran al que pasa, conversan en la vereda y gesticulan. Con lluvia abren el paraguas o se apuran, y el asfalto refleja las vidrieras, los carteles y los faros.
+
 En la calle hay vendedores, parrillas en la Costanera Sur, músicos, gente en skate, perros y palomas, Metrobus en el Bajo y en la 9 de Julio, y la cantidad de gente cambia según la hora y el día.
 
 Hay treinta locales a los que se entra caminando, sin tocar nada. Librerías: Hernández, Losada, Edipo, Dickens, Sudeste, Aquilea, Guadalquivir, De la Mancha, Casares, Lucas, Zivals y Los Siete Pilares, más La Revistería Comics. Bares: Celta, Florida Garden, La Giralda, Los 36 Billares, La Academia, La Ópera, Los Galgos y el Bár-Baro. Pizzerías: La Continental y El Cuartito. Y también la heladería Cadore, el Centro Cultural Rojas, el Centro Cultural de la Cooperación, el teatro El Picadero, el Instituto Goethe, el Banco Provincia, el hall del Metropolitan y los cines Cacodelphia y Cosmos. Lo de adentro es una interpretación.

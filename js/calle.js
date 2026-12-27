@@ -1,7 +1,7 @@
 // Vida en la calle: palomas y gaviotas, perros con sus dueños, vendedores, músicos, público de los teatros y una ciudad que cambia según la hora y el día.
 import * as T from 'three';
 import {alto,choca,tierra,agregarPoste,quitarPoste} from './mundo.js';
-import {vestir,ELEGANTE} from './transito.js';
+import {vestir,ELEGANTE,ABRIGO} from './transito.js';
 import {plata} from './partida.js';
 const TAU=Math.PI*2,hip=Math.hypot,rz=(a,b)=>a+Math.random()*(b-a),rnd=a=>a[Math.random()*a.length|0],lim=(v,a,b)=>Math.max(a,Math.min(b,v)),ang=a=>Math.atan2(Math.sin(a),Math.cos(a)),UP=new T.Vector3(0,1,0);
 export const DIAS=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
@@ -108,13 +108,13 @@ else if(aX.y>2.5)transformed.xy=gira(transformed.xy,vec2(.19,.43),-iA.z);`)};
     this.m=new T.Matrix4();this.v=new T.Vector3();this.w=new T.Vector3();this.r=new T.Quaternion();this.r2=new T.Quaternion();c.gente.viste=(x,y)=>this.viste(x,y);
     // gente en skate: por las veredas anchas, sobre todo en Puerto Madero y la Costanera
     const ta=new Obra();ta.caja('#ffffff',.62,.018,.20,0,.105,0).caja('#ffffff',.12,.018,.20,.355,.128,0,[0,0,.38]).caja('#ffffff',.12,.018,.20,-.355,.128,0,[0,0,-.38]);for(const a of[-.22,.22]){ta.caja('#6d7074',.05,.035,.15,a,.075,0);for(const b of[-.085,.085])ta.cil('#e8dfc8',.03,.03,.035,a,.032,b,10,[Math.PI/2,0,0])}this.tabl=new T.InstancedMesh(ta.fin(),M,16);this.tabl.frustumCulled=false;this.tabl.castShadow=true;this.tabl.setColorAt(0,new T.Color(1,1,1));this.tabl.count=0;e.add(this.tabl);
-    c.gente.sk=p=>{if(this.c.modo.juega||p.ag===2&&p.fig===undefined)return;const z=this.zona(p.x,p.y),h=this.c.cli.h;if(h<8||h>22||(this.c.cli.a.llu||0)>.2)return;const F=c.gente.cu.J.f[p.fig];if(!F||!/^(h[12359]|m1|m2|m10)$/.test(F.n))return;if(Math.random()<(z==='madero'?.2:.04)&&this.c.gente.g.filter(q=>q.sk).length<(z==='madero'?6:2)){p.sk=1+Math.random()*5|0;p.v=3.4+Math.random()*1.6;p.o*=.4;p.ag=9}}}
+    c.gente.sk=p=>{if(this.c.modo.juega||p.ag===2&&p.fig===undefined)return;const z=this.zona(p.x,p.y),h=this.c.cli.h;if(h<8||h>22||(this.c.cli.a.llu||0)>.2)return;const F=c.gente.cu.J.f[p.fig];if(!F||!/^(h[1259]|h12|h15|m1|m2|m10|m15)$/.test(F.n))return;if(Math.random()<(z==='madero'?.2:.04)&&this.c.gente.g.filter(q=>q.sk).length<(z==='madero'?6:2)){p.sk=1+Math.random()*5|0;p.v=3.4+Math.random()*1.6;p.o*=.4;p.ag=9}}}
 
   // --- La hora y el día
   get tipo(){return this.dia<5?0:this.dia-4}
   poner(d){this.dia=(d+7)%7;this.c.memo('ba3d-dia',this.dia);this.salto=1}
   zona(x,y){return x>1130?'madero':Math.abs(y-560)<62&&x<420?'corrientes':x>230&&y>-30?'centro':'barrio'}
-  viste(x,y){const h=this.c.cli.h;if(this.c.modo.juega)return null;const z=this.zona(x,y),of=this.tipo===0&&h>7&&h<19.6&&(z==='centro'?.55:z==='madero'?.4:.14);if(of&&Math.random()<of)return vestir(false,ELEGANTE);if(z==='corrientes'&&h>19&&Math.random()<.3)return vestir(false,ELEGANTE);return null}
+  viste(x,y){const h=this.c.cli.h;if(this.c.modo.juega)return null;if((this.c.cli.a.llu||0)>.25&&Math.random()<.75)return vestir(false,ABRIGO);const z=this.zona(x,y),of=this.tipo===0&&h>7&&h<19.6&&(z==='centro'?.55:z==='madero'?.4:.14);if(of&&Math.random()<of)return vestir(false,ELEGANTE);if(z==='corrientes'&&h>19&&Math.random()<.3)return vestir(false,ELEGANTE);return null}
   hora(dt){const{cli,J,gente:G,tr}=this.c;if((this.tt-=dt)>0&&!this.salto)return;this.tt=.5;const h=cli.h,dh=Math.abs(h-this.ha);if(cli.pasa&&this.ha>23&&h<1)this.poner(this.dia+1);const salta=this.salto||(dh>.4&&dh<23.6);this.salto=0;this.ha=h;const ti=this.tipo,llu=1-.4*(cli.a.llu||0);
     this.f.g=curva(GENTE[this.zona(J.x,J.y)][ti],h)*llu;this.f.a=curva(AUTOS[ti],h);this.f.t=curva(FUNCION[ti],h)*(this.dia<3?.7:1);G.asis=lim(curva(GENTE[this.zona(J.x,J.y)][ti],h)*1.15,.04,1);
     G.max=Math.max(3,Math.round(this.c.maxg*Math.min(1.12,this.f.g)));tr.max=Math.max(5,Math.round(this.c.maxa*this.f.a));

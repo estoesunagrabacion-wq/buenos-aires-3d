@@ -7,7 +7,7 @@ import {Box,Piano} from './acto.js';
 const hip=Math.hypot,lim=(v,a,b)=>Math.max(a,Math.min(b,v)),rnd=a=>a[Math.random()*a.length|0];
 const reloj=s=>{s=Math.max(0,Math.ceil(s));return`${s/60|0}:${String(s%60).padStart(2,'0')}`};
 /** personajes inventados: nombre, figura y colores */
-const GENTE={beba:{n:'Beba Lamas',f:'m8',ropa:'#8a3a52'},cacho:{n:'Don Cacho Bonfanti',f:'h4',cp:'#b9b6b0',ropa:'#f1efe8'},toro:{n:'«Toro» Ledesma',f:'h10',ropa:'#5a6b8c',pant:'#8c8c92'},delfina:{n:'Delfina Arce',f:'m9',cp:'#c9c5bd',ropa:'#5a2a6e'},ulises:{n:'Ulises Ferro',f:'h6',ropa:'#c8d0dc'},baigorri:{n:'Baigorri',f:'h3',cp:'#5b5650',ropa:'#3a1f2a'},amadeo:{n:'Amadeo Quiroga',f:'h7',ropa:'#a8a8a8'}};
+const GENTE={beba:{n:'Beba Lamas',f:'m8',ropa:'#8a3a52'},cacho:{n:'Don Cacho Bonfanti',f:'h14',cp:'#b9b6b0',ropa:'#f1efe8'},toro:{n:'«Toro» Ledesma',f:'h10',ropa:'#5a6b8c',pant:'#8c8c92'},delfina:{n:'Delfina Arce',f:'m9',cp:'#c9c5bd',ropa:'#5a2a6e'},ulises:{n:'Ulises Ferro',f:'h6',ropa:'#c8d0dc'},baigorri:{n:'Baigorri',f:'h3',cp:'#5b5650',ropa:'#3a1f2a'},amadeo:{n:'Amadeo Quiroga',f:'h7',ropa:'#a8a8a8'}};
 const NOM=Object.fromEntries(Object.entries(GENTE).map(([k,g])=>[k,g.n]));
 const PIBE={id:'pibe',n:'Nahuel Sosa',a:'el Pibe de Ledesma',vi:104,fu:9,rit:1.35,avi:.42,gua:.34,pre:0,x:'El pupilo del Toro. Todavía avisa los golpes, pero no se cansa.',col:'#1f6a5a'};
 
