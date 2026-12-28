@@ -13,6 +13,10 @@ export const GALERIA={value:[0,1,2,3].map(i=>i%2?new T.Vector4(0,1,1,1):new T.Ve
 /** compensa adentro lo que la cámara abre de noche */
 export const ADENTRO={value:1};
 export const DIA={value:new T.Vector3(1,1,1)};
+/** zona sin luz (x, y, radio, cuánto): apaga ventanas, carteles y faroles de una cuadra. Va en el sombreador de todos los materiales, sin costo cuando no hay corte */
+export const APAGON={x:0,y:0,z:0,w:0};
+{const L=T.ShaderLib.physical;L.uniforms.uApa={value:APAGON};L.fragmentShader='uniform vec4 uApa;\n'+L.fragmentShader.replace('#include <aomap_fragment>',`if(uApa.w>0.){vec3 wA=cameraPosition+(vec4(-vViewPosition,0.)*viewMatrix).xyz;totalEmissiveRadiance*=1.-uApa.w*smoothstep(uApa.z,uApa.z*.88,length(vec2(wA.x-uApa.x,-wA.z-uApa.y)));}
+#include <aomap_fragment>`)}
 export const NOCHE={value:0},MOJADO={value:0},LLUVIA={value:0},TIEMPO={value:0};
 let HD=false;export const definicion=v=>HD=v;
 const tex=new Map(),tl=new T.TextureLoader();

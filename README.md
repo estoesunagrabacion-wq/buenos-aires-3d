@@ -31,6 +31,10 @@ Adentro de los edificios hay cosas para hacer: pelear en el Luna Park, tocar el 
 - **[Zombies](https://estoesunagrabacion-wq.github.io/buenos-aires-3d/?modo=zombies)**: una historia de cuatro noches. Hay que defender un refugio por noche y llegar a un remolcador en Puerto Madero. Hay quince armas, casi todas escondidas en edificios reales: el sable en la Catedral, los guantes en el Luna Park, el bandoneón en la Confitería Ideal, la AK-47 en la Aduana. En el subte y en las galerías se recupera la salud. También se puede jugar sin fin, y sacarles la sangre desde la ventana de modos.
 - **[Extraterrestres](https://estoesunagrabacion-wq.github.io/buenos-aires-3d/?modo=marcianos)**: son amistosos y perdieron ocho cristales en edificios famosos; cada uno cuenta algo. Hay navecitas para volar por la ciudad y cuatro carreras con aros, récords y fantasma.
 
+## Cosas que pasan
+
+Mientras se camina o se maneja aparecen sucesos al azar: obras, cortes de calle, choques y discusiones, grúas, caños rotos, cortes de luz, un carterista, un perro escapado, turistas perdidos, festejos, murgas, filmaciones, casamientos. Son veinte; en muchos se puede participar con **F**. Los puntos naranjas del mapa chico marcan los cercanos, y con **J** se elige si hay pocos, muchos o ninguno.
+
 ## Controles
 
 - **WASD** o flechas: moverse o manejar. **Mouse**: cámara. **F**: subir o bajar de autos, bicicletas, motos y navecitas, y del subte; con el tren en marcha, pasa a la próxima estación. **V**: volar.

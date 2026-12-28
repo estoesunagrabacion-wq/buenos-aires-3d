@@ -1,6 +1,6 @@
 // La ciudad reacciona: semáforos que cambian, peatones que se asustan o protestan, policía, y taxis y colectivos como pasajero.
 import * as T from 'three';
-import {alto,altoC,choca,sacar,andar,piso,tierra,desnivel} from './mundo.js';
+import {APAGON,alto,altoC,choca,sacar,andar,piso,tierra,desnivel} from './mundo.js';
 import {matrizAuto,LARGO} from './transito.js';
 import {plata,lejos} from './partida.js';
 const TAU=Math.PI*2,hip=Math.hypot,ang=a=>Math.atan2(Math.sin(a),Math.cos(a)),lim=(v,a,b)=>Math.max(a,Math.min(b,v)),rnd=a=>a[Math.random()*a.length|0],rz=(a,b)=>a+Math.random()*(b-a);
@@ -20,7 +20,7 @@ export class Reaccion{
   luces(S){this.S=S;const g=new T.CircleGeometry(.108,18),m=new T.MeshBasicMaterial({color:0xffffff,side:T.DoubleSide});this.lu=new T.InstancedMesh(g,m,260);this.lu.count=0;this.lu.frustumCulled=false;this.lu.setColorAt(0,new T.Color(1,1,1));this.c.escena.add(this.lu);this.col=[new T.Color(.0,1.15,.30),new T.Color(1.7,.62,.0),new T.Color(1.5,.012,.004)]}
   /** 0 verde, 1 amarillo, 2 rojo; ns: mano de norte a sur */
   fase(ns){const f=this.c.tr.t%(2*VERDE);return ns?f<VERDE-3?0:f<VERDE?1:2:f<VERDE?2:f<2*VERDE-3?0:1}
-  dibLuces(){const{J}=this.c,L=this.lu,M=new T.Matrix4(),q=new T.Quaternion(),U=new T.Vector3(1,1,1),v=new T.Vector3(),UP=new T.Vector3(0,1,0);let n=0;for(const[x,y,z,h,,ns]of this.S){if(n>=258)break;if(Math.abs(x-J.x)>190||Math.abs(y-J.y)>190)continue;const f=this.fase(ns),c=Math.cos(h),s=Math.sin(h);
+  dibLuces(){const{J}=this.c,L=this.lu,M=new T.Matrix4(),q=new T.Quaternion(),U=new T.Vector3(1,1,1),v=new T.Vector3(),UP=new T.Vector3(0,1,0);let n=0;for(const[x,y,z,h,,ns]of this.S){if(n>=258)break;if(Math.abs(x-J.x)>190||Math.abs(y-J.y)>190||(this.apag&&hip(x-this.apag.x,y-this.apag.y)<this.apag.R)||(APAGON.w>.5&&hip(x-APAGON.x,y-APAGON.y)<APAGON.z))continue;const f=this.fase(ns),c=Math.cos(h),s=Math.sin(h);
       // el círculo mira a +z propio; en la ciudad eso es hacia los que vienen
       for(const[a,b]of[[0,2.6],[3.5,4.75]]){v.set(x+c*a-s*.292,z+b+.17+f*.3,-(y+s*a+c*.292));q.setFromAxisAngle(UP,h+Math.PI);L.setMatrixAt(n,M.compose(v,q,U));L.setColorAt(n++,this.col[f])}}
     L.count=n;L.visible=n>0&&!J.sub&&!J.int;L.instanceMatrix.needsUpdate=L.instanceColor.needsUpdate=true}

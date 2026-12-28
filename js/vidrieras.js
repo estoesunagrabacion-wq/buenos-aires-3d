@@ -1,6 +1,6 @@
 // De noche, cada vidriera derrama su luz sobre la vereda; con lluvia, salpicaduras en el piso y el agua que levantan los autos.
 import * as T from 'three';
-import {NOCHE,MOJADO,LLUVIA,desnivel} from './mundo.js';
+import {APAGON,NOCHE,MOJADO,LLUVIA,desnivel} from './mundo.js';
 const TONO={lo_cafe:[1,.70,.40,1],lo_tienda:[1,.93,.82,1],lo_kiosco:[1,.88,.60,.9],lo_hotel:[1,.74,.46,.95],lo_libros:[1,.80,.54,.95],lo_banco:[.80,.90,1,.9],lo_salud:[.86,1,.92,1.05],pb_moderna:[1,.93,.82,.85],pb_hall:[1,.78,.50,.65],pb_vidriera:[1,.82,.56,.75],pb_local_ac:[1,.86,.64,.8],pb_arco:[1,.80,.54,.6],bo_pb:[1,.74,.46,.9],lo_alto:[1,.93,.82,.45]};
 export class Vidrieras{
   constructor(esc,fa,max=260){this.fa=fa;this.max=max;const g=new T.PlaneGeometry(1,1).rotateX(-Math.PI/2).translate(0,0,.5);
@@ -13,7 +13,7 @@ export class Vidrieras{
     this.go=pts(150,{size:.055,opacity:.55});this.ru=pts(260,{size:.85,opacity:.13})}
   /** afuera: si se está en la calle; hz: color del horizonte */
   act(dt,J,cam,autos,afuera,hz){const n=NOCHE.value,L=this.fa.L,v=afuera&&n>.03;this.m.visible=v;
-    if(v&&(this.L!==L||Math.hypot(cam.x-this.x,-cam.z-this.y)>5)){this.L=L;this.x=cam.x;this.y=-cam.z;let k=0;const q=this.fa.q.m;for(const p of L){const c=TONO[q[p.m].n];if(!c||k>=this.max)continue;const w=Math.hypot(p.M[0],p.M[2])*q[p.m].W+1.1,D=3.5,z=desnivel(p.x+p.nx*1.6,p.y+p.ny*1.6)+.185;if(Math.abs(p.M[13]-z)>(c[3]<.5?5.5:1.6))continue;
+    if(v&&(this.L!==L||Math.hypot(cam.x-this.x,-cam.z-this.y)>5)){this.L=L;this.x=cam.x;this.y=-cam.z;let k=0;const q=this.fa.q.m;for(const p of L){const c=TONO[q[p.m].n];if(!c||k>=this.max)continue;const w=Math.hypot(p.M[0],p.M[2])*q[p.m].W+1.1,D=3.5,z=desnivel(p.x+p.nx*1.6,p.y+p.ny*1.6)+.185;if(Math.abs(p.M[13]-z)>(c[3]<.5?5.5:1.6)||(APAGON.w>.5&&Math.hypot(p.x-APAGON.x,p.y-APAGON.y)<APAGON.z))continue;
         this.M.set(-p.ny*w,0,p.nx*D,p.x+p.nx*.05,0,1,0,z,-p.nx*w,0,-p.ny*D,-(p.y+p.ny*.05),0,0,0,1);this.m.setMatrixAt(k,this.M);this.m.setColorAt(k++,this.C.setRGB(c[0]*c[3],c[1]*c[3],c[2]*c[3]))}this.m.count=k;this.m.instanceMatrix.needsUpdate=this.m.instanceColor.needsUpdate=true}
     const ll=afuera?LLUVIA.value:0,mo=afuera?MOJADO.value:0;this.go.visible=ll>.05;this.ru.visible=mo>.3;
     if(this.go.visible){const P=this.go.geometry.attributes.position,a=P.array;this.go.material.color.copy(hz).multiplyScalar(1.5).addScalar(.10+.25*n);const m=Math.min(this.go.N,this.go.N*ll|0);for(let i=0;i<this.go.N;i++){let e=this.go.e[i];if(i>=m){a[i*3+1]=-1e4;continue}if(!e||(e.t-=dt)<0){const w=Math.random()*6.283,r=1.2+9*Math.sqrt(Math.random()),x=cam.x+Math.cos(w)*r,y=-cam.z+Math.sin(w)*r;e=this.go.e[i]={x,y,z:desnivel(x,y)+.03,t:.10+Math.random()*.16,v:.9+Math.random()*.9,vx:Math.random()-.5,vy:Math.random()-.5,s:0};}e.s+=dt;a[i*3]=e.x+e.vx*e.s;a[i*3+1]=e.z+Math.max(0,e.v*e.s-4.9*e.s*e.s);a[i*3+2]=-(e.y+e.vy*e.s)}P.needsUpdate=true}

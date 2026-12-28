@@ -1,6 +1,6 @@
 // Hora del día y estado del tiempo: sol y luna, cielo, nubes, niebla, lluvia, relámpagos y luces de la calle.
 import * as T from 'three';
-import {DIA,ADENTRO,lucesGaleria,NOCHE,MOJADO,LLUVIA,TIEMPO,luces,desnivel} from './mundo.js';
+import {APAGON,DIA,ADENTRO,lucesGaleria,NOCHE,MOJADO,LLUVIA,TIEMPO,luces,desnivel} from './mundo.js';
 const lim=(v,a,b)=>Math.max(a,Math.min(b,v)),mez=(a,b,t)=>a+(b-a)*t,suave=(a,b,x)=>{x=lim((x-a)/(b-a),0,1);return x*x*(3-2*x)};
 export const ESTADOS={despejado:{n:'Despejado',nub:.12,gris:0,niebla:0,llu:0},nubes:{n:'Algunas nubes',nub:.48,gris:.12,niebla:.05,llu:0},nublado:{n:'Nublado',nub:.93,gris:.78,niebla:.18,llu:0},lluvia:{n:'Lluvia',nub:1,gris:.92,niebla:.45,llu:.65},tormenta:{n:'Tormenta',nub:1,gris:1,niebla:.58,llu:1,rayos:1},niebla:{n:'Niebla',nub:.85,gris:.75,niebla:1,llu:0}};
 // claves por altura del sol, en grados
@@ -42,6 +42,8 @@ export class Clima{
  #include <colorspace_fragment>
  }`}));this.llu.frustumCulled=false;this.llu.renderOrder=8;this.llu.visible=false;s.add(this.llu);
     this.aplicar(true)}
+  /** hay o terminó un corte de luz: los faroles de esa zona no alumbran */
+  apagar(){const a=APAGON,C=this.hal.geometry.attributes.color;this.L.forEach((q,i)=>{const o=a.w>.5&&Math.hypot(q[0]-a.x,q[1]-a.y)<a.z,c=this.CL[q[3]];q[4]=o;C.setXYZ(i,o?0:c.r,o?0:c.g,o?0:c.b)});C.needsUpdate=true;this.px=1e9}
   /** de día los faroles y los focos salen de la cuenta: aunque estén apagados cuestan lo mismo que prendidos */
   encender(si){if(this.enc===si)return;this.enc=si;for(const p of this.pl)p.visible=si;this.faro.visible=si}
   poner(h,e){if(h!==undefined)this.h=(h+24)%24;if(e)this.e=e;this.ya=true}
@@ -65,9 +67,10 @@ export class Clima{
     // relámpagos
     this.rayo=Math.max(0,this.rayo-dt*4.5);if(o.rayos&&a.llu>.7&&!sub){this.prox-=dt;if(this.prox<0){this.prox=3+Math.random()*9;this.rayo=1;this.eco=.12}if(this.eco>0){this.eco-=dt;if(this.eco<=0)this.rayo=1.2}}this.u.rayo.value=this.rayo*.9;if(this.rayo>0||this.rz){this.s.environmentIntensity=this.ei*(1+this.rayo*2.6);this.rz=this.rayo>0}
     this.cie.position.copy(this.cam.position);this.cam0.copy(this.cam.position);
-    if(this.pozo.visible){const M=new T.Matrix4();if(Math.hypot(J.x-(this.px??1e9),J.y-this.py)>6||!this.pozo.count){this.px=J.x;this.py=J.y;const C=[];for(const l of this.L){const d=(l[0]-J.x)**2+(l[1]-J.y)**2;if(d<4e4)C.push([d,l])}C.sort((p,q)=>p[0]-q[0]);let n=0;for(const[,l]of C){if(n>=420)break;const e=l[2]>7?19:13,z=desnivel(l[0],l[1])+.19;M.makeScale(e,1,e).setPosition(l[0],z,-l[1]);this.pozo.setColorAt(n,this.CL[l[3]]);this.pozo.setMatrixAt(n++,M)}this.pozo.count=n;this.pozo.instanceMatrix.needsUpdate=this.pozo.instanceColor.needsUpdate=true;this.pl.forEach((p,i)=>{const l=C[i]?.[1];if(l){p.color.copy(this.CL[l[3]])}if(l)p.position.set(l[0],l[2]-.35,-l[1]);p.userData.a=!!l})}
+    if(this.pozo.visible){const M=new T.Matrix4();if(Math.hypot(J.x-(this.px??1e9),J.y-this.py)>6||!this.pozo.count){this.px=J.x;this.py=J.y;const C=[];for(const l of this.L){const d=(l[0]-J.x)**2+(l[1]-J.y)**2;if(d<4e4&&!l[4])C.push([d,l])}C.sort((p,q)=>p[0]-q[0]);let n=0;for(const[,l]of C){if(n>=420)break;const e=l[2]>7?19:13,z=desnivel(l[0],l[1])+.19;M.makeScale(e,1,e).setPosition(l[0],z,-l[1]);this.pozo.setColorAt(n,this.CL[l[3]]);this.pozo.setMatrixAt(n++,M)}this.pozo.count=n;this.pozo.instanceMatrix.needsUpdate=this.pozo.instanceColor.needsUpdate=true;this.pl.forEach((p,i)=>{const l=C[i]?.[1];if(l){p.color.copy(this.CL[l[3]])}if(l)p.position.set(l[0],l[2]-.35,-l[1]);p.userData.a=!!l})}
       let n=0;for(const q of autos){if(n>=160)break;const c=Math.cos(q.h),s=Math.sin(q.h),D=q.L/2+6.2,x=q.x+c*D,y=q.y+s*D;M.set(c*13,0,s*6,x,0,1,0,desnivel(x,y)+.06,-s*13,0,c*6,-y,0,0,0,1);this.haz.setMatrixAt(n++,M)}this.haz.count=n;this.haz.instanceMatrix.needsUpdate=true}
     const n=NOCHE.value;this.encender(n>.02);for(const p of this.pl)p.intensity=p.userData.a&&!sub?n*46:0;
+    {const o=!sub&&this.foco?.(),p=this.pl.at(-1);if(p){if(o){p.position.set(o.x,o.z,-o.y);p.color.set(o.c);p.intensity=n*o.i;this.enFo=1}else if(this.enFo){this.enFo=0;this.px=1e9}}}
     // adentro de un local: la primera luz pasa a ser la del salón
     if(this.pl[1]){const l=!sub&&J.loc,p=this.pl[0],q=this.pl[1],c=this.cam.position;if(l){const z=l.z+Math.min(l.h,3.6)-.7,x=J.x-c.x,y=J.y+c.z;p.position.set(J.x-x*.5,z,-(J.y-y*.5));q.position.set(J.x-l.nv[0]*5,z,-(J.y-l.nv[1]*5));for(const e of[p,q]){e.color.set(0xffdcae);e.intensity=n*(e===p?7:3.2)}this.enLoc=1}else if(this.enLoc){this.enLoc=0;this.px=1e9}}
     if(propio&&!sub){const c=Math.cos(propio.h),s=Math.sin(propio.h),z=desnivel(propio.x,propio.y);this.faro.position.set(propio.x+c*propio.L*.5,z+.95,-(propio.y+s*propio.L*.5));this.faro.target.position.set(propio.x+c*22,z+.1,-(propio.y+s*22));this.faro.target.updateMatrixWorld();this.faro.intensity=n*150}else this.faro.intensity=0;

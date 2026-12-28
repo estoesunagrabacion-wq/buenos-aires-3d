@@ -28,7 +28,7 @@ const RECUERDO={m1:'un mate de calabaza',m2:'un cartelito fileteado',m3:'una pul
 const FLOR=['¡Qué lindas flores!','¿Son para mí?','Alguien está de suerte hoy.','¡Mirá qué ramo!'],GRACIAS=['¡Gracias, maestro!','¡Muchas gracias!','¡Gracias! Va otra.'],CHARLA=['¿Tenés las entradas?','Dicen que es buenísima.','¿Pizza a la salida?','Llegamos justo.'],SALIDA=['¡Qué final!','Me hizo llorar.','¿Comemos algo?','El segundo acto, una joya.'];
 
 // --- Piezas: todo se arma con cajas, cilindros y esferas de colores en una sola malla
-class Obra{
+export class Obra{
   constructor(){this.P=[];this.N=[];this.C=[];this.X=[]}
   mas(g,col,m,x){if(g.index)g=g.toNonIndexed();if(m)g.applyMatrix4(m);const p=g.attributes.position,n=g.attributes.normal,c=new T.Color(col);for(let i=0;i<p.count;i++){this.P.push(p.getX(i),p.getY(i),p.getZ(i));this.N.push(n.getX(i),n.getY(i),n.getZ(i));this.C.push(c.r,c.g,c.b);const q=x?x(p.getX(i),p.getY(i),p.getZ(i)):[0,0];this.X.push(q[0],q[1])}return this}
   m(x,y,z,rx=0,ry=0,rz_=0,s=[1,1,1]){return new T.Matrix4().compose(new T.Vector3(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(rx,ry,rz_)),new T.Vector3(...s))}
@@ -120,7 +120,7 @@ else if(aX.y>2.5)transformed.xy=gira(transformed.xy,vec2(.19,.43),-iA.z);`)};
     G.max=Math.max(3,Math.round(this.c.maxg*Math.min(1.12,this.f.g)));tr.max=Math.max(5,Math.round(this.c.maxa*this.f.a));
     // si sobra gente o autos, se van yendo los que no se ven
     const c=Math.cos(this.c.gui()),s=Math.sin(this.c.gui()),saca=(L,max,d0,ok)=>{let n=L.length-max;if(n<=0)return;for(const p of L.map(p=>{const dx=p.x-J.x,dy=p.y-J.y,d=hip(dx,dy);return[p,d,dx*c+dy*s<d*.45]}).sort((a,b)=>b[1]-a[1])){if(n<=0)break;if((salta?p[1]>12:p[1]>d0||(p[2]&&p[1]>18))&&ok(p[0])){L.splice(L.indexOf(p[0]),1);n--}if(!salta&&n<L.length-max-3)break}};
-    saca(G.g,G.max,70,p=>!p.re);saca(tr.a,tr.max,130,q=>!q.pas&&q.t!=='patrullero')}
+    saca(G.g,G.max,70,p=>!p.re);saca(tr.a,tr.max+tr.a.filter(q=>q.ev).length,130,q=>!q.pas&&!q.ev&&q.t!=='patrullero')}
 
   // --- Palomas y gaviotas
   bandada(s){const n=this.c.integ?rz(9,14)|0:rz(12,19)|0,L=[];for(let i=0;i<n;i++){const w=rz(0,TAU),r=Math.sqrt(Math.random())*3,x=s[0]+Math.cos(w)*r,y=s[1]+Math.sin(w)*r,b=Math.random(),v=b<.12?rz(1.5,1.9):b<.24?rz(.45,.6):rz(.85,1.2);L.push({x,y,z:alto(x,y),h:rz(0,TAU),tx:x,ty:y,q:rz(0,3),f:rz(0,9),e:0,ab:0,col:new T.Color(v,v*(b>.24&&b<.34?.78:1),v*(b>.24&&b<.34?.62:1)),k:rz(1.02,1.2)})}return{s,L,e:0,t:0}}
@@ -166,6 +166,7 @@ else if(aX.y>2.5)transformed.xy=gira(transformed.xy,vec2(.19,.43),-iA.z);`)};
         if(dj>74||n>=this.np)return;d.z=alto(d.x,d.y);M.compose(v.set(d.x,d.z,-d.y),r.setFromAxisAngle(UP,d.h),w.set(d.k*d.lar,d.k,d.k));this.pm.setMatrixAt(n,M);this.pm.setColorAt(n,d.col);B[n*3]=Math.sin(d.f)*Math.min(.62,d.v*.42);B[n*3+1]=d.co;B[n*3+2]=d.hu*1.05+.12*Math.sin(d.f*2)*Math.min(1,d.v);n++;if(dj<30)this.som.push({x:d.x,y:d.y});
         // correa: de la mano al collar, con un poco de panza
         if(dj<40){const zp=p.zs??alto(p.x,p.y),lm=d.l<0?-1:1,ax=p.x+c*.10-z*.24*lm,ay=p.y+z*.10+c*.24*lm,az=zp+.86*p.k,bx=d.x+Math.cos(d.h)*.17*d.k,by=d.y+Math.sin(d.h)*.17*d.k,bz=d.z+.46*d.k,flo=Math.max(.02,.30-.18*hip(ax-bx,ay-by));let ox=ax,oy=ay,oz=az;for(let j=1;j<=4;j++){const u=j/4,X=ax+(bx-ax)*u,Y=ay+(by-ay)*u,Z=az+(bz-az)*u-flo*4*u*(1-u);P.set([ox,oz,-oy,X,Z,-Y],s*3);s+=2;ox=X;oy=Y;oz=Z}}})}
+    for(const d of this.sueltos?.()||[]){if(n>=this.np||hip(d.x-J.x,d.y-J.y)>74)continue;M.compose(v.set(d.x,d.z,-d.y),r.setFromAxisAngle(UP,d.h),w.set(d.k*d.lar,d.k,d.k));this.pm.setMatrixAt(n,M);this.pm.setColorAt(n,d.col);B[n*3]=Math.sin(d.f)*Math.min(.62,d.v*.42);B[n*3+1]=d.co;B[n*3+2]=d.hu*1.05+.12*Math.sin(d.f*2)*Math.min(1,d.v);n++;this.som.push({x:d.x,y:d.y})}
     this.pm.count=n;this.pm.visible=n>0;this.co.geometry.setDrawRange(0,s);this.co.visible=s>0;if(n){this.pm.instanceMatrix.needsUpdate=this.pm.instanceColor.needsUpdate=this.iB.needsUpdate=true}if(s)cor.needsUpdate=true}
   ladra(d){this.c.son.corto('ladrido'+(d.k<.7?1:d.k>.95?2:0),{x:d.x,y:d.y,z:(d.z||0)+.4,ref:5,v:.55,r:rz(.9,1.12)*(d.k<.55?1.12:1)})}
 
