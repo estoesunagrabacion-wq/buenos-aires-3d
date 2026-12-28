@@ -22,7 +22,7 @@ Hay treinta locales a los que se entra caminando, sin tocar nada. Librerías: He
 
 Al este está entera la **Reserva Ecológica**, con sus lagunas, senderos, pasarelas, plantas nativas y animales. En Puerto Madero se sube a la Fragata Sarmiento por la planchada, y en Retiro, al balcón de la Torre de los Ingleses.
 
-Abajo está la red de subte: 28 estaciones de las líneas A, B, C, D y E, con sus combinaciones a pie. Se baja por cualquiera de las 100 bocas, se sube caminando al tren y se viaja adentro.
+Abajo está la red de subte: 28 estaciones de las líneas A, B, C, D y E, con sus combinaciones a pie. Se baja por cualquiera de las 113 bocas, se sube caminando al tren y se viaja adentro.
 
 Adentro de los edificios hay cosas para hacer: pelear en el Luna Park, tocar el piano del Colón y pedir una porción en Güerrín. Y hay una historia, **«El vals que faltaba»**, que se empieza con la tecla J: ocho capítulos por los teatros, el subte, un mirador y una corrida en auto.
 
@@ -53,3 +53,5 @@ Mientras se camina o se maneja aparecen sucesos al azar: obras, cortes de calle,
 - Motor gráfico: [three.js](https://threejs.org) (MIT).
 
 Los edificios son una interpretación a partir de datos públicos: no reproducen el frente exacto de cada uno.
+
+Las calles angostas del centro están ensanchadas para que entren dos autos y se pueda caminar. En la realidad miden unos 9,5 m de pared a pared; acá, 13,2 m. Las librerías son las reales, según el mapa de La Noche de las Librerías 2026, el Relevamiento de Usos del Suelo de la Ciudad y OpenStreetMap. Con la tecla P o el botón de arriba se juega a pantalla completa.

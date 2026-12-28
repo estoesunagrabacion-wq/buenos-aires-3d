@@ -80,11 +80,13 @@ export class Subte{
   donde(){const J=this.c.J;let m=1e9,q=null;if(J.tren){const L=J.tren.tr.L;for(const e of L.E){const d=Math.abs(e.s-J.tren.tr.s);if(d<m){m=d;q=e}}}else for(const e of this.S.estaciones){const c=Math.cos(e.ang),n=Math.sin(e.ang),dx=e.x-J.x,dy=e.y-J.y,u=Math.max(0,Math.abs(dx*c+dy*n)-44),v=Math.max(0,Math.abs(dy*c-dx*n)-e.H),d=hip(u,v)+Math.abs(J.sz-e.z)*2.2;if(d<m){m=d;q=e}}this.dm=m;this.est=q;return q}
 
   // --- Cada cuadro
-  act(dt){const J=this.c.J,on=!!(J.sub||J.boca);this.t+=dt;this.g.visible=on;this.tg.visible=!!J.sub;if(!on){if(this.pas.length)this.pas.length=0;this.c.gente.subte=null;this.via.length=0;this.est=null;return}
+  act(dt){const J=this.c.J,on=!!(J.sub||J.boca);this.t+=dt;this.g.visible=on;this.tg.visible=!!J.sub;if(!on){this.asomar();if(this.pas.length)this.pas.length=0;this.c.gente.subte=null;this.via.length=0;this.est=null;return}
     if(!J.sub&&!J.tren)J.sz=this.S.piso;this.trenes();if(J.tren)this.llevar();this.donde();this.gen(dt);
     for(const q of this.mec||[]){if(!q.o.visible)continue;const m=q.m,k=((this.t*.62/.866)%m.paso)/m.paso,u=(m.s>0?1-k:k)*m.paso,f=Math.tan(Math.PI/6);q.o.position.set(q.p0.x+m.d[0]*u,q.p0.y-u*f,q.p0.z-m.d[1]*u)}}
+  /** desde la vereda, cerca de una boca, se ve el pasillo de abajo */
+  asomar(){const J=this.c.J;if(!this.K||J.int||J.mir)return;let c=null,m=24;for(const b of this.S.bocas){const d=hip(b.p[0]+b.d[0]*5-J.x,b.p[1]+b.d[1]*5-J.y);if(d<m){m=d;c=b}}this.aso=c;if(!c)return;this.g.visible=true;const x=c.p[0]+c.d[0]*7,y=c.p[1]+c.d[1]*7;for(const q of this.K)q.o.visible=!q.m&&hip(q.x-x,q.y-y)-q.r<5}
   /** prende los pedazos cercanos y arma los coches */
-  dibujar(){const J=this.c.J;if(!this.g.visible||!this.K)return;for(const q of this.K)q.o.visible=hip(q.x-J.x,q.y-J.y)-q.r<(q.m?45:J.boca?40:this.R);if(!J.sub)return;
+  dibujar(){const J=this.c.J;if(!this.g.visible||!this.K||!J.sub&&!J.boca)return;for(const q of this.K)q.o.visible=hip(q.x-J.x,q.y-J.y)-q.r<(q.m?45:J.boca?40:this.R);if(!J.sub)return;
     const N={};for(const k in this.I)N[k]=0;const pon=(k,x,y,z,h)=>{const Q=this.I[k];if(!Q||N[k]>=Q[0].instanceMatrix.count)return;this.M.compose(this.v.set(x,z,-y),this.q.setFromAxisAngle(this.Y,h),this.u);for(const i of Q)i.setMatrixAt(N[k],this.M);N[k]++};
     for(const tr of this.via){const l=tr.mad?'M':tr.L.l,sd=tr.L.puerta(tr);for(let j=0;j<5;j++){const c=tr.co[j];if(hip(c.x-J.x,c.y-J.y)>this.R+15)continue;const a=Math.cos(c.h),b=Math.sin(c.h);pon('s'+l,c.x,c.y,c.z,c.h);if(j===0)pon('k'+l,c.x+a*8.32,c.y+b*8.32,c.z,c.h);if(j===4)pon('k'+l,c.x-a*8.32,c.y-b*8.32,c.z,c.h+Math.PI);
         for(const s of[1,-1]){const o=s===sd?tr.ab*.61:0,w=s*(W2+.012);for(const p of PU){let u=p+(s>0?o:-o);pon('u'+l,c.x+u*a-w*b,c.y+u*b+w*a,c.z,c.h+(s>0?0:Math.PI));u=p-(s>0?o:-o);const w2=s*(W2-.038);pon('u'+l,c.x+u*a-w2*b,c.y+u*b+w2*a,c.z,c.h+(s>0?Math.PI:0))}}}}
