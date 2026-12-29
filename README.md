@@ -20,6 +20,8 @@ En la calle hay vendedores, parrillas en la Costanera Sur, músicos, gente en sk
 
 Hay treinta locales a los que se entra caminando, sin tocar nada. Librerías: Hernández, Losada, Edipo, Dickens, Sudeste, Aquilea, Guadalquivir, De la Mancha, Casares, Lucas, Zivals y Los Siete Pilares, más La Revistería Comics. Bares: Celta, Florida Garden, La Giralda, Los 36 Billares, La Academia, La Ópera, Los Galgos y el Bár-Baro. Pizzerías: La Continental y El Cuartito. Y también la heladería Cadore, el Centro Cultural Rojas, el Centro Cultural de la Cooperación, el teatro El Picadero, el Instituto Goethe, el Banco Provincia, el hall del Metropolitan y los cines Cacodelphia y Cosmos. Lo de adentro es una interpretación.
 
+Hay **64 museos**, **118 monumentos** y **221 escuelas y universidades**, en su dirección real. A veintidós museos se entra desde la vereda y a catorce, con F en la puerta; a la Fragata Sarmiento se sube por la planchada. Los demás se ven por fuera y tienen su cartel. En el mapa (tecla M) cada grupo tiene su botón, con la cuenta de los que ya se visitaron.
+
 Al este está entera la **Reserva Ecológica**, con sus lagunas, senderos, pasarelas, plantas nativas y animales. En Puerto Madero se sube a la Fragata Sarmiento por la planchada, y en Retiro, al balcón de la Torre de los Ingleses.
 
 Abajo está la red de subte: 28 estaciones de las líneas A, B, C, D y E, con sus combinaciones a pie. Se baja por cualquiera de las 113 bocas, se sube caminando al tren y se viaja adentro.
@@ -51,6 +53,8 @@ Mientras se camina o se maneja aparecen sucesos al azar: obras, cortes de calle,
 - Personas: recursos de [MakeHuman](http://www.makehumancommunity.org) (CC0).
 - Música y efectos: propios. Instrumentos de la música: FluidR3 GM, de Frank Wen (MIT), tocados con FluidSynth.
 - Motor gráfico: [three.js](https://threejs.org) (MIT).
+
+Los monumentos son versiones propias, con figuras genéricas: no copian las esculturas. Los interiores de los museos y las piezas que muestran son inventados; las aulas son iguales en todas las escuelas.
 
 Los edificios son una interpretación a partir de datos públicos: no reproducen el frente exacto de cada uno.
 
