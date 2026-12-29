@@ -50,6 +50,7 @@ Mientras se camina o se maneja aparecen sucesos al azar: obras, cortes de calle,
 
 - Datos: © colaboradores de [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL) y [Buenos Aires Data](https://data.buenosaires.gob.ar), Gobierno de la Ciudad de Buenos Aires (CC BY 2.5 AR).
 - Texturas: [Poly Haven](https://polyhaven.com) y [ambientCG](https://ambientcg.com) (CC0).
+- *El Pensador*: malla simplificada a partir de [Scan the World – The Thinker (Auguste Rodin)](https://commons.wikimedia.org/wiki/File:Scan_the_World_-_The_Thinker_(Auguste_Rodin).stl), Scan the World / MyMiniFactory, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). La malla derivada tiene la misma licencia. Cambios: menos triángulos, sin el disco de apoyo, a la escala de la plaza.
 - Personas: recursos de [MakeHuman](http://www.makehumancommunity.org) (CC0).
 - Música y efectos: propios. Instrumentos de la música: FluidR3 GM, de Frank Wen (MIT), tocados con FluidSynth.
 - Motor gráfico: [three.js](https://threejs.org) (MIT).

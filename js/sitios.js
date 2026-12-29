@@ -1,6 +1,6 @@
 // Carteles de museos, monumentos y escuelas: se dibujan cuando uno se acerca y se sueltan al alejarse. Llevan la cuenta de los visitados.
 import * as T from 'three';
-export const CLASES={m:{n:'Museos',c:'#a3284a',p:'#ff9db4'},e:{n:'Monumentos',c:'#2f5d50',p:'#8fe0c2'},s:{n:'Escuelas',c:'#1f5f9e',p:'#9fd0ff'},u:{n:'Universidades',c:'#5a3a86',p:'#d3b6ff'}};
+export const CLASES={m:{n:'Museos',c:'#a3284a',p:'#ff9db4'},e:{n:'Monumentos',c:'#2f5d50',p:'#8fe0c2'},s:{n:'Escuelas',c:'#1f5f9e',p:'#9fd0ff'},u:{n:'Universidades',c:'#5a3a86',p:'#d3b6ff'},p:{n:'Pizzerías',c:'#a81c1c',p:'#ffb35c'}};
 const partir=(k,t,w,max)=>{const o=[];let l='';for(const p of String(t).split(/\s+/)){const q=l?l+' '+p:p;if(k.measureText(q).width>w&&l){o.push(l);l=p}else l=q}if(l)o.push(l);if(o.length>max){o.length=max;o[max-1]=o[max-1].replace(/[ ,.;:]*$/,'')+'…'}return o};
 export class Sitios{
   /** c: escena, J, datos, alto(x,y), poste(x,y,r), memo, oscuro(), nota(t) */
