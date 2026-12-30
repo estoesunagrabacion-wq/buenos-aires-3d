@@ -1,6 +1,6 @@
 // Fachadas con volumen: módulos 3D instanciados cerca de la cámara; de lejos queda el paño plano del sector.
 import * as T from 'three';
-import {bajar,NOCHE,MOJADO,X0,X1,Y0,Y1} from './mundo.js';
+import {granear,bajar,NOCHE,MOJADO,X0,X1,Y0,Y1} from './mundo.js';
 const NC=16;
 /** arreglo de texturas: una capa por material */
 async function capas(dir,tam,srgb,aniso){const c=document.createElement('canvas');c.width=c.height=tam;const g=c.getContext('2d',{willReadFrequently:true}),D=new Uint8Array(tam*tam*4*NC);
@@ -23,7 +23,7 @@ export function materiales(cc,cn,met){
       if(vMod<1.5){vec2 q=vec2(vMun.x+vMun.z*.7,vMun.y);float a=texture(cC,vec3(q/vec2(9.,13.),0.)).g,b=texture(cC,vec3(q*vec2(.9,.06),0.)).g;diffuseColor.rgb*=mix(.90,1.06,smoothstep(.72,.94,a))*mix(.80,1.04,smoothstep(.70,.93,b));diffuseColor.rgb*=mix(.74,1.,smoothstep(-.1,.75,vMun.y+(a-.8)));}`)
      .replace('#include <roughnessmap_fragment>','float roughnessFactor=tn.b;if(vMod<3.5&&mojado>0.){float mj=mojado*clamp(1.1-vMun.y*.06,.35,1.);diffuseColor.rgb*=1.-.28*mj;roughnessFactor*=1.-.38*mj;}')
      .replace('#include <normal_fragment_maps>',`{vec3 m=vec3(tn.rg*2.-1.,0.);m.z=sqrt(max(.05,1.-dot(m.xy,m.xy)));vec3 e1=dFdx(-vViewPosition),e2=dFdy(-vViewPosition);vec2 a=dFdx(vUvm),b=dFdy(vUvm);vec3 p2=cross(e2,normal),p1=cross(normal,e1);vec3 t=p2*a.x+p1*b.x,bt=p2*a.y+p1*b.y;float im=inversesqrt(max(1e-12,max(dot(t,t),dot(bt,bt))));normal=normalize(t*im*m.x-bt*im*m.y+normal*m.z);}`)
-     .replace('#include <emissivemap_fragment>',`if(vMod>3.5&&vMod<5.5){totalEmissiveRadiance+=diffuseColor.rgb*mix(.50,.95,noche);diffuseColor.rgb*=.22;}else if(vMod>5.5&&noche>0.){float pr=step(vSem,.46)*noche;vec3 cl=vSem<.10?vec3(.75,.88,1.):vSem<.3?vec3(1.,.80,.52):vec3(1.,.70,.40);totalEmissiveRadiance+=pr*cl*(vMod>6.5?tc*.55:vec3(.42));}`)};
+     .replace('#include <emissivemap_fragment>',`if(vMod>3.5&&vMod<5.5){totalEmissiveRadiance+=diffuseColor.rgb*mix(.50,.95,noche);diffuseColor.rgb*=.22;}else if(vMod>5.5&&noche>0.){float pr=step(vSem,.46)*noche;vec3 cl=vSem<.10?vec3(.75,.88,1.):vSem<.3?vec3(1.,.80,.52):vec3(1.,.70,.40);totalEmissiveRadiance+=pr*cl*(vMod>6.5?tc*.55:vec3(.42));}`);granear(s,'vMun','vMod<1.5')};
   const vi=new T.MeshStandardMaterial({color:0,roughness:.05,metalness:0,transparent:true,depthWrite:false});vi.name='cristal';
   vi.onBeforeCompile=s=>{Object.assign(s.uniforms,U);s.vertexShader=VCAB+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\n'+COLAPSA);
     s.fragmentShader='uniform float refle;\n'+s.fragmentShader.replace('#include <opaque_fragment>','float fr=pow(1.-clamp(dot(normal,normalize(vViewPosition)),0.,1.),4.);gl_FragColor=vec4(outgoingLight*refle*(1.+2.*fr),mix(.16,.92,fr));').replace('#include <premultiplied_alpha_fragment>','')};

@@ -17,7 +17,7 @@ import {Eventos} from './eventos.js';import './sucesos.js';
 import {Grafica} from './grafica.js';
 import {Subte} from './subte.js';
 import {Reserva} from './reserva.js';
-import {SUAVE,conPanos,galeria,ambiente,GALERIA,definicion,AGUA,Ciudad,Objetos,glb,json,descompresor,leerPlano,agregarHuella,agregarPoste,borde,choca,sacar,alto,desnivel,piso,CERCA,X0,X1,Y0,Y1,VER,leerGradas,andar,pared,altoC,libreCerca,leerTechos,techo as techoEn,MOJADO} from './mundo.js';
+import {ponerGrano,SUAVE,conPanos,galeria,ambiente,GALERIA,definicion,AGUA,Ciudad,Objetos,glb,json,descompresor,leerPlano,agregarHuella,agregarPoste,borde,choca,sacar,alto,desnivel,piso,CERCA,X0,X1,Y0,Y1,VER,leerGradas,andar,pared,altoC,libreCerca,leerTechos,techo as techoEn,MOJADO} from './mundo.js';
 import {EffectComposer} from 'three/addons/postprocessing/EffectComposer.js';
 import {RenderPass} from 'three/addons/postprocessing/RenderPass.js';
 import {UnrealBloomPass} from 'three/addons/postprocessing/UnrealBloomPass.js';
@@ -37,10 +37,14 @@ if(CAL==='maxima')Object.assign(K,{sec:tactil?170:420,obj:tactil?1:1.4,fa:tactil
 // Placa integrada en el procesador: arranca más liviano, en vez de esperar a que se trabe
 const PLACA=(()=>{try{const g=document.createElement('canvas').getContext('webgl2',{powerPreference:'high-performance'}),e=g?.getExtension('WEBGL_debug_renderer_info'),n=e?g.getParameter(e.UNMASKED_RENDERER_WEBGL):'';g?.getExtension('WEBGL_lose_context')?.loseContext();return n}catch{return''}})();
 const INTEG=!tactil&&CAL!=='maxima'&&(/placa=integrada/.test(location.search)||(/Radeon(\(TM\))? (Graphics|(RX )?Vega \d+ )|Radeon(\(TM\))? \d{3}M\b|Intel.*(HD|UHD|Iris|Arc\(TM\) Graphics)|Microsoft Basic/i.test(PLACA)));
+// Placa de video dedicada: arranca con todo. Más ciudad detallada a lo lejos, sombras al doble de puntos y la gente con detalle desde más lejos
+const ALTA=!tactil&&!INTEG&&(CAL==='maxima'||(CAL==='auto'&&(/placa=alta/.test(location.search)||/RTX|GTX (9[78]0|1[0-9]{3})|Radeon(\(TM\))? (RX [5-9]\d{3}|Pro W)|Apple M\d|Arc\(TM\) [AB]\d/i.test(PLACA)))),GRANDE=(()=>{try{const g=document.createElement('canvas').getContext('webgl2'),n=g.getParameter(g.MAX_TEXTURE_SIZE);g.getExtension('WEBGL_lose_context')?.loseContext();return n}catch{return 4096}})();
+if(ALTA){K.som=GRANDE>=8192?8192:4096;if(CAL==='auto')Object.assign(K,{sec:300,obj:1.3,autos:75,gente:110,fa:110,fino:46,lam:12})}
 if(INTEG&&CAL==='auto')Object.assign(K,{sec:120,autos:45,gente:60,som:2048,fa:48,fino:20,ini:1,min:.8,max:Math.min(Math.max(1,dpr),1.25),lam:2});
 if(INTEG){const k='shadowmap_pars_fragment',s=T.ShaderChunk[k],i=s.indexOf('shadow = (\n\t\t\t\t\ttexture( shadowMap, vec3( shadowCoord.xy + vogelDiskSample( 0, 5'),j=s.indexOf(') * 0.2;',i);if(i>0&&j>i)T.ShaderChunk[k]=s.slice(0,i)+'shadow=(texture(shadowMap,vec3(shadowCoord.xy+vogelDiskSample(0,2,phi)*radius,shadowCoord.z))+texture(shadowMap,vec3(shadowCoord.xy+vogelDiskSample(1,2,phi)*radius,shadowCoord.z)))*.5;'+s.slice(j+8)}
 if(INTEG&&CAL==='auto')SUAVE.v=false;
 definicion(CAL==='maxima'||(CAL==='auto'&&!tactil));
+const grano=ponerGrano(tactil||INTEG||CAL==='liviana'?0:1).catch(()=>{});
 const falla=m=>{$('carga').hidden=false;$('msj').textContent=m;$('barra').style.display='none'};
 // Lugares: dónde se para uno y hacia dónde mira
 const VISTAS={congreso:[-905,-104,-1015,-124,20],molino:[-944,-33,-975,-20,22],inmobiliaria:[-398,-66,-470,-104,18],barolo:[-344,-79,-400,-90,22],obelisco:[-2,455,-2,553,28],prensa:[664,4,658,40,14],municipal:[752,28,700,54,14],cabildo:[768,-16,726,-12,7],catedral:[768,50,766,135,10],piramide:[888,26,865,32,8],nacion:[884,62,924,166,20],rosada:[934,44,1039,58,9]};
@@ -89,8 +93,8 @@ const deBoca=(b,a,t)=>[b.p[0]+b.d[0]*a-b.d[1]*t,b.p[1]+b.d[1]*a+b.d[0]*t];
 let eve=null;const esquivar=(x,y)=>{if(eve)[x,y]=eve.esq(x,y);const q=enBoca(x,y);if(!q||q.a<-.35||q.a>LE+.35||Math.abs(q.t)>HO+.4)return[x,y];const l=HO+.4-Math.abs(q.t),f=LE+.35-q.a;return f<l&&f<1?deBoca(q.b,LE+.36,q.t):deBoca(q.b,q.a,(q.t<0?-1:1)*(HO+.41))};
 // Locales a los que se entra caminando: planta, gente y altura del cielo raso
 const enLocal=(x,y)=>{for(const k in LOC){const l=LOC[k];if(Math.abs(x-l.p[0])<26&&Math.abs(y-l.p[1])<26&&borde(l.q,x,y).d)return l}return null};
-obj.objetos.adentro=Object.values(LOC).flatMap(l=>l.gente);const gente=new Gente(s,await leerGente('',tactil||CAL==='liviana'),rondas,K.gente,esquivar,obj.objetos);
-gente.det=CAL==='maxima'?2:tactil||CAL==='liviana'?.45:1;
+obj.objetos.adentro=Object.values(LOC).flatMap(l=>l.gente);const gente=new Gente(s,await leerGente('',tactil||CAL==='liviana',ALTA),rondas,K.gente,esquivar,obj.objetos);
+gente.det=CAL==='maxima'?2.4:ALTA?1.8:tactil||CAL==='liviana'?.45:1;
 let est=null,hondo=false,tapa=[];const vecina=(e,sg)=>subt.vecina(e,sg);
 // --- Jugador
 let dist=4;const J={x:V0[0],y:V0[1],z:0,h:0,f:0,paso:0,...vestir(),modo:'pie',sub:false,boca:null,vz:0};pe=J;let gui=0,cab=-.08,primera=false,auto=null;
@@ -263,7 +267,7 @@ const lisas=()=>{const F=gente.cu.J.f;return F.map((f,i)=>[f,i]).filter(([f])=>f
 const inte=new Interiores({abierto:()=>modo.m!=='zombies',escena:s,J,gente,vestir,tactil,lisa:()=>{const L=lisas();return L[Math.random()*L.length|0]||0},son:()=>son,siguen:()=>[...gente.cu.P.flat().map(l=>l.q),gente.cu.pa,gente.cu.ra]});let pasando=false;
 // --- Vida en la calle
 par.his=new Historia({par,inte,J,gente,tr,sub,gue:GUE,est:()=>est,auto:()=>auto,actuar,cAct,telon,son,cli,vestir,escena:s,ir,darAuto,darDos,vecina,subt,$,botones:()=>botones()});
-let gra=null;Promise.all([json('grafica.json'),json('metro.json').catch(()=>({})),new T.TextureLoader().loadAsync('texturas/grafica_c.jpg')]).then(async([g,m,tx])=>{for(const[x,y,R]of m.postes||[])agregarPoste(x,y,R);tr.paradores(m.paradores||[]);const mu=g.mural?await new T.TextureLoader().loadAsync('texturas/mural_c.jpg').catch(()=>null):null;gra=new Grafica({escena:s,fa,obj:obj.objetos,datos:{...g.donde,columnas:g.columnas},integ:INTEG||tactil||CAL==='liviana'},g,tx,mu)}).catch(e=>console.warn('sin gráfica',e));
+let gra=null;Promise.all([json('grafica.json'),json('metro.json').catch(()=>({})),new T.TextureLoader().loadAsync((INTEG||tactil||CAL==='liviana'?'texturas':'texturas_hd')+'/grafica_c.jpg')]).then(async([g,m,tx])=>{for(const[x,y,R]of m.postes||[])agregarPoste(x,y,R);tr.paradores(m.paradores||[]);const mu=g.mural?await new T.TextureLoader().loadAsync('texturas/mural_c.jpg').catch(()=>null):null;gra=new Grafica({escena:s,fa,obj:obj.objetos,datos:{...g.donde,columnas:g.columnas},integ:INTEG||tactil||CAL==='liviana'},g,tx,mu)}).catch(e=>console.warn('sin gráfica',e));
 let cal=null;json('vida.json').then(datos=>{cal=new Calle({datos,escena:s,J,gente,tr,cli,modo,son,par,reac,memo,inte:()=>inte,integ:INTEG||tactil||CAL==='liviana',maxg:K.gente,maxa:K.autos,arboles:Object.keys(obj.objetos).filter(k=>k.startsWith('arbol')).flatMap(k=>obj.objetos[k]),auto:()=>auto,mios:()=>mios,gui:()=>gui});cal.sueltos=()=>eve?.perros||[];eve=new Eventos({escena:s,J,gente,tr,cli,modo,son,par,reac,lugares,memo,cam,cal:()=>cal,vid:()=>vid,alto:()=>innerHeight*pr,integ:INTEG||tactil||CAL==='liviana',auto:()=>auto,gui:()=>gui});par.suc=eve;cli.foco=()=>eve.foco;verDia()}).catch(e=>console.warn('sin vida en la calle',e));
 ciu.alFallar=()=>par.nota('No llegan partes de la ciudad','Revisá la conexión. Si hace un rato que está abierta, puede haber una versión nueva: recargá la página con Ctrl+F5.',14);
 const verDia=()=>{$('dia').value=cal?cal.dia:3};DIAS.forEach((n,i)=>{const o=document.createElement('option');o.value=i;o.textContent=n;$('dia').append(o)});$('dia').onchange=e=>{cal?.poner(+e.target.value);e.target.blur()};verDia();
@@ -283,7 +287,7 @@ $('bmodo').onclick=verModos;$('cmod').onclick=()=>{$('modos').hidden=true;botone
 let sinRef=false,com=null,refl=null,vid=null,tono=null,flor=null,ocl=null,fxa=null,liv=false;
 /** cambia el suavizado por cuatro muestras por uno en una pasada, y hace el resplandor a la mitad: casi igual a la vista y mucho más barato */
 const aligerar=()=>{if(!com||liv)return false;liv=true;SUAVE.v=false;s.traverse(o=>{for(const m of[].concat(o.material||[]))if(m.alphaToCoverage){m.alphaToCoverage=false;m.needsUpdate=true}});for(const q of[com.renderTarget1,com.renderTarget2]){q.samples=0;q.dispose()}fxa.enabled=true;ocl.div=4;const f=flor.setSize.bind(flor);flor.setSize=(w,h)=>f(w/2,h/2);ajustar();return true};
-if(!tactil&&CAL!=='liviana'){try{const rt=new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,samples:4,depthTexture:new T.DepthTexture(4,4,T.UnsignedIntType)});com=new EffectComposer(r,rt);com.addPass(new RenderPass(s,cam));ocl=new Oclusion(cam,INTEG?4:2,INTEG?8:14);com.addPass(ocl);com.addPass(refl=new Reflejos(cam,INTEG?3:2,INTEG?11:18));flor=new UnrealBloomPass(new T.Vector2(4,4),.1,.55,1);{const m=flor.materialHighPassFilter;m.fragmentShader=m.fragmentShader.replace(/(vec4 texel = [^;]+;)/,'$1 texel.rgb=min(texel.rgb,vec3(8.));')}com.addPass(flor);com.addPass(tono=new Color(ocl));fxa=new FXAAPass();fxa.enabled=false;com.addPass(fxa)}catch(e){console.warn(e);com=null}}
+if(!tactil&&CAL!=='liviana'){try{const rt=new T.WebGLRenderTarget(4,4,{type:T.HalfFloatType,samples:4,depthTexture:new T.DepthTexture(4,4,T.UnsignedIntType)});com=new EffectComposer(r,rt);com.addPass(new RenderPass(s,cam));ocl=new Oclusion(cam,INTEG?4:2,INTEG?8:ALTA?20:14);com.addPass(ocl);com.addPass(refl=new Reflejos(cam,INTEG?3:2,INTEG?11:ALTA?26:18));flor=new UnrealBloomPass(new T.Vector2(4,4),.1,.55,1);{const m=flor.materialHighPassFilter;m.fragmentShader=m.fragmentShader.replace(/(vec4 texel = [^;]+;)/,'$1 texel.rgb=min(texel.rgb,vec3(8.));')}com.addPass(flor);com.addPass(tono=new Color(ocl));fxa=new FXAAPass();fxa.enabled=false;com.addPass(fxa)}catch(e){console.warn(e);com=null}}
 const ajustar=()=>{r.setSize(innerWidth,innerHeight,false);if(com){com.setPixelRatio(pr);com.setSize(innerWidth,innerHeight)}cam.aspect=innerWidth/innerHeight;cam.fov=cam.aspect<1?78:66;cam.updateProjectionMatrix()};addEventListener('resize',ajustar);if(INTEG)aligerar();ajustar();
 const pve=[0,0];let tve=-1,techo=9,t0=0,ant=0,tj=0,cu=0,tcu=0,baja_=0,abajo=false;
 function paso(dt,dib=true){const dts=dt;mando.leer(dts);if((modo.juega||par.e)&&quieto())dt=0;tj+=dt;AGUA.value=tj;const p=quieto();
