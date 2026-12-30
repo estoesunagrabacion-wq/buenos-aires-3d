@@ -14,7 +14,7 @@ Tiene más de 120 edificios notables y unos 8.500 negocios con su nombre o su ru
 
 Cada edificio común tiene la época, la altura y la cantidad de pisos que le corresponden, según el relevamiento de patrimonio y el de usos del suelo de la Ciudad. Los de antes de 1942 son academicistas, art déco o de los años treinta; los posteriores, racionalistas, de oficinas o de vidrio.
 
-Hay treinta peatones distintos, que miran al que pasa, conversan en la vereda y gesticulan. Con lluvia abren el paraguas o se apuran, y el asfalto refleja las vidrieras, los carteles y los faros.
+Hay cuarenta peatones distintos, que caminan con movimientos capturados de personas reales, miran al que pasa, conversan en la vereda y gesticulan. Con lluvia abren el paraguas o se apuran, y el asfalto refleja las vidrieras, los carteles y los faros.
 
 En la calle hay vendedores, parrillas en la Costanera Sur, músicos, gente en skate, perros y palomas, Metrobus en el Bajo y en la 9 de Julio, y la cantidad de gente cambia según la hora y el día.
 
@@ -52,6 +52,7 @@ Mientras se camina o se maneja aparecen sucesos al azar: obras, cortes de calle,
 - Texturas: [Poly Haven](https://polyhaven.com) y [ambientCG](https://ambientcg.com) (CC0).
 - *El Pensador*: malla simplificada a partir de [Scan the World – The Thinker (Auguste Rodin)](https://commons.wikimedia.org/wiki/File:Scan_the_World_-_The_Thinker_(Auguste_Rodin).stl), Scan the World / MyMiniFactory, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). La malla derivada tiene la misma licencia. Cambios: menos triángulos, sin el disco de apoyo, a la escala de la plaza.
 - Personas: recursos de [MakeHuman](http://www.makehumancommunity.org) (CC0).
+- Movimientos: los datos se obtuvieron de [mocap.cs.cmu.edu](http://mocap.cs.cmu.edu). La base se creó con fondos de NSF EIA-0196217.
 - Música y efectos: propios. Instrumentos de la música: FluidR3 GM, de Frank Wen (MIT), tocados con FluidSynth.
 - Motor gráfico: [three.js](https://threejs.org) (MIT).
 
